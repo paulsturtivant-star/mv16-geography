@@ -224,7 +224,8 @@ ul.ind li{margin-bottom:6px}
 .worlds li b{font-family:"Barlow Condensed",sans-serif;font-size:19px;display:block;line-height:1.1}
 .worlds .ic{width:40px;height:40px;border-radius:6px;display:grid;place-items:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;color:#fff}
 @media(max-width:760px){.game{grid-template-columns:1fr}.game .scene{min-height:200px}}
-.grrow{margin-top:18px}
+.grrow{margin-top:12px}
+@media(min-width:861px){.grrow .grtile{grid-column:3}}
 .grtile{position:relative;display:block;min-height:260px;border-radius:8px;overflow:hidden;border:1px solid var(--rule);background:#173b2a;text-decoration:none;color:#fff}
 .grtile .grart,.grtile .grart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .grtile:hover .grart{filter:brightness(1.1)}
@@ -342,18 +343,18 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding:18px 0;font-size
 <section class="view" id="v-home">
   <div class="band">
     <div class="quick" id="quick"></div>
-    <div class="strip">
-      <a href="#questions"><b>Past questions</b><span id="qcount">Water &amp; Carbon, CUE and Coasts from 2018 onwards, plus Hazards</span></a>
-      <a href="#cards"><b>Flashcards</b><span id="fccount">Key terms and facts that learn what you know</span></a>
-      <a href="#georealms"><b>Play the games</b><span>GeoRealms adventure and the Rare Earth dive</span></a>
-      <a href="#newsletter"><b>Get the newsletter</b><span>Revision tips and new resources in your inbox</span></a>
-    </div>
     <div class="pgrid grrow">
       <a class="grtile" href="https://claude.ai/artifact/VuEWKbrJmasoCvnfvK95Rf" target="_blank" rel="noopener" aria-label="Play GeoRealms, the revision adventure game">
         <span class="grart" id="grtile"></span>
         <span class="grlogo">GeoRealms</span>
         <span class="grplay">▶ Play</span>
       </a>
+    </div>
+    <div class="strip">
+      <a href="#questions"><b>Past questions</b><span id="qcount">Water &amp; Carbon, CUE and Coasts from 2018 onwards, plus Hazards</span></a>
+      <a href="#cards"><b>Flashcards</b><span id="fccount">Key terms and facts that learn what you know</span></a>
+      <a href="#georealms"><b>Play the games</b><span>GeoRealms adventure and the Rare Earth dive</span></a>
+      <a href="#newsletter"><b>Get the newsletter</b><span>Revision tips and new resources in your inbox</span></a>
     </div>
   </div>
 </section>
