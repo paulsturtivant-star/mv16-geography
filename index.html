@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MV16 Geography Revision</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#18232b">
+<meta name="theme-color" content="#355282">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MV16 Geog">
@@ -22,11 +22,12 @@
    COLOUR and TYPE: urban blue, coast teal, hazard orange on white or deep slate; Barlow Condensed with Literata, as on the Hazards site.
    LAYOUT: sticky tab bar, transect hero, then one view per tab; every view stacks to one column on phones. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#f6f7f5,#12171b);--panel:light-dark(#ffffff,#1a2127);--ink:light-dark(#18232b,#e7edf0);--muted:light-dark(#5a6870,#9fb0b8);
-  --rule:light-dark(#d6dde0,#2e3a42);--soft:light-dark(#eef2f3,#202a31);--focus:light-dark(#1f6fb2,#6cb6f2);
+  --navy:#355282;--blue:#3ea7cb;--pink:#fe95f6;--deep:#1e5175;
+  --bg:light-dark(#f5f8fb,#0e1a28);--panel:light-dark(#ffffff,#152538);--ink:light-dark(#1e5175,#e8f1f8);--muted:light-dark(#4f6478,#a3b8cc);
+  --rule:light-dark(#d4e0ea,#2a4059);--soft:light-dark(#ebf3f9,#1b2f45);--focus:light-dark(#355282,#3ea7cb);
   --water:light-dark(#2e7d32,#6fd17a);--urban:light-dark(#2f5bd3,#7ea2ff);--coasts:light-dark(#0b7f74,#3fc9b6);--hazards:light-dark(#cf4a0c,#ff8a4c);--places:light-dark(#8a3fb0,#d19bff);
   --r:light-dark(#d93a2b,#ff6b5c);--a:light-dark(#d99a00,#ffc53d);--g:light-dark(#1f9d55,#4fd18b);
-  --sky1:light-dark(#dbeaf5,#1b2a36);--sky2:light-dark(#f6f7f5,#12171b);--sea:light-dark(#2a8fb0,#1c6a85);--sea2:light-dark(#1d6f8c,#134d61);
+  --sky1:light-dark(#dbeaf5,#1b2a36);--sky2:light-dark(#f5f8fb,#0e1a28);--sea:light-dark(#2a8fb0,#1c6a85);--sea2:light-dark(#1d6f8c,#134d61);
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -39,17 +40,17 @@ button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 [hidden]{display:none!important}
 
-header.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--rule)}
+header.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:3px solid var(--blue)}
 .topin{max-width:1240px;margin:0 auto;padding:8px max(4vw,14px) 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 22px}
 .brand{display:flex;align-items:center;gap:10px;padding-bottom:8px;text-decoration:none}
-.brand svg{width:34px;height:34px;flex:none}
-.brand b{font-family:"Barlow Condensed",sans-serif;font-size:25px;font-weight:700;line-height:1}
+.brand .pin{width:50px;height:50px;flex:none}
+.brand .wm{display:block;height:46px;width:auto;margin-bottom:2px}
 .brand small{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:500;font-size:15px;color:var(--muted)}
 nav.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 nav.tabs a{font-size:18.5px;font-weight:600;text-decoration:none;color:var(--muted);padding:8px 12px 10px;border-bottom:4px solid transparent;white-space:nowrap;flex:none}
-nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--pink)}
 nav.tabs a:hover{color:var(--ink)}
-@media(max-width:760px){nav.tabs{margin-left:0;width:100%}nav.tabs a{font-size:16.5px;padding:6px 9px 8px}.brand b{font-size:22px}}
+@media(max-width:760px){nav.tabs{margin-left:0;width:100%}nav.tabs a{font-size:16.5px;padding:6px 9px 8px}.brand .wm{height:36px}.brand .pin{width:40px;height:40px}}
 
 main{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 90px}
 .band{padding:clamp(22px,3.4vw,44px) 0}
@@ -308,13 +309,14 @@ ul.ind li{margin-bottom:6px}
 footer{border-top:1px solid var(--rule);margin-top:40px;padding:18px 0;font-size:13.5px;color:var(--muted)}
 @media(max-width:720px){.qhead{grid-template-columns:1fr auto}.qwhen{grid-column:1}.qtext,.qtags{grid-column:1/3}.marks{grid-column:2;grid-row:1}.qbody{padding:0 14px 16px}.lvl{grid-template-columns:1fr}.fig{max-width:100%}}
 </style>
+<link rel="icon" type="image/svg+xml" href="brand/pin.svg">
 </head>
 <body>
 <header class="top">
   <div class="topin">
     <a class="brand" href="#home" aria-label="MV16 Geography Revision, home">
-      <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#18232b"/><path d="M3 25h7v-9h3v-4h3v13h3l5-6 3 2 5-9v13z" fill="#7ea2ff"/><path d="M3 25h28v6H3z" fill="#3fc9b6"/><path d="M23 19l3-5 3 4" fill="#ff8a4c"/></svg>
-      <span><b>MV16 Geography Revision</b><small>AQA A-level · Water &amp; Carbon, CUE, Changing Places, Coasts, Hazards</small></span>
+      <img class="pin" src="brand/pin.svg" alt="">
+      <span><img class="wm" src="brand/wordmark.svg" alt="MV16 Geography"><small>AQA A-level · Water &amp; Carbon, CUE, Changing Places, Coasts, Hazards</small></span>
     </a>
     <nav class="tabs" aria-label="Sections">
       <a href="#home">Home</a><a href="#water">Water &amp; Carbon</a><a href="#urban">CUE</a><a href="#places">Changing Places</a><a href="#coasts">Coasts</a><a href="#hazards">Hazards</a>
