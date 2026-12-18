@@ -98,6 +98,16 @@ main{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 90px}
 .rc.past .k,.rc.past p,.rc.past .go{color:var(--panel)}
 .rc.past .k::before{content:"\1F4DD  "}
 .rc.past:hover{opacity:.9}
+.rc.ragc{border:2px solid var(--ink)}
+.rc.ragc .k{color:var(--ink)}
+.rc.ragc .k::before{content:"\1F6A6  "}
+.lights{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 2px}
+.lights span{border-radius:6px;padding:6px 4px;text-align:center;color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:15px;line-height:1.1}
+.lights b{display:block;font-size:26px}
+.lights .lr{background:var(--r)}.lights .la{background:var(--a);color:#1a1a1a}.lights .lg{background:var(--g)}
+.rc.ragc .meter{margin:4px 0}
+.rc.fcc{border:2px solid var(--c)}
+.rc.fcc .k::before{content:"\1F0CF  "}
 .next{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .folder{margin-top:14px;background:var(--soft);border:1px solid var(--rule);border-radius:8px;padding:0 16px}
 .folder>summary{cursor:pointer;padding:14px 0;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:22px;list-style:none}
@@ -475,11 +485,11 @@ const TOPICS = {
     blurb:"Plate tectonics, volcanic and seismic hazards, tropical storms, wildfires, and our hazard case studies.",
     res:[
       {k:"Map",t:"Hazards case studies on one map",d:"Every hazards case study pinned on one world map, Iceland included.",u:L("FguPr7NC8at4p4jy8PTVDn")},
-      {k:"Case study story map",t:"Shaking ground: seismic hazards",d:"Seismic case studies told as a story map.",u:L("2PZURZtGB7cP1S3PDeY9rY")},
       {k:"Past papers",t:"Practice past questions",d:"Every Hazards past question 2018–2025 with mark schemes and model plans.",u:L("Jhbr5ABL4eCNRFiGDNBgKD")}],
-    folder:{t:"Teaching content",d:"Interactive lessons on storms and wildfire.",res:[
+    folder:{t:"Teaching content",d:"Interactive lessons on seismic hazards, storms and wildfire.",res:[
+      {k:"Story map · seismic hazards",t:"Shaking ground: seismic hazards",d:"Seismic hazards taught as a story map.",u:L("2PZURZtGB7cP1S3PDeY9rY")},
       {k:"3D model · storm hazards",t:"Tropical storms in 3D",d:"Spin, slice and explore the structure of a tropical storm.",u:L("ThWDMPjNjSp4ha1k6LoLeq")},
-      {k:"Interactive case study · wildfire",t:"Los Angeles wildfires, 2025",d:"The 2025 Los Angeles fires step by step: the conditions for fire, the natural and human causes, and the response on a timeline.",u:L("NgCsj4sNakUq2BgYiJwh7q")}]}}
+      {k:"Interactive lesson · fires in nature",t:"Wildfires: conditions, causes and responses",d:"The wildfire content step by step: the conditions that favour fire, natural and human causes, impacts and responses, with the 2025 Los Angeles fires as the worked example.",u:L("NgCsj4sNakUq2BgYiJwh7q")}]}}
 };
 const CS = {catchment:["Pickering Beck story map",L("TGFFK4wGU18vsePsaQYCGP")],amazonia:["Amazonia story map",L("N88rSdrQAxmZokwutRjr4j")],minehead:["Minehead story map",L("WQaGvmFmDeBkaGfttW5RDJ")],odisha:["Odisha story map",L("XNYRQPAqXE6PVrPu4DphAm")],
   londonmumbai:["London and Mumbai story map",L("1a6NWVZuzhwaAq7CaLp13y")],blueloop:["The Blue Loop, Sheffield",L("Tg2M7NamFdDyDYZ9UVogqi")],sustainable:["Sustainable urban development",L("4c6bhyW8iGZFGLp3bLqpRz")]};
@@ -601,17 +611,18 @@ function renderHome(){
 }
 
 /* ======== topic page ======== */
-const resKind=r=>/case study|map/i.test(r.k)?" case":/revision site|past/i.test(r.k)?" past":"";
+const resKind=r=>/case study|^map/i.test(r.k)?" case":/revision site|past/i.test(r.k)?" past":"";
 const resCard=r=>r.u?`<a class="rc${resKind(r)}" href="${r.u}" target="_blank" rel="noopener"><span class="k">${r.k}</span><h3>${r.t}</h3><p>${r.d}</p><span class="go">Open ↗</span></a>`:`<div class="rc" style="border-style:dashed"><span class="k">${r.k}</span><h3>${r.t}</h3><p>${r.d}</p><span class="go" style="color:var(--muted)">Coming soon</span></div>`;
 function renderTopic(t){
   const T=TOPICS[t], v=$("#v-topic");
   v.style.setProperty("--c",T.c);
-  const c=ragCounts(t), nq=(QDATA&&QDATA[t])?QDATA[t].length:0, qbtn=t==="hazards"?"Hazards past questions":nq?nq+" past questions":"";
+  const c=ragCounts(t), nq=(QDATA&&QDATA[t])?QDATA[t].length:0, left=c.n-c.r-c.a-c.g;
+  const ragCard=`<a class="rc ragc" href="#rag" data-topic="${t}"><span class="k">RAG check</span><h3>How confident are you on the spec?</h3><div class="lights"><span class="lr"><b>${c.r}</b>Red</span><span class="la"><b>${c.a}</b>Amber</span><span class="lg"><b>${c.g}</b>Green</span></div><div class="meter">${meter(c)}</div><p>${left?`${left} of ${c.n} spec points still to rate`:`All ${c.n} spec points rated`}</p><span class="go">RAG this topic →</span></a>`;
+  const fcCard=FC&&FC[t]?`<a class="rc fcc" href="#cards" data-topic="${t}"><span class="k">Flashcards</span><h3>${FC[t].length} flashcards</h3><p>Key terms and facts. Cards you get right come up less often.</p><span class="go">Start flashcards →</span></a>`:"";
+  const by=k=>T.res.filter(r=>resKind(r)===k), past=by(" past");
+  const qCard=!past.length&&nq?`<a class="rc past" href="#questions" data-topic="${t}"><span class="k">Past papers</span><h3>Practice past questions</h3><p>${nq} real AQA questions with mark schemes.</p><span class="go">Open →</span></a>`:"";
   v.innerHTML = `<div class="thead"><p class="kick">${T.paper}</p><h1>${T.full}</h1><p class="lede">${T.blurb}</p></div>
-  <div class="res">${T.res.map(resCard).join("")}</div>${T.folder?`<details class="folder" open><summary>📁 ${T.folder.t}<span>${T.folder.d}</span></summary><div class="res">${T.folder.res.map(resCard).join("")}</div></details>`:""}
-  <div class="band" style="padding-bottom:0"><h2 style="font-size:28px">Check and practise</h2>
-  <div class="meter" style="max-width:520px">${meter(c)}</div><p class="meterlab">Your RAG: ${meterText(c)}</p>
-  <div class="next"><a class="btn" href="#rag" data-topic="${t}">RAG this topic</a>${qbtn?`<a class="btn ghost" href="#questions" data-topic="${t}">${qbtn}</a>`:""}${FC&&FC[t]?`<a class="btn ghost" href="#cards" data-topic="${t}">${FC[t].length} flashcards</a>`:""}</div></div>`;
+  <div class="res">${by(" case").map(resCard).join("")}${ragCard}${fcCard}${past.map(resCard).join("")}${qCard}${by("").map(resCard).join("")}</div>${T.folder?`<details class="folder" open><summary>📁 ${T.folder.t}<span>${T.folder.d}</span></summary><div class="res">${T.folder.res.map(resCard).join("")}</div></details>`:""}`;
   v.querySelectorAll("[data-topic]").forEach(a=>a.addEventListener("click",()=>{ state.qt=t; state.rt=t; if(FC&&FC[t]){fs.t=t;fs.sub="all";} }));
 }
 
