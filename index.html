@@ -351,7 +351,7 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding:18px 0;font-size
       </a>
     </div>
     <div class="strip">
-      <a href="#questions"><b>Past questions</b><span id="qcount">Water &amp; Carbon, CUE and Coasts from 2018 onwards, plus Hazards</span></a>
+      <a href="#questions"><b>Past questions</b><span id="qcount">Water &amp; Carbon, CUE, Coasts and Hazards from 2018 onwards</span></a>
       <a href="#cards"><b>Flashcards</b><span id="fccount">Key terms and facts that learn what you know</span></a>
       <a href="#georealms"><b>Play the games</b><span>GeoRealms adventure and the Rare Earth dive</span></a>
       <a href="#newsletter"><b>Get the newsletter</b><span>Revision tips and new resources in your inbox</span></a>
@@ -377,13 +377,6 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding:18px 0;font-size
     <ol class="qlist" id="qlist"></ol>
   </div>
   <div id="qsoon" hidden><p class="empty">Past questions for this topic are coming soon. Try the flashcards and RAG check in the meantime.</p></div>
-  <div id="hzwrap" hidden>
-    <div class="hzbox">
-      <h2>Hazards questions live on the Practice past questions site</h2>
-      <p>Every Hazards question from Paper 1, 2018–2025, with mark schemes and model plans. It works the same way as this page.</p>
-      <div class="next"><a class="btn" href="https://claude.ai/artifact/Jhbr5ABL4eCNRFiGDNBgKD#questions" target="_blank" rel="noopener">Open Hazards past questions</a></div>
-    </div>
-  </div>
 </section>
 
 
@@ -556,15 +549,16 @@ const TOPICS = {
   hazards:{name:"Hazards",full:"Hazards",paper:"Paper 1 · Section C",c:"var(--hazards)",
     blurb:"Plate tectonics, volcanic and seismic hazards, tropical storms, wildfires, and our hazard case studies.",
     res:[
-      {k:"Map",t:"Hazards case studies on one map",d:"Every hazards case study pinned on one world map, Iceland included.",u:L("FguPr7NC8at4p4jy8PTVDn")},
-      {k:"Past papers",t:"Practice past questions",d:"Every Hazards past question 2018–2025 with mark schemes and model plans.",u:L("Jhbr5ABL4eCNRFiGDNBgKD")}],
+      {k:"Map",t:"Hazards case studies on one map",d:"Every hazards case study pinned on one world map, Iceland included.",u:L("FguPr7NC8at4p4jy8PTVDn")}],
     folder:{t:"Teaching content",d:"Interactive lessons on seismic hazards, storms and wildfire.",res:[
       {k:"Story map · seismic hazards",t:"Shaking ground: seismic hazards",d:"Seismic hazards taught as a story map.",u:L("2PZURZtGB7cP1S3PDeY9rY")},
       {k:"3D model · storm hazards",t:"Tropical storms in 3D",d:"Spin, slice and explore the structure of a tropical storm.",u:L("ThWDMPjNjSp4ha1k6LoLeq")},
       {k:"Interactive lesson · fires in nature",t:"Wildfires: conditions, causes and responses",d:"The wildfire content step by step: the conditions that favour fire, natural and human causes, impacts and responses, with the 2025 Los Angeles fires as the worked example.",u:L("NgCsj4sNakUq2BgYiJwh7q")}]}}
 };
 const CS = {catchment:["Pickering Beck story map",L("TGFFK4wGU18vsePsaQYCGP")],amazonia:["Amazonia story map",L("N88rSdrQAxmZokwutRjr4j")],minehead:["Minehead story map",L("WQaGvmFmDeBkaGfttW5RDJ")],odisha:["Odisha story map",L("XNYRQPAqXE6PVrPu4DphAm")],
-  londonmumbai:["London and Mumbai story map",L("1a6NWVZuzhwaAq7CaLp13y")],blueloop:["The Blue Loop, Sheffield",L("Tg2M7NamFdDyDYZ9UVogqi")],sustainable:["Sustainable urban development",L("4c6bhyW8iGZFGLp3bLqpRz")]};
+  londonmumbai:["London and Mumbai story map",L("1a6NWVZuzhwaAq7CaLp13y")],blueloop:["The Blue Loop, Sheffield",L("Tg2M7NamFdDyDYZ9UVogqi")],sustainable:["Sustainable urban development",L("4c6bhyW8iGZFGLp3bLqpRz")],
+  reykjanes:["Reykjanes eruptions (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")],myanmar:["Myanmar earthquake (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")],storms:["Hurricanes Melissa and Irma (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")],
+  wildfire:["Los Angeles wildfires (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")],iceland:["Iceland multi-hazard (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")],pozzuoli:["Pozzuoli, Campi Flegrei (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")]};
 
 /* AQA specification content, as a checklist */
 const SPEC = {
@@ -695,7 +689,6 @@ function fcProg(t){
   return `<div class="prog"><b>Flashcards</b>${pbar([[sec,"var(--g)"],[mid,"var(--a)"],[lrn,"var(--r)"]],cards.length)}<span class="meterlab">${sec+mid+lrn} of ${cards.length} seen · ${sec} secure</span></div>`;
 }
 function qProg(t){
-  if(t==="hazards") return `<div class="prog"><b>Past questions</b><span class="meterlab">On the Practice past questions site</span></div>`;
   if(!QDATA) return `<div class="prog"><b>Past questions</b><div class="meter"></div><span class="meterlab">Loading…</span></div>`;
   const qs=QDATA[t]||[]; if(!qs.length) return `<div class="prog"><b>Past questions</b><span class="meterlab">Coming soon</span></div>`;
   let done=0,got=0,max=0; qs.forEach(q=>{ if(selfm[q.id]!==undefined){done++;got+=selfm[q.id];max+=q.marks;} else if(q.opts&&mcq[q.id]!==undefined){done++;max+=q.marks;if(mcq[q.id]===q.answer)got+=q.marks;} });
@@ -724,12 +717,12 @@ let QDATA=null;
 const state = {qt:"coasts",type:"all",year:"all",rt:"coasts",onlyWeak:false};
 const answers = store.get("ans",{}), selfm = store.get("self",{}), mcq = store.get("mcq",{});
 function renderQTopics(){
-  $("#qtopic").innerHTML = ORDER.map(t=>`<button type="button" data-t="${t}" aria-pressed="${state.qt===t}">${TOPICS[t].name}<span>${t==="hazards"?"↗":(QDATA?(QDATA[t]?QDATA[t].length:"soon"):"")}</span></button>`).join("");
+  $("#qtopic").innerHTML = ORDER.map(t=>`<button type="button" data-t="${t}" aria-pressed="${state.qt===t}">${TOPICS[t].name}<span>${QDATA?(QDATA[t]?QDATA[t].length:"soon"):""}</span></button>`).join("");
   $("#qtopic").querySelectorAll("button").forEach(b=>b.onclick=()=>{state.qt=b.dataset.t;state.type="all";state.year="all";renderQuestions();});
 }
 function renderQuestions(){
   renderQTopics();
-  const hz=state.qt==="hazards"; $("#hzwrap").hidden=!hz; $("#qwrap").hidden=hz; $("#qsoon").hidden=true; if(hz) return;
+  $("#qwrap").hidden=false; $("#qsoon").hidden=true;
   if(!QDATA){ $("#qlist").innerHTML='<li class="empty">Loading questions…</li>'; return; }
   if(!QDATA[state.qt]){ $("#qwrap").hidden=true; $("#qsoon").hidden=false; return; }
   const all=QDATA[state.qt], T=TOPICS[state.qt];
@@ -1268,7 +1261,7 @@ function route(){
 window.addEventListener("hashchange",route);
 scene(); renderNews(); route();
 fetch("questions.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{
-  QDATA=d; $("#qcount").textContent=`${d.water.length} Water & Carbon, ${d.urban.length} CUE and ${d.coasts.length} Coasts questions, plus Hazards`;
+  QDATA=d; $("#qcount").textContent=`${d.water.length} Water & Carbon, ${d.urban.length} CUE, ${d.coasts.length} Coasts and ${d.hazards.length} Hazards questions`;
   if(!$("#v-questions").hidden) renderQuestions();
   if(!$("#v-home").hidden) renderHome();
   const th=(location.hash||"").slice(1); if(!$("#v-topic").hidden && TOPICS[th]) renderTopic(th);
