@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MV16 Geography Revision</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#18232b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MV16 Geog">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm study companion for Year 12/13 geographers, practical and encouraging.
+   IDEA: a field transect, one long cross-section from forest to city to coast to volcano, the topics laid end to end.
+   PICTURE: the transect drawn in flat layered shapes; each topic's ground is a door into that topic.
+   COLOUR and TYPE: urban blue, coast teal, hazard orange on white or deep slate; Barlow Condensed with Literata, as on the Hazards site.
+   LAYOUT: sticky tab bar, transect hero, then one view per tab; every view stacks to one column on phones. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f7f5,#12171b);--panel:light-dark(#ffffff,#1a2127);--ink:light-dark(#18232b,#e7edf0);--muted:light-dark(#5a6870,#9fb0b8);
+  --rule:light-dark(#d6dde0,#2e3a42);--soft:light-dark(#eef2f3,#202a31);--focus:light-dark(#1f6fb2,#6cb6f2);
+  --water:light-dark(#2e7d32,#6fd17a);--urban:light-dark(#2f5bd3,#7ea2ff);--coasts:light-dark(#0b7f74,#3fc9b6);--hazards:light-dark(#cf4a0c,#ff8a4c);--places:light-dark(#8a3fb0,#d19bff);
+  --r:light-dark(#d93a2b,#ff6b5c);--a:light-dark(#d99a00,#ffc53d);--g:light-dark(#1f9d55,#4fd18b);
+  --sky1:light-dark(#dbeaf5,#1b2a36);--sky2:light-dark(#f6f7f5,#12171b);--sea:light-dark(#2a8fb0,#1c6a85);--sea2:light-dark(#1d6f8c,#134d61);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4,.cond,button,.tabs a{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+
+header.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--rule)}
+.topin{max-width:1240px;margin:0 auto;padding:8px max(4vw,14px) 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 22px}
+.brand{display:flex;align-items:center;gap:10px;padding-bottom:8px;text-decoration:none}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{font-family:"Barlow Condensed",sans-serif;font-size:25px;font-weight:700;line-height:1}
+.brand small{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:500;font-size:15px;color:var(--muted)}
+nav.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{font-size:18.5px;font-weight:600;text-decoration:none;color:var(--muted);padding:8px 12px 10px;border-bottom:4px solid transparent;white-space:nowrap;flex:none}
+nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+nav.tabs a:hover{color:var(--ink)}
+@media(max-width:760px){nav.tabs{margin-left:0;width:100%}nav.tabs a{font-size:16.5px;padding:6px 9px 8px}.brand b{font-size:22px}}
+
+main{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 90px}
+.band{padding:clamp(22px,3.4vw,44px) 0}
+.lede{max-width:64ch;color:var(--muted);margin:8px 0 0}
+.kick{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:17px;color:var(--muted);margin:0 0 4px}
+
+/* hero */
+.hero{display:grid;gap:16px;padding-top:clamp(18px,3vw,34px)}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.transect{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--rule);background:var(--sky1)}
+.transect svg{display:block;width:100%;height:auto}
+.transect a{cursor:pointer}
+.transect a:hover .zone,.transect a:focus .zone{filter:brightness(1.08)}
+.transect .lab{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:4px}
+.transect .sub{font-family:"Barlow Condensed",sans-serif;font-weight:500;font-size:17px;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:3px}
+@media(prefers-reduced-motion:no-preference){.plume{animation:rise 9s ease-in-out infinite alternate}.wave{animation:drift 7s linear infinite}}
+@keyframes rise{to{transform:translate(18px,-10px)}}@keyframes drift{to{transform:translateX(-60px)}}
+
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:4px}
+.qcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:var(--panel);border:1px solid var(--rule);border-top:6px solid var(--c);border-radius:8px;padding:14px 16px}
+.qcard h2{font-size:27px}
+.qcard p{margin:0;color:var(--muted);font-size:15.5px}
+.meter{height:10px;border-radius:5px;background:var(--soft);display:flex;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%}
+.meterlab{font-size:13.5px;color:var(--muted)}
+@media(max-width:760px){.quick{grid-template-columns:1fr}}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:18px}
+.strip a{display:block;text-decoration:none;background:var(--soft);border-radius:8px;padding:12px 16px}
+.strip b{font-family:"Barlow Condensed",sans-serif;font-size:21px;display:block}
+.strip span{font-size:15px;color:var(--muted)}
+@media(max-width:760px){.strip{grid-template-columns:1fr}}
+
+/* topic view */
+.thead{border-left:8px solid var(--c);padding:4px 0 4px 16px;margin:clamp(22px,3vw,36px) 0 18px}
+.thead h1{font-size:clamp(32px,4.4vw,46px)}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rc{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;text-decoration:none}
+.rc:hover{border-color:var(--ink)}
+.rc .k{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:15px;color:var(--c)}
+.rc h3{font-size:22px}
+.rc p{margin:0;font-size:15px;color:var(--muted)}
+.rc .go{margin-top:auto;padding-top:8px;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:17px}
+.next{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:1px solid var(--ink);background:var(--ink);color:var(--panel);padding:8px 16px;border-radius:6px;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:600;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.sm{min-height:36px;font-size:16px;padding:4px 12px}
+
+/* questions */
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.seg button{min-height:44px;border:1px solid var(--rule);background:var(--panel);padding:6px 14px;border-radius:999px;cursor:pointer;font-size:18px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.seg button span{font-weight:500;opacity:.75;font-size:15px;margin-left:4px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:14px}
+.fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fg .l{font-size:14px;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--rule);background:transparent;border-radius:6px;padding:4px 10px;font-size:14.5px;cursor:pointer;min-height:34px;font-family:Literata,serif}
+.chip[aria-pressed=true]{background:var(--soft);border-color:var(--ink)}
+.typehelp{max-width:72ch;font-size:15.5px;margin:0 0 12px}
+.count{font-size:14px;color:var(--muted);margin:0 0 10px}
+ol.qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.q{background:var(--panel);border:1px solid var(--rule);border-left:6px solid var(--c);border-radius:6px}
+.qhead{width:100%;display:grid;grid-template-columns:86px 1fr auto;gap:4px 16px;align-items:start;padding:14px 16px;background:none;border:0;text-align:left;cursor:pointer;font-family:Literata,serif}
+.qwhen{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:600;line-height:1.15}
+.qwhen small{display:block;font-weight:500;color:var(--muted);font-size:15px}
+.qtext{font-size:16.5px;max-width:72ch}
+.qtags{grid-column:2;font-size:13px;color:var(--muted)}
+.qtags .done{color:var(--g);font-weight:600}
+.marks{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px;white-space:nowrap;text-align:right}
+.marks small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.qbody{padding:0 16px 18px 118px;border-top:1px dashed var(--rule)}
+.stem{font-size:15px;color:var(--muted);max-width:74ch;margin:14px 0 0}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.fig{margin:0;background:#fff;border:1px solid var(--rule);border-radius:4px;padding:6px;max-width:360px}
+.fig button{display:block;padding:0;border:0;background:none;cursor:zoom-in}
+.fig img{display:block;max-width:100%;height:auto}
+.fig figcaption{font-size:13px;color:#47555c;margin-top:4px;font-family:Literata,serif}
+.fignote,.tnote{background:var(--soft);border-left:3px solid var(--muted);padding:8px 12px;font-size:15px;max-width:72ch;margin:14px 0}
+.tnote{border-left-color:var(--a)}
+.opts{display:grid;gap:8px;margin:14px 0;max-width:72ch}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:6px;padding:8px 12px;cursor:pointer;font-family:Literata,serif;font-size:15.5px}
+.opt b{font-family:"Barlow Condensed",sans-serif;font-size:19px;line-height:1.2}
+.opt.right{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g)}
+.opt.wrong{border-color:var(--r);box-shadow:inset 4px 0 0 var(--r)}
+.answer label{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:600;margin:16px 0 6px}
+.answer textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:10px 12px;line-height:1.55;font-size:16px}
+.ansmeta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--muted);margin-top:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.ms{margin-top:18px;border-top:2px solid var(--ink);padding-top:12px}
+.ms h3{font-size:23px;margin:4px 0 8px}
+.ms h4{font-size:19px;margin:16px 0 6px}
+ul.ind{padding-left:20px;max-width:74ch;font-size:16px;margin:0}
+ul.ind li{margin-bottom:6px}
+.lvl{display:grid;grid-template-columns:110px 1fr;gap:4px 14px;padding:10px 0;border-top:1px solid var(--rule)}
+.lvl:first-of-type{border-top:0}
+.lvl .ln{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;line-height:1.2}
+.lvl .ln small{display:block;font-weight:500;color:var(--muted);font-size:14px}
+.lvl ul{margin:0;padding-left:18px;font-size:15px}
+.self{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:10px 12px;background:var(--soft);border-radius:6px}
+.self select{min-height:40px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);padding:4px 8px;font-size:16px}
+.cs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cs a{font-size:15px;text-decoration:none;border:1px solid var(--rule);border-radius:6px;padding:4px 10px;background:var(--bg)}
+.empty{padding:30px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--rule);border-radius:6px}
+.hzbox{background:var(--panel);border:1px solid var(--rule);border-left:6px solid var(--hazards);border-radius:6px;padding:18px 20px;max-width:760px}
+.hzbox h2{font-size:28px;margin-bottom:6px}
+
+/* RAG */
+.ragtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:end;margin-bottom:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.sec{background:var(--panel);border:1px solid var(--rule);border-radius:8px;margin:12px 0;overflow:hidden}
+.sec>header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule);background:var(--soft)}
+.sec h3{font-size:22px}
+.sec h3 small{font-weight:500;color:var(--muted);font-size:16px;margin-right:6px}
+.sec .mini{width:160px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:10px 16px;border-top:1px solid var(--rule)}
+.item:first-of-type{border-top:0}
+.item p{margin:0;font-size:15.5px}
+.rag{display:flex;gap:4px}
+.rag button{width:44px;height:40px;border-radius:6px;border:2px solid var(--rule);background:var(--bg);cursor:pointer;font-size:16px;font-weight:700;color:var(--muted)}
+.rag button[data-v=r][aria-pressed=true]{background:var(--r);border-color:var(--r);color:#fff}
+.rag button[data-v=a][aria-pressed=true]{background:var(--a);border-color:var(--a);color:#1a1a1a}
+.rag button[data-v=g][aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+@media(max-width:600px){.item{grid-template-columns:1fr}.rag{justify-content:flex-start}.ragtop{grid-template-columns:1fr}.sec .mini{width:100%}}
+.ragtools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:8px;font-size:15px;z-index:60}
+
+/* game + newsletter */
+.game{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;border-radius:10px;overflow:hidden;border:1px solid var(--rule);margin-top:clamp(22px,3vw,36px)}
+.game .scene{background:#173b2a;min-height:300px}
+.game .scene svg{display:block;width:100%;height:100%}
+.game .txt{background:var(--panel);padding:clamp(18px,3vw,32px)}
+.game h1{font-size:clamp(34px,4.4vw,48px);margin-bottom:8px}
+.worlds{list-style:none;padding:0;margin:14px 0 18px;display:grid;gap:8px}
+.worlds li{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;font-size:15.5px}
+.worlds li b{font-family:"Barlow Condensed",sans-serif;font-size:19px;display:block;line-height:1.1}
+.worlds .ic{width:40px;height:40px;border-radius:6px;display:grid;place-items:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;color:#fff}
+@media(max-width:760px){.game{grid-template-columns:1fr}.game .scene{min-height:200px}}
+.news{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start;margin-top:clamp(22px,3vw,36px)}
+.news h1{font-size:clamp(34px,4.4vw,48px);margin-bottom:10px}
+.issue{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.issue .mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+.issue .mast b{font-family:"Barlow Condensed",sans-serif;font-size:26px}
+.issue .mast span{font-size:13px;color:var(--muted)}
+.issue ul{margin:0;padding-left:18px;font-size:15.5px}
+.issue li{margin:6px 0}
+.small{font-size:14px;color:var(--muted)}
+@media(max-width:760px){.news{grid-template-columns:1fr}}
+
+
+/* flashcards */
+.fcbar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:14px}
+.fcgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:860px){.fcgrid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--rule);border-top:6px solid var(--c);border-radius:10px;padding:clamp(18px,3vw,30px);min-height:340px;display:flex;flex-direction:column;box-shadow:0 14px 34px -24px rgba(0,0,0,.45)}
+.card .ctop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.boxdots{display:inline-flex;gap:4px;align-items:center}
+.boxdots i{width:10px;height:10px;border-radius:50%;background:var(--soft);border:1px solid var(--rule)}
+.boxdots i.on{background:var(--c);border-color:var(--c)}
+.card h2{font-family:Literata,Georgia,serif;font-weight:600;font-size:clamp(21px,2.6vw,27px);line-height:1.35;margin:18px 0 6px}
+.reveal{margin-top:14px;padding-top:14px;border-top:2px dashed var(--rule)}
+.alist{margin:0;padding-left:22px;font-size:17px}
+.alist li{margin:4px 0}
+.alead{margin:0 0 4px;font-weight:600}
+.card .acts{margin-top:auto;padding-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+.rate{flex:1 1 120px;min-height:52px;border-radius:8px;border:2px solid;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;background:var(--panel);line-height:1.1}
+.rate small{display:block;font-weight:500;font-size:13.5px;opacity:.8}
+.rate.no{border-color:var(--r);color:var(--r)}.rate.mid{border-color:var(--a);color:light-dark(#8a6200,var(--a))}.rate.yes{border-color:var(--g);color:var(--g)}
+.rate:hover{filter:brightness(.97)}
+.card .opts{max-width:none}
+.opt .ol{display:block}
+.opt .ol ul{margin:0;padding-left:18px}
+.keys{font-size:13px;color:var(--muted);margin:10px 0 0}
+.keys kbd{font-family:inherit;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel)}
+.side{display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+.panel h3{font-size:21px;margin-bottom:6px}
+.panel p{margin:6px 0 0;font-size:14.5px}
+.statrow{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;font-size:14.5px;margin-top:6px}
+.statrow i{width:12px;height:12px;border-radius:3px}
+.sess{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700;line-height:1}
+.sess small{font-size:15px;font-weight:500;color:var(--muted);margin-left:4px}
+.fcsel{min-height:40px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);padding:4px 8px;font-size:15.5px;max-width:100%}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,16,20,.92);display:flex;flex-direction:column}
+.lbbar{display:flex;gap:8px;justify-content:flex-end;padding:10px 12px}
+.lbbar button{background:#fff;color:#18232b;border:0;border-radius:6px;padding:6px 14px;font-size:17px;font-weight:600;cursor:pointer;min-height:40px}
+.lbimg{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:0 12px 12px}
+.lbimg img{background:#fff;max-width:100%}
+.lbimg.zoom img{max-width:none}
+footer{border-top:1px solid var(--rule);margin-top:40px;padding:18px 0;font-size:13.5px;color:var(--muted)}
+@media(max-width:720px){.qhead{grid-template-columns:1fr auto}.qwhen{grid-column:1}.qtext,.qtags{grid-column:1/3}.marks{grid-column:2;grid-row:1}.qbody{padding:0 14px 16px}.lvl{grid-template-columns:1fr}.fig{max-width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <a class="brand" href="#home" aria-label="MV16 Geography Revision, home">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#18232b"/><path d="M3 25h7v-9h3v-4h3v13h3l5-6 3 2 5-9v13z" fill="#7ea2ff"/><path d="M3 25h28v6H3z" fill="#3fc9b6"/><path d="M23 19l3-5 3 4" fill="#ff8a4c"/></svg>
+      <span><b>MV16 Geography Revision</b><small>AQA A-level · Water &amp; Carbon, CUE, Changing Places, Coasts, Hazards</small></span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#home">Home</a><a href="#water">Water &amp; Carbon</a><a href="#urban">CUE</a><a href="#places">Changing Places</a><a href="#coasts">Coasts</a><a href="#hazards">Hazards</a>
+      <a href="#questions">Past questions</a><a href="#cards">Flashcards</a><a href="#rag">RAG check</a><a href="#georealms">Games</a><a href="#newsletter">Newsletter</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div>
+      <p class="kick">Year 12 and 13 · AQA A-level Geography</p>
+      <h1>From the forest to the city, the coast and the volcano</h1>
+      <p class="lede">Everything for our five topics so far in one place: case study story maps, the 3D tropical storm, past paper questions you can mark yourself, a RAG checklist of the spec, and revision games.</p>
+    </div>
+    <div class="transect" id="transect"></div>
+  </div>
+  <div class="band">
+    <div class="quick" id="quick"></div>
+    <div class="strip">
+      <a href="#questions"><b>Past questions</b><span id="qcount">Water &amp; Carbon, CUE and Coasts from 2018 onwards, plus Hazards</span></a>
+      <a href="#cards"><b>Flashcards</b><span id="fccount">Key terms and facts that learn what you know</span></a>
+      <a href="#georealms"><b>Play the games</b><span>GeoRealms adventure and the Rare Earth dive</span></a>
+      <a href="#newsletter"><b>Get the newsletter</b><span>Revision tips and new resources in your inbox</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- TOPIC (shared for urban / coasts / hazards) -->
+<section class="view" id="v-topic" hidden></section>
+
+<!-- QUESTIONS -->
+<section class="view" id="v-questions" hidden>
+  <div class="thead" style="--c:var(--ink)">
+    <h1>Past questions</h1>
+    <p class="lede">Real AQA questions from the papers. Write your answer, open the mark scheme, then give yourself a mark. Answers and marks save in this browser only.</p>
+  </div>
+  <div class="seg" id="qtopic" role="group" aria-label="Topic"></div>
+  <div id="qwrap">
+    <div class="seg" id="qtypes" role="group" aria-label="Question type"></div>
+    <p class="typehelp" id="typehelp"></p>
+    <div class="filters"><div class="fg" id="qyears" role="group" aria-label="Year"><span class="l">Year</span></div></div>
+    <p class="count" id="qn" aria-live="polite"></p>
+    <ol class="qlist" id="qlist"></ol>
+  </div>
+  <div id="qsoon" hidden><p class="empty">Past questions for this topic are coming soon. Try the flashcards and RAG check in the meantime.</p></div>
+  <div id="hzwrap" hidden>
+    <div class="hzbox">
+      <h2>Hazards questions live on the Hazards revision site</h2>
+      <p>Every Hazards question from Paper 1, 2018–2025, with mark schemes and model plans. It works the same way as this page.</p>
+      <div class="next"><a class="btn" href="https://claude.ai/artifact/Jhbr5ABL4eCNRFiGDNBgKD#questions" target="_blank" rel="noopener">Open Hazards past questions</a></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- FLASHCARDS -->
+<section class="view" id="v-cards" hidden>
+  <div class="thead" style="--c:var(--ink)">
+    <h1>Flashcards</h1>
+    <p class="lede">Read the question, say or write your answer, then check. Cards you get right come round less and less often; cards you miss come straight back within a few goes. Your progress saves in this browser only.</p>
+  </div>
+  <div class="seg" id="fctopic" role="group" aria-label="Topic"></div>
+  <div id="fcwrap">
+    <div class="fcbar">
+      <div class="fg" id="fcmode" role="group" aria-label="Mode"><span class="l">Mode</span></div>
+      <div class="fg"><label class="l" for="fcsub">Section</label><select id="fcsub" class="fcsel"></select></div>
+      <div class="fg"><button class="chip" type="button" id="fcweak" aria-pressed="false">Only cards I’m not secure on</button></div>
+    </div>
+    <div class="fcgrid">
+      <div id="fccard"></div>
+      <aside class="side">
+        <div class="panel"><h3>This session</h3><div class="sess" id="fcsess"></div></div>
+        <div class="panel"><h3>Your deck</h3><div class="meter" id="fcmeter" style="height:12px"></div><div id="fcstats"></div></div>
+        <div class="panel"><h3>How it works</h3>
+          <p>Every card sits in one of six boxes. <b>Got it</b> moves it up a box, and each box comes round less often than the one before. <b>Not yet</b> sends it back to box 1, so you see it again in a few cards. <b>Nearly</b> keeps it where it is.</p>
+          <p>New cards only appear once the ones you’re learning are under control.</p>
+          <p><button class="btn sm ghost" type="button" id="fcreset">Reset this topic</button></p></div>
+      </aside>
+    </div>
+  </div>
+  <div id="fcnone" hidden><p class="empty">Flashcards for this topic are coming soon.</p></div>
+</section>
+
+<!-- RAG -->
+<section class="view" id="v-rag" hidden>
+  <div class="thead" style="--c:var(--ink)">
+    <h1>RAG check</h1>
+    <p class="lede">Rate yourself on every part of the specification. Red: I can’t do this yet. Amber: I sort of get it. Green: I could answer an exam question on it. Your ratings save in this browser only.</p>
+  </div>
+  <div class="seg" id="ragtopic" role="group" aria-label="Topic"></div>
+  <div class="ragtop">
+    <div><div class="meter" id="ragmeter" style="height:14px"></div><p class="meterlab" id="raglab"></p></div>
+    <div class="legend"><span><i style="background:var(--r)"></i>Red</span><span><i style="background:var(--a)"></i>Amber</span><span><i style="background:var(--g)"></i>Green</span><span><i style="background:var(--soft);border:1px solid var(--rule)"></i>Not rated</span></div>
+  </div>
+  <div class="ragtools">
+    <button class="btn sm ghost" type="button" id="ragreds">Show my reds and ambers</button>
+    <button class="btn sm ghost" type="button" id="ragcopy">Copy my RAG summary</button>
+    <button class="btn sm ghost" type="button" id="ragreset">Clear this topic</button>
+  </div>
+  <div id="raglist"></div>
+</section>
+
+<!-- GEOREALMS -->
+<section class="view" id="v-georealms" hidden>
+  <div class="game">
+    <div class="scene" id="gscene"></div>
+    <div class="txt">
+      <p class="kick">Revision game</p>
+      <h1>GeoRealms</h1>
+      <p>An adventure through the spec. Explore each world, clear its multiple-choice missions, then beat the boss. Works best on a phone or tablet.</p>
+      <ul class="worlds">
+        <li><span class="ic" style="background:#2f7a3a">1</span><span><b>The Forest</b>Tutorial: learn the controls</span></li>
+        <li><span class="ic" style="background:var(--urban)">2</span><span><b>Meridian City</b>Contemporary Urban Environments: seven district missions and the Smog Wyrm</span></li>
+        <li><span class="ic" style="background:var(--coasts)">3</span><span><b>The Coast</b>Coastal systems and landscapes</span></li>
+      </ul>
+      <a class="btn" href="https://claude.ai/artifact/VuEWKbrJmasoCvnfvK95Rf" target="_blank" rel="noopener">Play GeoRealms</a>
+    </div>
+  </div>
+  <div class="game">
+    <div class="scene" style="background:#06202e">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A submarine diving through the ocean zones">
+        <rect width="400" height="60" fill="#2f9bb3"/><rect y="60" width="400" height="60" fill="#17627a"/><rect y="120" width="400" height="60" fill="#0b3346"/><rect y="180" width="400" height="60" fill="#06202e"/><rect y="240" width="400" height="60" fill="#030d14"/>
+        <g font-family="Barlow Condensed,sans-serif" font-size="14" fill="#eaf6f7" opacity=".75"><text x="64" y="36">SUNLIGHT</text><text x="64" y="96">TWILIGHT</text><text x="64" y="156">MIDNIGHT</text><text x="64" y="216">ABYSSAL</text><text x="64" y="276">HADAL</text></g>
+        <path d="M250 30 C 262 90 238 150 262 205" fill="none" stroke="#f3d9a4" stroke-width="2" stroke-dasharray="4 6" opacity=".7"/>
+        <g transform="translate(262,215)"><ellipse rx="34" ry="15" fill="#ff8a5c"/><rect x="-8" y="-25" width="18" height="13" rx="4" fill="#ff8a5c"/><circle cx="-12" cy="0" r="5" fill="#f3d9a4"/><circle cx="4" cy="0" r="5" fill="#f3d9a4"/><path d="M34 0 l10 -8 v16z" fill="#c8623a"/></g>
+        <g fill="#eaf6f7" opacity=".5"><circle cx="246" cy="185" r="3"/><circle cx="240" cy="168" r="2"/><circle cx="249" cy="150" r="2.5"/></g>
+      </svg>
+    </div>
+    <div class="txt">
+      <p class="kick">Revision game · class quiz</p>
+      <h1>Rare Earth</h1>
+      <p>A rare-answer dive inspired by Krillion. Seven prompts, one answer each: the more obvious your answer, the less it scores, and the rarer it is, the deeper your sub sinks. Play it as a class with one class code so everyone gets the same prompts and compares depths.</p>
+      <ul class="worlds">
+        <li><span class="ic" style="background:var(--water)">A</span><span><b>A-level edition</b>Water &amp; Carbon, Coasts, Hazards, CUE, and NEA and skills</span></li>
+        <li><span class="ic" style="background:#17627a">W</span><span><b>World edition</b>Countries, capitals, rivers, mountains and islands</span></li>
+      </ul>
+      <div class="next"><a class="btn" href="https://claude.ai/artifact/BzE7tFgGocR9EMquqMosTX" target="_blank" rel="noopener">Play the A-level edition</a><a class="btn ghost" href="https://claude.ai/artifact/9ZBbLpdTfseTii2bnZa9Vp" target="_blank" rel="noopener">Play the world edition</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="view" id="v-newsletter" hidden>
+  <div class="news">
+    <div>
+      <p class="kick">Newsletter</p>
+      <h1>Revision in your inbox</h1>
+      <p>Sign up with your college email for a short newsletter: what’s new on this site, the week’s exam skill, and reminders before mocks.</p>
+      <div id="formbox"></div>
+      <p class="small">The sign-up uses a college Microsoft Form, so you’ll sign in with your college account. You can ask to be taken off the list at any time.</p>
+    </div>
+    <div class="issue" aria-label="What an issue looks like">
+      <div class="mast"><b>The Transect</b><span>Sample issue</span></div>
+      <ul>
+        <li><b>New this week:</b> the Odisha story map is live in Coasts.</li>
+        <li><b>Exam skill:</b> data questions, using TEAM (trend, evidence, anomalies, maths).</li>
+        <li><b>Try this:</b> 2021 Coasts 03.3, the Spurn Head spit (6 marks).</li>
+        <li><b>RAG nudge:</b> pick one red on your checklist and turn it amber.</li>
+      </ul>
+      <p class="small" style="margin:12px 0 0">A made-up example to show the format.</p>
+    </div>
+  </div>
+</section>
+
+<footer>Past paper questions and mark scheme wording © AQA, used for revision with our students. Indicative content is summarised. Answers, marks, flashcard progress and RAG ratings are saved only in your own browser.</footer>
+</main>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Figure">
+  <div class="lbbar"><button type="button" id="lbzoom">Zoom</button><button type="button" id="lbclose">Close</button></div>
+  <div class="lbimg" id="lbimg"><img alt=""></div>
+</div>
+
+<script>
+{
+/* ======== settings Mr Paul can change ======== */
+const NEWSLETTER_FORM_URL = ""; // paste the Microsoft Form link here
+const L = id => "https://claude.ai/artifact/" + id;
+const ORDER = ["water","urban","places","coasts","hazards"];
+const TOPICS = {
+  water:{name:"Water & Carbon",full:"Water and carbon cycles",paper:"Paper 1 · Section A",c:"var(--water)",
+    blurb:"The water and carbon cycles as systems, stores and flows, the flood hydrograph, the carbon budget, feedbacks and climate, plus our rainforest and river catchment case studies.",
+    res:[
+      {k:"Case study story map · tropical rainforest",t:"Amazonia: water and carbon cycles",d:"Interception, EVT and flying rivers, the carbon store, feedbacks, deforestation, the tipping point and responses.",u:L("N88rSdrQAxmZokwutRjr4j")},
+      {k:"Case study story map · river catchment",t:"Pickering Beck, North Yorkshire",d:"Why the beck is so flashy, the carbon link with peat, Slowing the Flow and whether it worked.",u:L("TGFFK4wGU18vsePsaQYCGP")},
+      {k:"Game",t:"Rare Earth: A-level",d:"The rare-answer dive. Pick this topic\u2019s prompt pack.",u:L("BzE7tFgGocR9EMquqMosTX")}]},
+  urban:{name:"CUE",full:"Contemporary Urban Environments (CUE)",paper:"Paper 2 · Section B",c:"var(--urban)",
+    blurb:"Urbanisation, urban forms, urban climate and drainage, waste, environmental problems, sustainability, and our two contrasting cities.",
+    res:[
+      {k:"Case study story map",t:"London and Mumbai, side by side",d:"The two contrasting urban areas, theme by theme, with maps.",u:L("1a6NWVZuzhwaAq7CaLp13y")},
+      {k:"Case study story map · urban drainage",t:"The Blue Loop, Sheffield",d:"River restoration and urban drainage along the Don and Sheaf: use it for drainage and river restoration questions.",u:L("Tg2M7NamFdDyDYZ9UVogqi")},
+      {k:"Explainer",t:"Sustainable urban development",d:"Dimensions of sustainability, liveability and strategies.",u:L("4c6bhyW8iGZFGLp3bLqpRz")},
+      {k:"Game",t:"GeoRealms: Meridian City",d:"Seven district missions on the urban spec, then the Smog Wyrm.",u:L("VuEWKbrJmasoCvnfvK95Rf")},
+      {k:"Game",t:"Rare Earth: A-level",d:"The rare-answer dive. Pick this topic\u2019s prompt pack.",u:L("BzE7tFgGocR9EMquqMosTX")}]},
+  places:{name:"Changing Places",full:"Changing places",paper:"Paper 2 · Section A",c:"var(--places)",
+    blurb:"The nature and importance of places, relationships and connections, meaning and representation, and our local and contrasting place studies.",
+    res:[
+      {k:"Case study story map · local place study",t:"Melton Mowbray, Leicestershire",d:"Our local place: the market town, pork pies and Stilton, the Polish community, an ageing population, and how the town brands itself.",u:L("MNZXvkJ4ndKmbw912QoQ51")},
+      {k:"Case study story map · contrasting place study",t:"Brick Lane, London",d:"Three waves of migration, one building used by three faiths, Banglatown, gentrification and who gets to decide the street\u2019s future.",u:L("4kvKUKPAJzjMtWSxqv75Zp")}]},
+  coasts:{name:"Coasts",full:"Coastal systems and landscapes",paper:"Paper 1 · Section B",c:"var(--coasts)",
+    blurb:"Coastal systems and processes, landforms, sea level change, management, and our local and beyond-the-UK case studies.",
+    res:[
+      {k:"Case study story map · local scale",t:"Minehead, Somerset",d:"Processes, landforms and the sea defences we studied on fieldwork.",u:L("WQaGvmFmDeBkaGfttW5RDJ")},
+      {k:"Case study story map · beyond the UK",t:"The Odisha coast, India",d:"Risks, opportunities, resilience, mitigation and adaptation.",u:L("XNYRQPAqXE6PVrPu4DphAm")},
+      {k:"Game",t:"GeoRealms: the Coast",d:"The coasts world in GeoRealms.",u:L("VuEWKbrJmasoCvnfvK95Rf")},
+      {k:"Game",t:"Rare Earth: A-level",d:"The rare-answer dive. Pick this topic\u2019s prompt pack.",u:L("BzE7tFgGocR9EMquqMosTX")}]},
+  hazards:{name:"Hazards",full:"Hazards",paper:"Paper 1 · Section C",c:"var(--hazards)",
+    blurb:"Plate tectonics, volcanic and seismic hazards, tropical storms, wildfires, and our multi-hazard and local case studies.",
+    res:[
+      {k:"Case study story map",t:"Iceland: one island, many hazards",d:"Our multi-hazardous environment beyond the UK.",u:L("XxjbMtLMPTzfrzU3z8Jy4e")},
+      {k:"Case study story map",t:"Shaking ground: seismic hazards",d:"Seismic case studies told as a story map.",u:L("2PZURZtGB7cP1S3PDeY9rY")},
+      {k:"Map",t:"Hazards case studies on one map",d:"Every hazards case study pinned on one world map.",u:L("FguPr7NC8at4p4jy8PTVDn")},
+      {k:"3D model",t:"Tropical storms in 3D",d:"Spin, slice and explore the structure of a tropical storm.",u:L("ThWDMPjNjSp4ha1k6LoLeq")},
+      {k:"Game · wildfire case study",t:"Wildfire Run: LA 2025",d:"The 2025 Los Angeles fires: build the conditions for fire, sort the causes, then make the response calls on a timeline without losing your fire crews.",u:L("NgCsj4sNakUq2BgYiJwh7q")},
+      {k:"Revision site",t:"Hazards revision",d:"Every Hazards past question 2018–2025 with mark schemes and model plans.",u:L("Jhbr5ABL4eCNRFiGDNBgKD")},
+      {k:"Game",t:"Rare Earth: A-level",d:"The rare-answer dive. Pick this topic\u2019s prompt pack.",u:L("BzE7tFgGocR9EMquqMosTX")}]}
+};
+const CS = {catchment:["Pickering Beck story map",L("TGFFK4wGU18vsePsaQYCGP")],amazonia:["Amazonia story map",L("N88rSdrQAxmZokwutRjr4j")],minehead:["Minehead story map",L("WQaGvmFmDeBkaGfttW5RDJ")],odisha:["Odisha story map",L("XNYRQPAqXE6PVrPu4DphAm")],
+  londonmumbai:["London and Mumbai story map",L("1a6NWVZuzhwaAq7CaLp13y")],blueloop:["The Blue Loop, Sheffield",L("Tg2M7NamFdDyDYZ9UVogqi")],sustainable:["Sustainable urban development",L("4c6bhyW8iGZFGLp3bLqpRz")]};
+
+/* AQA specification content, as a checklist */
+const SPEC = {
+ water:[
+  ["3.1.1.1","Water and carbon cycles as natural systems",["I can apply systems ideas: inputs, outputs, energy, stores, flows, transfers","I can explain positive and negative feedback and dynamic equilibrium in both cycles"]],
+  ["3.1.1.2","The water cycle",["I can describe the global distribution and size of water stores: hydrosphere, lithosphere, cryosphere, atmosphere","I can explain evaporation, condensation, cloud formation and the causes of precipitation","I can explain cryospheric processes and how they change water stores","I can explain drainage basins as open systems: inputs, outputs, stores and flows (interception, infiltration, throughflow, groundwater flow, channel flow)","I can explain the water balance","I can explain runoff variation and the flood hydrograph, and the factors that change its shape","I can explain how the water cycle changes over time: storms, seasons, farming, land use change and abstraction"]],
+  ["3.1.1.3","The carbon cycle",["I can describe the global distribution and size of carbon stores: lithosphere, hydrosphere, cryosphere, biosphere, atmosphere","I can explain photosynthesis, respiration, decomposition, combustion, sequestration and weathering","I can explain changes in carbon stores at plant, sere and continental scales","I can explain natural variation (wildfires, volcanoes) and human impacts (fossil fuels, farming, deforestation, land use change)","I can explain the carbon budget and its impact on land, ocean, atmosphere and climate"]],
+  ["3.1.1.4","Water, carbon, climate and life on Earth",["I can explain the key role of water and carbon stores in supporting life and regulating climate","I can explain how the water and carbon cycles are linked in the atmosphere","I can explain feedbacks within and between the cycles and their link to climate change","I can evaluate human interventions to influence carbon transfers and mitigate climate change"]],
+  ["3.1.1.5","Case study: tropical rainforest",["I can use Amazonia to analyse the water and carbon cycles and how they are changing","I can evaluate the impacts of human activity and climate change on the rainforest’s cycles"]],
+  ["3.1.1.6","Case study: river catchment",["Pickering Beck: I can describe the catchment and explain why its hydrograph is flashy","Pickering Beck: I can evaluate Slowing the Flow, using evidence and field data"]]],
+ coasts:[
+  ["3.1.3.1","Coasts as natural systems",["I can apply systems ideas to coasts: inputs, outputs, energy, stores, flows and transfers","I can explain positive and negative feedback and dynamic equilibrium with coastal examples","I can explain how related landforms combine to make a coastal landscape"]],
+  ["3.1.3.2","Systems and processes",["I can explain the sources of energy at the coast: winds, waves (constructive and destructive), currents and tides","I can compare high-energy and low-energy coasts","I can explain sediment sources, sediment cells and sediment budgets","I can explain weathering and mass movement at the coast (including rockfall and slumping)","I can explain marine erosion: hydraulic action, wave quarrying, abrasion, cavitation, solution, attrition","I can explain transportation (traction, suspension, longshore drift) and deposition","I can explain aeolian processes and runoff at the coast"]],
+  ["3.1.3.3","Coastal landscape development",["I can explain the formation of cliffs and wave-cut platforms","I can explain caves, arches and stacks, and the factors in their development","I can explain beaches, spits (simple and compound), bars, tombolos and barrier beaches","I can explain sand dune formation and the role of vegetation succession","I can explain estuarine mudflats and saltmarsh development"]],
+  ["3.1.3.4","Sea level change",["I can explain eustatic, isostatic and tectonic sea level change","I can explain landforms of emergence: raised beaches and marine platforms","I can explain landforms of submergence: rias, fjords and Dalmatian coasts","I can assess recent and predicted climate change and its impact on coasts"]],
+  ["3.1.3.5","Coastal management",["I can evaluate hard engineering approaches","I can evaluate soft engineering approaches","I can explain Shoreline Management Plans and their four policies","I can explain Integrated Coastal Zone Management (ICZM)"]],
+  ["3.1.3.6","Case studies",["Minehead: I can explain its processes and landforms using field data","Minehead: I can evaluate the challenges of managing it sustainably","Odisha: I can analyse the risks and opportunities the coast presents","Odisha: I can evaluate resilience, mitigation and adaptation responses"]]],
+ hazards:[
+  ["3.1.5.1","The concept of hazard",["I can define hazard, risk and vulnerability and explain hazard perception","I can explain human responses: fatalism, prediction, adaptation, mitigation, management and risk sharing","I can use and evaluate the Park model","I can use and evaluate the Hazard Management Cycle"]],
+  ["3.1.5.2","Plate tectonics",["I can describe the structure of the Earth","I can explain mantle convection, sea-floor spreading, subduction, slab pull and ridge push","I can explain constructive, destructive and conservative plate margins and their landforms","I can explain magma plumes and hot spots"]],
+  ["3.1.5.3","Volcanic hazards",["I can describe the nature of volcanic hazards: nuées ardentes, lava flows, lahars, tephra, gases, acid rain","I can explain their distribution, magnitude, frequency, regularity and predictability","I can explain primary and secondary impacts: environmental, social, economic and political","I can evaluate short- and long-term responses: prevention, preparedness, mitigation and adaptation","I can use a recent volcanic event as a case study"]],
+  ["3.1.5.4","Seismic hazards",["I can explain earthquakes and their hazards: shaking, tsunami, liquefaction and landslides","I can explain their distribution, magnitude, frequency, regularity and predictability","I can explain primary and secondary impacts","I can evaluate short- and long-term responses","I can use a recent seismic event as a case study"]],
+  ["3.1.5.5","Storm hazards",["I can explain how tropical storms form and the hazards they bring: wind, storm surge, flooding, landslides","I can explain their distribution, magnitude, frequency, regularity and predictability","I can explain primary and secondary impacts","I can evaluate short- and long-term responses","I can compare two recent tropical storms in contrasting areas"]],
+  ["3.1.5.6","Fires in nature",["I can explain the conditions that favour wildfire: vegetation, fuel, climate, recent weather, fire behaviour","I can explain natural and human causes of wildfire","I can evaluate impacts and responses to wildfire","I can use a recent wildfire as a case study"]],
+  ["3.1.5.7","Case studies",["Iceland: I can analyse how its hazards interact and how people respond to them","I can analyse a local-scale hazard profile and how people experience and respond to it"]]],
+ places:[
+  ["3.2.2.1","The nature and importance of places",["I can explain the concept of place and why place matters in human life and experience","I can explain insider and outsider perspectives on places","I can explain categories of place: near and far places, experienced and media places","I can explain endogenous factors that shape a place: location, topography, physical geography, land use, built environment, infrastructure, demographic and socio-economic characteristics","I can explain exogenous factors: a place’s relationships and connections with other places"]],
+  ["3.2.2.2","Relationships and connections",["I can explain how flows of people, resources, money and investment, and ideas change a place’s demographic, socio-economic and cultural characteristics","I can explain how past and present connections, from local to global, shape places","I can explain how external forces shape places: government policy, decisions of transnational corporations, international and global institutions","I can explain the impacts of these external forces on people and places"]],
+  ["3.2.2.2","Meaning and representation",["I can explain how people perceive, engage with and form attachments to places, and how experience shapes this","I can explain how external agencies (government, corporate bodies, community groups) try to create or change the meaning of a place, e.g. by rebranding","I can explain how places are represented in different, often contrasting and contested ways: media, film, art, literature, statistics","I can explain how past and present processes of development show in a place’s present characteristics"]],
+  ["3.2.2.3","Quantitative and qualitative skills",["I can use quantitative data such as the census and geolocated data to investigate a place","I can use qualitative sources such as photographs, film, art, oral histories and media texts to investigate a place","I can analyse how far different sources agree or conflict, and judge how reliable they are"]],
+  ["3.2.2.4","Local place study: Melton Mowbray",["I can describe Melton’s character and explain how location and physical geography shaped it","I can explain how flows of people, money and ideas have changed Melton over time (hunting, railway, Polish community, EU migrants, ageing)","I can explain how external forces shape Melton, e.g. PGI status, Mars, Arla’s creamery closure","I can explain how Melton is represented and branded (Rural Capital of Food, Pork Pie Way) and compare it with the census","I can explain continuity and change and people’s lived experience of Melton over time"]],
+  ["3.2.2.4","Contrasting place study: Brick Lane",["I can describe Brick Lane’s character and explain how its location outside the City shaped it","I can explain the three waves of migration (Huguenots, Jews, Bangladeshis) and why each settled here","I can explain how flows of money and gentrification have changed Brick Lane, and the role of government (Truman Brewery)","I can explain how Brick Lane is represented by insiders and outsiders (Banglatown, the novel and film, Altab Ali Park)","I can explain continuity and change and people’s lived experience of Brick Lane over time"]],
+  ["3.2.2.4","Comparing the two places",["I can compare Melton Mowbray and Brick Lane, using contrasting data sources to support my points"]]],
+ urban:[
+  ["3.2.3.1","Urbanisation",["I can describe global patterns of urbanisation since 1945","I can explain urbanisation, suburbanisation, counter-urbanisation and urban resurgence","I can explain deindustrialisation, decentralisation and the rise of the service economy","I can evaluate urban policy and regeneration in Britain since 1979","I can explain the emergence of megacities and world cities"]],
+  ["3.2.3.2","Urban forms",["I can describe contemporary characteristics of megacities and world cities","I can explain spatial patterns of land use, economic inequality, social segregation and cultural diversity","I can explain new urban landscapes: town centre developments, heritage quarters, fortress developments, gentrified areas, edge cities","I can explain and evaluate the idea of the post-modern western city"]],
+  ["3.2.3.3","Social and economic issues",["I can explain issues linked to economic inequality, social segregation and cultural diversity","I can evaluate strategies to manage these issues"]],
+  ["3.2.3.4","Urban climate",["I can explain the urban heat island effect","I can explain urban precipitation, fog and thunderstorms","I can explain wind effects of buildings","I can explain particulate and photochemical pollution and evaluate pollution reduction policies"]],
+  ["3.2.3.5","Urban drainage",["I can explain how urban surfaces change the water cycle and the urban hydrograph","I can evaluate sustainable urban drainage systems (SUDS)","I can evaluate river restoration and conservation in an urban area"]],
+  ["3.2.3.6","Urban waste",["I can explain how urban waste is generated and what affects it","I can evaluate approaches: recycling, recovery, incineration, landfill, trade","I can compare incineration and landfill, including their effect on the carbon cycle"]],
+  ["3.2.3.7","Other environmental problems",["I can explain atmospheric pollution, water pollution and dereliction in cities","I can evaluate strategies to manage them in contrasting urban areas"]],
+  ["3.2.3.8","Sustainable urban development",["I can explain the environmental impact of cities: ecological footprints","I can explain the dimensions of sustainability and liveability","I can evaluate strategies to develop more sustainable cities"]],
+  ["3.2.3.9","Case studies",["London: I can analyse its urban change, patterns and issues","Mumbai: I can analyse its urban change, patterns and issues","I can contrast the two cities and evaluate responses in each"]]]
+};
+const TYPES = {
+  mcq:["Multiple choice","1 mark","Pick one answer. You’ll see straight away if it’s right."],
+  outline:["Outline or explain","4 marks","Point marked: one mark per valid point, more for developing it. About 80 words."],
+  data:["Data","6 marks","AO3 only. Use TEAM: trend, evidence (quote figures), anomalies, maths. Don’t explain causes. About 120 words."],
+  figure:["Figure and own knowledge","6 or 9 marks","Use the figure and what you know. Answers that ignore the figure are capped at Level 1. About 120 words for 6 marks, 180 for 9."],
+  nine:["9 marks","9 marks","Three AKUUA paragraphs that build to a judgement. About 180 words."],
+  essay:["Essay","20 marks","Introduction with a line of argument, four AKUUA paragraphs, and a conclusion. About 400 words."]
+};
+const TARGET = {1:0,4:80,6:120,9:180,20:400};
+
+/* ======== helpers ======== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem("mv16geo:"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem("mv16geo:"+k,JSON.stringify(v)); }catch(e){} }
+};
+let toastT; function toast(m){ let t=$(".toast"); if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t);} t.textContent=m; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,2400); }
+async function copyText(s){ try{ await navigator.clipboard.writeText(s); toast("Copied"); }catch(e){ toast("Couldn’t copy here. Select the text and copy it instead."); } }
+
+/* ======== transect hero ======== */
+function transect(){
+  const bld = [[30,120],[78,170],[118,95],[160,210],[214,140],[256,185],[300,110],[340,150]].map(([x,h],i)=>{
+    const y=330-h, w=36+(i%3)*6; let win="";
+    for(let r=y+14;r<322;r+=20) for(let c=x+7;c<x+w-8;c+=12) win+=`<rect x="${c}" y="${r}" width="5" height="8" fill="#ffe7a3" opacity="${((r+c)%3)?.85:.25}"/>`;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#33415c"/><rect x="${x}" y="${y}" width="5" height="${h}" fill="#2a3650"/>${win}`;}).join("");
+  const trees=[[22,262,34],[58,250,40],[100,258,36],[140,246,42],[182,256,36],[222,262,30],[40,282,30],[120,284,32],[200,286,28]].map(([x,y,r],i)=>
+    `<rect x="${x-3}" y="${y}" width="6" height="${330-y}" fill="#4a3424"/><circle cx="${x}" cy="${y}" r="${r}" fill="${["#1f6b3a","#2a8048","#1a5a31"][i%3]}"/><circle cx="${x-r*.3}" cy="${y-r*.35}" r="${r*.45}" fill="#3a9a58" opacity=".7"/>`).join("");
+  $("#transect").innerHTML = `<svg viewBox="0 0 1200 420" role="img" aria-label="A landscape cross-section from a rainforest and river, to a city, to a cliffed coast, to an erupting volcano. Each part links to its topic.">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb020"/><stop offset="1" stop-color="#e0440e"/></linearGradient></defs>
+  <rect width="1200" height="420" fill="url(#sky)"/>
+  <a href="#water" aria-label="Water and carbon cycles topic"><g class="zone">
+    <g opacity=".95"><ellipse cx="120" cy="92" rx="70" ry="24" fill="#9aa9b4"/><ellipse cx="160" cy="80" rx="46" ry="24" fill="#aebbc5"/><ellipse cx="88" cy="84" rx="34" ry="18" fill="#b9c5ce"/></g>
+    <g stroke="#5aa0d0" stroke-width="3" stroke-linecap="round" opacity=".8">${[70,96,122,148,174].map((x,i)=>`<line x1="${x}" y1="${118+(i%2)*6}" x2="${x-8}" y2="${150+(i%2)*6}"/>`).join("")}</g>
+    <path d="M0 330 H260 V420 H0Z" fill="#2f7a3a"/>${trees}
+    <path d="M0 330 H260 V342 H0Z" fill="#3f9150"/>
+    <path d="M20 420 C60 380 30 360 90 352 S190 350 260 360" fill="none" stroke="#3b8fc0" stroke-width="12" stroke-linecap="round"/>
+    <text class="lab" x="16" y="388">Water &amp; Carbon</text><text class="sub" x="16" y="410">Paper 1</text></g></a>
+  <a href="#urban" aria-label="CUE topic"><g class="zone"><g transform="translate(260,0) scale(0.72,1)">
+    <path d="M0 330 H420 V420 H0Z" fill="#4c6fd6"/><path d="M0 330 H420 V342 H0Z" fill="#6f8ee6"/>${bld}
+    <path d="M0 342 H420" stroke="#2e4aa8" stroke-width="3"/></g>
+    <text class="lab" x="278" y="388">CUE</text><text class="sub" x="278" y="410">Paper 2</text></g></a>
+  <a href="#coasts" aria-label="Coasts topic"><g class="zone"><g transform="translate(562,0) scale(0.71,1) translate(-420,0)">
+    <path d="M420 330 C470 330 500 300 540 300 L600 300 L600 420 L420 420Z" fill="#3a9b72"/>
+    <path d="M540 300 L600 300 L605 420 L560 420Z" fill="#c9b48a"/><path d="M540 300 L600 300 L598 312 L546 312Z" fill="#dccb9f"/>
+    <path d="M600 300 L612 300 L612 420 L600 420Z" fill="#a8916a"/>
+    <path d="M612 352 H830 V420 H612Z" fill="var(--sea)"/>
+    <g class="wave"><path d="M612 356 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#bfe6f2" stroke-width="3" opacity=".8"/></g>
+    <path d="M640 352 v-34 h18 v34Z M686 352 v-52 h26 v52 h-6 v-30 h-14 v30Z" fill="#b29a73"/><path d="M640 318 h18 v6 h-18Z M686 300 h26 v6 h-26Z" fill="#c9b48a"/>
+    <path d="M612 380 H830 V420 H612Z" fill="var(--sea2)" opacity=".7"/></g>
+    <text class="lab" x="580" y="388">Coasts</text><text class="sub" x="580" y="410">Paper 1</text></g></a>
+  <a href="#hazards" aria-label="Hazards topic"><g class="zone"><g transform="translate(830,0) scale(0.925,1) translate(-800,0)">
+    <path d="M800 420 C810 380 850 360 880 340 L990 170 L1030 170 L1120 330 C1150 350 1180 360 1200 362 V420Z" fill="#7a4b3a"/>
+    <path d="M990 170 L1030 170 L1120 330 L1060 330Z" fill="#5f3a2d"/>
+    <path d="M992 172 L1003 168 L1012 175 L1021 166 L1030 170 L1010 230 L1000 300 L988 240Z" fill="url(#lava)"/>
+    <g class="plume" opacity=".9"><circle cx="1010" cy="140" r="26" fill="#8d8a87"/><circle cx="1040" cy="110" r="34" fill="#a3a09c"/><circle cx="1080" cy="80" r="40" fill="#b8b5b0"/><circle cx="1130" cy="60" r="30" fill="#c9c6c1"/></g></g>
+    <text class="lab" x="1070" y="388">Hazards</text><text class="sub" x="1070" y="410">Paper 1</text></g></a>
+  </svg>`;
+}
+
+/* ======== RAG data ======== */
+let rag = store.get("rag",{});
+function ragCounts(t){ let r=0,a=0,g=0,n=0; SPEC[t].forEach((s,si)=>s[2].forEach((_,ii)=>{ n++; const v=rag[t+"|"+si+"|"+ii]; if(v==="r")r++; else if(v==="a")a++; else if(v==="g")g++; })); return {r,a,g,n}; }
+function meter(c){ const p=x=>(100*x/c.n).toFixed(1)+"%"; return `<i style="width:${p(c.r)};background:var(--r)"></i><i style="width:${p(c.a)};background:var(--a)"></i><i style="width:${p(c.g)};background:var(--g)"></i>`; }
+function meterText(c){ const left=c.n-c.r-c.a-c.g; return `${c.g} green, ${c.a} amber, ${c.r} red` + (left?`, ${left} not rated`:"") + ` (of ${c.n})`; }
+
+/* ======== home ======== */
+function renderHome(){
+  $("#quick").innerHTML = ORDER.map(t=>{ const T=TOPICS[t], c=ragCounts(t);
+    return `<a class="qcard" href="#${t}" style="--c:${T.c}"><span class="kick" style="margin:0">${T.paper}</span><h2>${T.name}</h2><p>${T.blurb}</p><div class="meter">${meter(c)}</div><span class="meterlab">Your RAG: ${meterText(c)}</span></a>`; }).join("");
+}
+
+/* ======== topic page ======== */
+function renderTopic(t){
+  const T=TOPICS[t], v=$("#v-topic");
+  v.style.setProperty("--c",T.c);
+  const c=ragCounts(t), nq=(QDATA&&QDATA[t])?QDATA[t].length:0, qbtn=t==="hazards"?"Hazards past questions":nq?nq+" past questions":"";
+  v.innerHTML = `<div class="thead"><p class="kick">${T.paper}</p><h1>${T.full}</h1><p class="lede">${T.blurb}</p></div>
+  <div class="res">${T.res.map(r=>r.u?`<a class="rc" href="${r.u}" target="_blank" rel="noopener"><span class="k">${r.k}</span><h3>${r.t}</h3><p>${r.d}</p><span class="go">Open ↗</span></a>`:`<div class="rc" style="border-style:dashed"><span class="k">${r.k}</span><h3>${r.t}</h3><p>${r.d}</p><span class="go" style="color:var(--muted)">Coming soon</span></div>`).join("")}</div>
+  <div class="band" style="padding-bottom:0"><h2 style="font-size:28px">Check and practise</h2>
+  <div class="meter" style="max-width:520px">${meter(c)}</div><p class="meterlab">Your RAG: ${meterText(c)}</p>
+  <div class="next"><a class="btn" href="#rag" data-topic="${t}">RAG this topic</a>${qbtn?`<a class="btn ghost" href="#questions" data-topic="${t}">${qbtn}</a>`:""}${FC&&FC[t]?`<a class="btn ghost" href="#cards" data-topic="${t}">${FC[t].length} flashcards</a>`:""}</div></div>`;
+  v.querySelectorAll("[data-topic]").forEach(a=>a.addEventListener("click",()=>{ state.qt=t; state.rt=t; if(FC&&FC[t]){fs.t=t;fs.sub="all";} }));
+}
+
+/* ======== questions ======== */
+let QDATA=null;
+const state = {qt:"coasts",type:"all",year:"all",rt:"coasts",onlyWeak:false};
+const answers = store.get("ans",{}), selfm = store.get("self",{}), mcq = store.get("mcq",{});
+function renderQTopics(){
+  $("#qtopic").innerHTML = ORDER.map(t=>`<button type="button" data-t="${t}" aria-pressed="${state.qt===t}">${TOPICS[t].name}<span>${t==="hazards"?"↗":(QDATA?(QDATA[t]?QDATA[t].length:"soon"):"")}</span></button>`).join("");
+  $("#qtopic").querySelectorAll("button").forEach(b=>b.onclick=()=>{state.qt=b.dataset.t;state.type="all";state.year="all";renderQuestions();});
+}
+function renderQuestions(){
+  renderQTopics();
+  const hz=state.qt==="hazards"; $("#hzwrap").hidden=!hz; $("#qwrap").hidden=hz; $("#qsoon").hidden=true; if(hz) return;
+  if(!QDATA){ $("#qlist").innerHTML='<li class="empty">Loading questions…</li>'; return; }
+  if(!QDATA[state.qt]){ $("#qwrap").hidden=true; $("#qsoon").hidden=false; return; }
+  const all=QDATA[state.qt], T=TOPICS[state.qt];
+  const types=["all",...Object.keys(TYPES).filter(k=>all.some(q=>q.type===k))];
+  $("#qtypes").innerHTML = types.map(k=>`<button type="button" data-k="${k}" aria-pressed="${state.type===k}">${k==="all"?"All":TYPES[k][0]}<span>${k==="all"?all.length:all.filter(q=>q.type===k).length}</span></button>`).join("");
+  $("#qtypes").querySelectorAll("button").forEach(b=>b.onclick=()=>{state.type=b.dataset.k;renderQuestions();});
+  $("#typehelp").textContent = state.type==="all" ? "Pick a type to see how it’s marked, or work through a whole paper by year." : TYPES[state.type][2];
+  const years=[...new Set(all.map(q=>q.year))];
+  $("#qyears").innerHTML = '<span class="l">Year</span>'+["all",...years].map(y=>`<button class="chip" type="button" data-y="${y}" aria-pressed="${String(state.year)===String(y)}">${y==="all"?"All":y}</button>`).join("");
+  $("#qyears").querySelectorAll("button").forEach(b=>b.onclick=()=>{state.year=b.dataset.y;renderQuestions();});
+  const list=all.filter(q=>(state.type==="all"||q.type===state.type)&&(state.year==="all"||String(q.year)===state.year));
+  const done=list.filter(q=>selfm[q.id]!==undefined||mcq[q.id]!==undefined).length;
+  $("#qn").textContent = `${list.length} question${list.length===1?"":"s"} · ${done} self-marked`;
+  const ol=$("#qlist"); ol.style.setProperty("--c",T.c);
+  ol.innerHTML = list.length? list.map(qHTML).join("") : '<li class="empty">No questions match.</li>';
+  ol.querySelectorAll(".q").forEach(bindQ);
+}
+function qHTML(q){
+  const m = selfm[q.id], mc = mcq[q.id];
+  const tag = q.type==="mcq" ? (mc!==undefined?`<span class="done">${mc===q.answer?"Correct":"Tried"}</span>`:"") : (m!==undefined?`<span class="done">Self-marked ${m}/${q.marks}</span>`:(answers[q.id]?"Draft saved":""));
+  return `<li class="q" data-id="${esc(q.id)}"><button class="qhead" type="button" aria-expanded="false">
+    <span class="qwhen">${q.year}<small>Q${esc(q.num)}</small></span><span class="qtext">${esc(q.text)}</span>
+    <span class="marks">${q.marks}<small>mark${q.marks>1?"s":""}</small></span><span class="qtags">${esc(TYPES[q.type][0])}${tag?" · "+tag:""}</span></button>
+    <div class="qbody" hidden></div></li>`;
+}
+function bodyHTML(q){
+  let h="";
+  if(q.stem) h+=`<p class="stem">${esc(q.stem)}</p>`;
+  if(q.figs.length) h+=`<div class="figs">${q.figs.map(([f,c])=>`<figure class="fig"><button type="button" data-src="fig/${esc(f)}" aria-label="Enlarge ${esc(c)}"><img src="fig/${esc(f)}" alt="${esc(c)}" loading="lazy"></button><figcaption>${esc(c)} · tap to enlarge</figcaption></figure>`).join("")}</div>`;
+  if(q.fignote) h+=`<p class="fignote">${esc(q.fignote)}</p>`;
+  if(q.type==="mcq"){
+    h+=`<div class="opts">${q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("")}</div><p class="small mcqres" aria-live="polite"></p>`;
+    return h;
+  }
+  const tgt=TARGET[q.marks];
+  h+=`<div class="answer"><label for="a-${esc(q.id)}">Your answer</label><textarea id="a-${esc(q.id)}" spellcheck="true">${esc(answers[q.id]||"")}</textarea>
+   <div class="ansmeta"><span class="wc"></span><span>Aim for about ${tgt} words · saved in this browser</span></div></div>
+   <div class="actions"><button class="btn" type="button" data-act="ms">Show the mark scheme</button><button class="btn ghost" type="button" data-act="copy">Copy my answer</button></div>
+   <div class="ms" hidden>${msHTML(q)}</div>`;
+  return h;
+}
+function msHTML(q){
+  let h=`<h3>Mark scheme</h3><p class="small" style="margin:0">${esc(q.ao)}</p>`;
+  if(q.note) h+=`<p class="tnote">${esc(q.note)}</p>`;
+  h+=`<h4>${q.note?"Teacher notes":"Indicative content (summarised)"}</h4><ul class="ind">${q.summary.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`;
+  const cs=q.cs.filter(k=>CS[k]); if(cs.length) h+=`<h4>Case studies to use</h4><div class="cs">${cs.map(k=>CS[k]?`<a href="${CS[k][1]}" target="_blank" rel="noopener">${esc(CS[k][0])} ↗</a>`:"").join("")}</div>`;
+  if(q.ms.point) h+=`<h4>How it’s marked</h4><ul class="ind">${q.ms.items.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`;
+  else if(q.ms.levels) h+=`<h4>Levels</h4>${q.ms.levels.map(l=>`<div class="lvl"><div class="ln">Level ${l.level}<small>${esc(l.range)}</small></div><ul>${l.items.map(i=>`<li>${i.ao?`<b>${esc(i.ao)}:</b> `:""}${esc(i.text)}</li>`).join("")}</ul></div>`).join("")}`;
+  const cur=selfm[q.id];
+  h+=`<div class="self"><label for="s-${esc(q.id)}"><b class="cond" style="font-size:18px">My mark</b></label><select id="s-${esc(q.id)}"><option value="">Choose…</option>${Array.from({length:q.marks+1},(_,i)=>`<option value="${i}" ${cur===i?"selected":""}>${i} / ${q.marks}</option>`).join("")}</select><span class="small">Be honest: compare with the levels above.</span></div>`;
+  return h;
+}
+function bindQ(li){
+  const q=QDATA[state.qt].find(x=>x.id===li.dataset.id), head=li.querySelector(".qhead"), body=li.querySelector(".qbody");
+  head.onclick=()=>{
+    const open=head.getAttribute("aria-expanded")==="true";
+    head.setAttribute("aria-expanded",String(!open)); body.hidden=open;
+    if(!open && !body.dataset.built){ body.innerHTML=bodyHTML(q); body.dataset.built="1"; wire(q,body); }
+  };
+}
+function wire(q,body){
+  body.querySelectorAll(".fig button").forEach(b=>b.onclick=()=>openLB(b.dataset.src,b.getAttribute("aria-label")));
+  if(q.type==="mcq"){
+    const res=body.querySelector(".mcqres");
+    const show=i=>{ body.querySelectorAll(".opt").forEach((o,j)=>{o.classList.toggle("right",j===q.answer);o.classList.toggle("wrong",j===i&&i!==q.answer);}); res.textContent=(i===q.answer?"Correct. ":"Not quite. ")+q.summary[0]; };
+    if(mcq[q.id]!==undefined) show(mcq[q.id]);
+    body.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{ const i=+o.dataset.i; mcq[q.id]=i; store.set("mcq",mcq); show(i); });
+    return;
+  }
+  const ta=body.querySelector("textarea"), wc=body.querySelector(".wc");
+  const count=()=>{ const n=(ta.value.trim().match(/\S+/g)||[]).length; wc.textContent=n+" word"+(n===1?"":"s"); };
+  let t; ta.addEventListener("input",()=>{ count(); clearTimeout(t); t=setTimeout(()=>{ answers[q.id]=ta.value; store.set("ans",answers); },400); }); count();
+  body.querySelector('[data-act=ms]').onclick=e=>{ const ms=body.querySelector(".ms"); ms.hidden=!ms.hidden; e.currentTarget.textContent=ms.hidden?"Show the mark scheme":"Hide the mark scheme"; };
+  body.querySelector('[data-act=copy]').onclick=()=>copyText(`${q.year} Q${q.num} (${q.marks} marks)\n${q.text}\n\n${ta.value}`);
+  const sel=body.querySelector(".self select");
+  sel.onchange=()=>{ if(sel.value==="") delete selfm[q.id]; else selfm[q.id]=+sel.value; store.set("self",selfm); toast(sel.value===""?"Mark cleared":"Mark saved"); };
+}
+
+/* lightbox */
+const lb=$("#lb"), lbimg=$("#lbimg");
+function openLB(src,alt){ lbimg.classList.remove("zoom"); lbimg.querySelector("img").src=src; lbimg.querySelector("img").alt=alt||""; lb.hidden=false; $("#lbclose").focus(); }
+$("#lbclose").onclick=()=>lb.hidden=true; $("#lbzoom").onclick=()=>lbimg.classList.toggle("zoom");
+lb.addEventListener("click",e=>{ if(e.target===lb||e.target===lbimg) lb.hidden=true; });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") lb.hidden=true; });
+
+/* ======== RAG view ======== */
+function renderRag(){
+  const t=state.rt;
+  $("#ragtopic").innerHTML=ORDER.map(k=>`<button type="button" data-t="${k}" aria-pressed="${k===t}">${TOPICS[k].name}</button>`).join("");
+  $("#ragtopic").querySelectorAll("button").forEach(b=>b.onclick=()=>{state.rt=b.dataset.t;renderRag();});
+  const c=ragCounts(t); $("#ragmeter").innerHTML=meter(c); $("#raglab").textContent=`${TOPICS[t].full}: ${meterText(c)}`;
+  $("#ragreds").textContent = state.onlyWeak ? "Show everything" : "Show my reds and ambers";
+  $("#raglist").innerHTML = SPEC[t].map((s,si)=>{
+    const items=s[2].map((txt,ii)=>({txt,ii,v:rag[t+"|"+si+"|"+ii]})).filter(x=>!state.onlyWeak||x.v==="r"||x.v==="a");
+    if(!items.length) return "";
+    const sc={r:0,a:0,g:0,n:s[2].length}; s[2].forEach((_,ii)=>{const v=rag[t+"|"+si+"|"+ii]; if(v) sc[v]++;});
+    return `<section class="sec"><header><h3><small>${s[0]}</small>${esc(s[1])}</h3><div class="meter mini">${meter(sc)}</div></header>
+    ${items.map(x=>`<div class="item"><p>${esc(x.txt)}</p><div class="rag" role="group" aria-label="Rate: ${esc(x.txt)}">${["r","a","g"].map(v=>`<button type="button" data-k="${t}|${si}|${x.ii}" data-v="${v}" aria-pressed="${x.v===v}" aria-label="${{r:"Red",a:"Amber",g:"Green"}[v]}">${v.toUpperCase()}</button>`).join("")}</div></div>`).join("")}</section>`;
+  }).join("") || '<p class="empty">No reds or ambers here. Nice work.</p>';
+  $("#raglist").querySelectorAll(".rag button").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k; rag[k] = rag[k]===b.dataset.v ? undefined : b.dataset.v; if(!rag[k]) delete rag[k]; store.set("rag",rag);
+    const y=window.scrollY; renderRag(); window.scrollTo(0,y);
+  });
+}
+$("#ragreds").onclick=()=>{ state.onlyWeak=!state.onlyWeak; renderRag(); };
+$("#ragreset").onclick=e=>{
+  const b=e.currentTarget;
+  if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Tap again to clear"; setTimeout(()=>{b.dataset.sure="";b.textContent="Clear this topic";},3000); return; }
+  Object.keys(rag).forEach(k=>{ if(k.startsWith(state.rt+"|")) delete rag[k]; }); store.set("rag",rag); b.dataset.sure=""; b.textContent="Clear this topic"; renderRag(); toast("Cleared");
+};
+$("#ragcopy").onclick=()=>{
+  const t=state.rt, lines=[`RAG check: ${TOPICS[t].full}`, meterText(ragCounts(t)), ""];
+  SPEC[t].forEach((s,si)=>{ lines.push(`${s[0]} ${s[1]}`); s[2].forEach((txt,ii)=>{ const v=rag[t+"|"+si+"|"+ii]; lines.push(`  [${v?{r:"RED",a:"AMBER",g:"GREEN"}[v]:"—"}] ${txt}`); }); });
+  copyText(lines.join("\n"));
+};
+
+
+/* ======== flashcards: spaced repetition by Leitner boxes ======== */
+let FC=null;
+const fc = store.get("fc",{});            // card id -> {b:box 0-5, due:step, n:seen, r:right}
+const fcStep = store.get("fcstep",{});    // topic -> number of cards answered so far
+const GAP = [3,7,16,35,80,180];           // cards until a card in each box comes round again
+const fs = {t:"urban", mode:"flip", sub:"all", weak:false, cur:null, flipped:false, picked:null, recent:[], seen:0, right:0};
+function fcSave(){ store.set("fc",fc); store.set("fcstep",fcStep); }
+function band(c){ const s=fc[c.id]; if(!s) return "new"; return s.b<=1?"learn":s.b<=3?"mid":"secure"; }
+function fcPool(){ return (FC[fs.t]||[]).filter(c=>(fs.sub==="all"||c.s===fs.sub)&&(!fs.weak||band(c)!=="secure")); }
+function fcPick(){
+  const pool=fcPool(); if(!pool.length) return null;
+  const step=fcStep[fs.t]||0, avoid=new Set(fs.recent.slice(-Math.min(3,pool.length-1)));
+  const ok=pool.filter(c=>!avoid.has(c.id)), cand=ok.length?ok:pool;
+  const seen=cand.filter(c=>fc[c.id]), fresh=cand.filter(c=>!fc[c.id]);
+  const due=seen.filter(c=>fc[c.id].due<=step);
+  // 1: most overdue card, with a little shuffle so the order isn't predictable
+  if(due.length){ due.sort((a,b)=>(fc[a.id].due-fc[b.id].due)+(Math.random()-.5)*2); return due[0]; }
+  // 2: otherwise a new card, unless too many are still being learnt
+  const learning=seen.filter(c=>fc[c.id].b<=1).length;
+  if(fresh.length && learning<8) return fresh[Math.floor(Math.random()*fresh.length)];
+  // 3: otherwise whichever card is due soonest
+  if(seen.length){ seen.sort((a,b)=>fc[a.id].due-fc[b.id].due); return seen[0]; }
+  return fresh[Math.floor(Math.random()*fresh.length)];
+}
+function fcRate(g){ // g: 0 not yet, 1 nearly, 2 got it
+  const c=fs.cur, step=(fcStep[fs.t]||0)+1; fcStep[fs.t]=step;
+  const s=fc[c.id]||{b:-1,n:0,r:0};
+  if(g===2) s.b = s.b<0 ? 2 : Math.min(5,s.b+1);   // right first time: it's already known, skip a box
+  else if(g===1) s.b = Math.max(0,s.b);
+  else s.b = 0;
+  s.n++; if(g===2) s.r++; s.due = step + GAP[s.b];
+  fc[c.id]=s; fcSave();
+  fs.seen++; if(g===2) fs.right++;
+  fs.recent.push(c.id); if(fs.recent.length>10) fs.recent.shift();
+  fcNext();
+}
+function ansHTML(a){
+  const lines=a.split("\n").map(x=>x.replace(/^\s*•\s*/,"").trim()).filter(Boolean);
+  let lead=""; if(lines.length>1 && /:$/.test(lines[0])) lead=`<p class="alead">${esc(lines.shift())}</p>`;
+  if(!lead && lines.length===1) return `<p style="margin:0">${esc(lines[0])}</p>`;
+  return lead+`<ul class="alist">${lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`;
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function fcNext(){ fs.cur=fcPick(); fs.flipped=false; fs.picked=null;
+  if(fs.cur){ const w=shuffle(fs.cur.w.slice()).slice(0,3); fs.opts=shuffle([{t:fs.cur.a,ok:true},...w.map(t=>({t,ok:false}))]); }
+  renderCard(); renderFcSide(); }
+function renderCard(){
+  const box=$("#fccard"), c=fs.cur; box.style.setProperty("--c",TOPICS[fs.t].c);
+  if(!c){ box.innerHTML=`<div class="card"><h2>Nothing to revise here.</h2><p class="small">${fs.weak?"Every card in this section is secure. Turn off “Only cards I’m not secure on” to keep them topped up.":"Pick another section."}</p></div>`; return; }
+  const s=fc[c.id], b=s?s.b:-1;
+  const dots=`<span class="boxdots" title="${s?"Box "+(b+1)+" of 6":"New card"}" aria-label="${s?"Box "+(b+1)+" of 6":"New card"}">${[0,1,2,3,4,5].map(i=>`<i class="${i<=b?"on":""}"></i>`).join("")}</span>`;
+  let h=`<div class="card" aria-live="polite"><div class="ctop"><span>${esc(c.s)}</span>${s?dots:"<span>New card</span>"}</div><h2>${esc(c.q)}</h2>`;
+  if(fs.mode==="flip"){
+    if(!fs.flipped) h+=`<p class="small">Answer it in your head, out loud or on paper first.</p><div class="acts"><button class="btn" type="button" id="fcflip" style="flex:1">Show the answer</button></div><p class="keys"><kbd>Space</kbd> to flip</p>`;
+    else h+=`<div class="reveal">${ansHTML(c.a)}</div><div class="acts">
+      <button class="rate no" type="button" data-g="0">Not yet<small>See it again soon</small></button>
+      <button class="rate mid" type="button" data-g="1">Nearly<small>Same box</small></button>
+      <button class="rate yes" type="button" data-g="2">Got it<small>See it less often</small></button></div>
+      <p class="keys"><kbd>1</kbd> not yet · <kbd>2</kbd> nearly · <kbd>3</kbd> got it</p>`;
+  } else {
+    const p=fs.picked;
+    h+=`<div class="opts">${fs.opts.map((o,i)=>`<button type="button" class="opt ${p!==null?(o.ok?"right":(i===p?"wrong":"")):""}" data-i="${i}" ${p!==null?"disabled":""}><b>${"ABCD"[i]}</b><span class="ol">${ansHTML(o.t)}</span></button>`).join("")}</div>`;
+    if(p!==null){ const ok=fs.opts[p].ok;
+      h+=`<p class="small" style="margin:4px 0 0"><b style="color:${ok?"var(--g)":"var(--r)"}">${ok?"Correct.":"Not quite."}</b> ${ok?"This card moves up a box.":"This card goes back to box 1, so you’ll see it again soon."}</p><div class="acts"><button class="btn" type="button" id="fcgo" style="flex:1">Next card</button></div><p class="keys"><kbd>Enter</kbd> for the next card</p>`;
+    } else h+=`<p class="keys"><kbd>1</kbd>–<kbd>4</kbd> to choose</p>`;
+  }
+  box.innerHTML=h+"</div>";
+  const f=$("#fcflip"); if(f) f.onclick=()=>{ fs.flipped=true; renderCard(); box.querySelector(".rate.yes").focus({preventScroll:true}); };
+  box.querySelectorAll(".rate").forEach(r=>r.onclick=()=>fcRate(+r.dataset.g));
+  box.querySelectorAll(".opt").forEach(o=>o.onclick=()=>fcChoose(+o.dataset.i));
+  const g=$("#fcgo"); if(g){ g.onclick=()=>fcRate(fs.opts[fs.picked].ok?2:0); g.focus({preventScroll:true}); }
+}
+function fcChoose(i){ if(fs.picked!==null) return; fs.picked=i; renderCard(); }
+function renderFcSide(){
+  $("#fcsess").innerHTML = fs.seen ? `${fs.right}/${fs.seen}<small>right</small>` : `0<small>cards so far</small>`;
+  const all=FC[fs.t]||[], n={new:0,learn:0,mid:0,secure:0}; all.forEach(c=>n[band(c)]++);
+  const tot=all.length||1, p=x=>(100*x/tot).toFixed(1)+"%";
+  $("#fcmeter").innerHTML=`<i style="width:${p(n.learn)};background:var(--r)"></i><i style="width:${p(n.mid)};background:var(--a)"></i><i style="width:${p(n.secure)};background:var(--g)"></i>`;
+  $("#fcstats").innerHTML=[["Secure (boxes 5–6)","var(--g)",n.secure],["Getting there (boxes 3–4)","var(--a)",n.mid],["Learning (boxes 1–2)","var(--r)",n.learn],["Not seen yet","var(--soft)",n.new]]
+    .map(([l,c,v])=>`<div class="statrow"><i style="background:${c};border:1px solid var(--rule)"></i><span>${l}</span><b>${v}</b></div>`).join("");
+}
+function renderCards(){
+  $("#fctopic").innerHTML = ORDER.map(t=>`<button type="button" data-t="${t}" aria-pressed="${fs.t===t}">${TOPICS[t].name}<span>${FC&&FC[t]?FC[t].length:"soon"}</span></button>`).join("");
+  $("#fctopic").querySelectorAll("button").forEach(b=>b.onclick=()=>{ fs.t=b.dataset.t; fs.sub="all"; fs.recent=[]; fs.seen=fs.right=0; renderCards(); });
+  if(!FC){ $("#fccard").innerHTML='<p class="empty">Loading flashcards…</p>'; return; }
+  const deck=FC[fs.t]; $("#fcwrap").hidden=!deck; $("#fcnone").hidden=!!deck; if(!deck) return;
+  $("#fcmode").innerHTML='<span class="l">Mode</span>'+[["flip","Flip and rate"],["mcq","Multiple choice"]].map(([k,l])=>`<button class="chip" type="button" data-m="${k}" aria-pressed="${fs.mode===k}">${l}</button>`).join("");
+  $("#fcmode").querySelectorAll("button").forEach(b=>b.onclick=()=>{ fs.mode=b.dataset.m; store.set("fcmode",fs.mode); renderCards(); });
+  const subs=[...new Map(deck.map(c=>[c.s,c.sn])).entries()].sort((x,y)=>x[1].localeCompare(y[1],undefined,{numeric:true}));
+  $("#fcsub").innerHTML=`<option value="all">All sections (${deck.length})</option>`+subs.map(([s,sn])=>`<option value="${esc(s)}" ${fs.sub===s?"selected":""}>${esc(s)} (${deck.filter(c=>c.s===s).length})</option>`).join("");
+  $("#fcsub").onchange=e=>{ fs.sub=e.target.value; fs.recent=[]; fcNext(); };
+  $("#fcweak").setAttribute("aria-pressed",String(fs.weak));
+  fcNext();
+}
+fs.mode=store.get("fcmode","flip");
+$("#fcweak").onclick=()=>{ fs.weak=!fs.weak; $("#fcweak").setAttribute("aria-pressed",String(fs.weak)); fcNext(); };
+$("#fcreset").onclick=e=>{
+  const b=e.currentTarget;
+  if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Tap again to reset"; setTimeout(()=>{b.dataset.sure="";b.textContent="Reset this topic";},3000); return; }
+  (FC[fs.t]||[]).forEach(c=>delete fc[c.id]); delete fcStep[fs.t]; fcSave(); fs.seen=fs.right=0; fs.recent=[];
+  b.dataset.sure=""; b.textContent="Reset this topic"; fcNext(); toast("Progress reset");
+};
+document.addEventListener("keydown",e=>{
+  if($("#v-cards").hidden || !fs.cur || e.ctrlKey||e.metaKey||e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if(fs.mode==="flip"){
+    if(!fs.flipped && (e.key===" "||e.key==="Enter")){ e.preventDefault(); fs.flipped=true; renderCard(); }
+    else if(fs.flipped && "123".includes(e.key) && e.key.length===1){ e.preventDefault(); fcRate(+e.key-1); }
+  } else {
+    if(fs.picked===null && "1234".includes(e.key) && e.key.length===1){ e.preventDefault(); fcChoose(+e.key-1); }
+    else if(fs.picked!==null && e.key==="Enter" && document.activeElement.id!=="fcgo"){ e.preventDefault(); fcRate(fs.opts[fs.picked].ok?2:0); }
+  }
+});
+
+/* ======== GeoRealms scene ======== */
+function scene(){
+  const px=(x,y,w,h,c)=>`<rect x="${x*8}" y="${y*8}" width="${w*8}" height="${h*8}" fill="${c}"/>`;
+  let s=px(0,0,60,40,"#1f5a3a")+px(0,26,60,14,"#2f7a3a");
+  for(let i=0;i<14;i++){ const x=(i*9+3)%58, y=4+((i*7)%18); s+=px(x,y+3,1,2,"#5a3a22")+px(x-1,y,3,3,"#1d4a2c")+px(x,y-1,1,1,"#2f6b3f"); }
+  s+=px(26,28,8,2,"#c9a86a")+px(24,30,12,10,"#c9a86a");
+  s+=px(28,20,4,4,"#f2c79a")+px(28,19,4,1,"#3a2a1a")+px(27,24,6,4,"#2f9e5b")+px(28,28,1,2,"#3a2a1a")+px(31,28,1,2,"#3a2a1a")+px(33,22,1,6,"#d9d9d9");
+  s+=px(46,8,6,4,"#33415c")+px(47,6,4,2,"#4c6fd6")+px(8,10,4,3,"#0b7f74")+px(9,9,2,1,"#3fc9b6");
+  $("#gscene").innerHTML=`<svg viewBox="0 0 480 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A pixel-art hero standing on a path in a forest">${s}</svg>`;
+}
+
+/* ======== newsletter ======== */
+function renderNews(){
+  $("#formbox").innerHTML = NEWSLETTER_FORM_URL
+    ? `<a class="btn" href="${esc(NEWSLETTER_FORM_URL)}" target="_blank" rel="noopener">Sign up with your college account ↗</a>`
+    : `<p class="fignote" style="margin-top:0">The sign-up form link is coming soon. Ask your teacher if you want to be added now.</p>`;
+}
+
+/* ======== routing ======== */
+const VIEWS=["home","water","urban","places","coasts","hazards","questions","cards","rag","georealms","newsletter"];
+function route(){
+  const h=(location.hash||"#home").slice(1), v=VIEWS.includes(h)?h:"home";
+  document.querySelectorAll(".view").forEach(s=>s.hidden=true);
+  const topic=ORDER.includes(v);
+  (topic?$("#v-topic"):$("#v-"+v)).hidden=false;
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false"));
+  if(v==="home") renderHome();
+  if(topic) renderTopic(v);
+  if(v==="questions") renderQuestions();
+  if(v==="rag") renderRag();
+  if(v==="cards") renderCards();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+transect(); scene(); renderNews(); route();
+fetch("questions.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{
+  QDATA=d; $("#qcount").textContent=`${d.water.length} Water & Carbon, ${d.urban.length} CUE and ${d.coasts.length} Coasts questions, plus Hazards`;
+  if(!$("#v-questions").hidden) renderQuestions();
+  const th=(location.hash||"").slice(1); if(!$("#v-topic").hidden && TOPICS[th]) renderTopic(th);
+}).catch(()=>{ $("#qlist").innerHTML='<li class="empty">The questions didn’t load. Check your connection and reload the page.</li>'; });
+fetch("flashcards.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{
+  FC=d; const n=Object.values(d).reduce((a,x)=>a+x.length,0); $("#fccount").textContent=`${n} cards that learn what you know`;
+  if(!$("#v-cards").hidden) renderCards();
+  const th=(location.hash||"").slice(1); if(!$("#v-topic").hidden && TOPICS[th]) renderTopic(th);
+}).catch(()=>{ $("#fccard").innerHTML='<p class="empty">The flashcards didn’t load. Check your connection and reload the page.</p>'; });
+}
+</script>
+<script>
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
