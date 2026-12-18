@@ -1,10 +1,11 @@
 // MV16 Geography Revision: offline support.
 // Bump VERSION whenever index.html, the JSON files or the figures change,
 // so students' phones fetch the new copy.
-const VERSION = "mv16-v22";
+const VERSION = "mv16-v24";
 const CORE = [
   "./", "index.html", "manifest.webmanifest", "flashcards.json", "questions.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "brand/pin.svg", "brand/wordmark.svg",
+  "merch/tee-classic.jpg", "merch/tee-drift.jpg", "merch/mug-rag.jpg", "merch/mug-convection.jpg",
     "fig/c2018_5.jpg",   "fig/c2018_6.jpg",   "fig/c2019_5.jpg",   "fig/c2019_6.jpg",   "fig/c2020_5.jpg",   "fig/c2020_6.jpg",   "fig/c2021_5.jpg",   "fig/c2021_6.jpg",   "fig/c2022_5.jpg",   "fig/c2022_6.jpg",   "fig/c2023_5.jpg",   "fig/c2023_6a.jpg",   "fig/c2023_6bc.jpg",   "fig/c2024_5.jpg",   "fig/c2024_6.jpg",   "fig/c2025_5.jpg",   "fig/c2025_6.jpg",   "fig/u2018_5a.jpg",   "fig/u2018_6.jpg",   "fig/u2019_5a.jpg",   "fig/u2019_5bc.jpg",   "fig/u2019_6.jpg",   "fig/u2019_q4.jpg",   "fig/u2020_5.jpg",   "fig/u2020_6a.jpg",   "fig/u2020_6b.jpg",   "fig/u2021_6a.jpg",   "fig/u2021_6b.jpg",   "fig/u2022_5a.jpg",   "fig/u2022_5b.jpg",   "fig/u2023_5.jpg",   "fig/u2023_6.jpg",   "fig/u2024_5ab.jpg",   "fig/u2024_5c.jpg",   "fig/u2024_6.jpg",   "fig/u2025_6b.jpg",   "fig/w2018_1.jpg",   "fig/w2018_2.jpg",   "fig/w2019_1.jpg",   "fig/w2019_2.jpg",   "fig/w2020_1.jpg",   "fig/w2021_1.jpg",   "fig/w2022_1.jpg",   "fig/w2022_2.jpg",   "fig/w2023_1.jpg",   "fig/w2023_2.jpg",   "fig/w2024_1.jpg",   "fig/w2024_2.jpg",   "fig/w2025_1.jpg",   "fig/w2025_1b.jpg",   "fig/h2018_1.jpg",   "fig/h2018_2.jpg",   "fig/h2018_3.jpg",   "fig/h2019_1.jpg",   "fig/h2019_2.jpg",   "fig/h2019_3.jpg",   "fig/h2020_1.jpg",   "fig/h2020_2.jpg",   "fig/h2020_3.jpg",   "fig/h2020_4.jpg",   "fig/h2024_1.jpg",   "fig/h2024_2.jpg",   "fig/h2025_1.jpg",   "fig/h2025_2.jpg",   "fig/p2018_3.jpg",   "fig/p2018_4.jpg",   "fig/p2019_3a.jpg",   "fig/p2019_3bc.jpg",   "fig/p2020_3a.jpg",   "fig/p2020_3b.jpg",   "fig/p2020_4.jpg",   "fig/p2021_3.jpg",   "fig/p2021_4a.jpg",   "fig/p2021_4b.jpg",   "fig/p2022_3.jpg",   "fig/p2022_4.jpg",   
 ];
 
