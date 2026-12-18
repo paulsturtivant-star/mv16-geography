@@ -74,6 +74,9 @@ main{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 90px}
 .qcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:var(--panel);border:1px solid var(--rule);border-top:6px solid var(--c);border-radius:8px;padding:14px 16px}
 .qcard h2{font-size:27px}
 .qcard p{margin:0;color:var(--muted);font-size:15.5px}
+.qcard .prog{margin-top:4px}
+.qcard .prog b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:600;line-height:1.1}
+.qcard .prog .meter{margin-top:4px}
 .meter{height:10px;border-radius:5px;background:var(--soft);display:flex;overflow:hidden;margin-top:6px}
 .meter i{display:block;height:100%}
 .meterlab{font-size:13.5px;color:var(--muted)}
@@ -678,8 +681,24 @@ const PAPERS=[["Paper 1","Physical geography",[["A","water"],["B","coasts"],["C"
 function renderHome(){
   $("#quick").innerHTML = PAPERS.map(([pn,pt,secs])=>`<div class="pgroup"><h2>${pn} <span>· ${pt}</span></h2><div class="pgrid">${secs.map(([sec,t,name])=>{
     if(!t) return `<div class="qcard soon"><span class="kick" style="margin:0">${pn} · Section ${sec}</span><h2>${name}</h2><p>Not on the site yet.</p></div>`;
-    const T=TOPICS[t], c=ragCounts(t);
-    return `<a class="qcard" href="#${t}" style="--c:${T.c}"><span class="kick" style="margin:0">${pn} · Section ${sec}</span><h2>${T.name}</h2><p>${T.blurb}</p><div class="meter">${meter(c)}</div><span class="meterlab">Your RAG: ${meterText(c)}</span></a>`; }).join("")}</div></div>`).join("");
+    const T=TOPICS[t], c=ragCounts(t), left=c.n-c.r-c.a-c.g;
+    return `<a class="qcard" href="#${t}" style="--c:${T.c}"><span class="kick" style="margin:0">${pn} · Section ${sec}</span><h2>${T.name}</h2>
+      <div class="prog"><b>RAG check</b><div class="meter">${meter(c)}</div><span class="meterlab">${c.n-left} of ${c.n} rated · ${c.g} green, ${c.a} amber, ${c.r} red</span></div>
+      ${fcProg(t)}${qProg(t)}</a>`; }).join("")}</div></div>`).join("");
+}
+const pbar=(parts,n)=>`<div class="meter">${parts.map(([x,col])=>`<i style="width:${n?(100*x/n).toFixed(1):0}%;background:${col}"></i>`).join("")}</div>`;
+function fcProg(t){
+  if(!FC) return `<div class="prog"><b>Flashcards</b><div class="meter"></div><span class="meterlab">Loading…</span></div>`;
+  const cards=FC[t]||[]; if(!cards.length) return "";
+  let sec=0,mid=0,lrn=0; cards.forEach(x=>{ const b=band(x); if(b==="secure")sec++; else if(b==="mid")mid++; else if(b==="learn")lrn++; });
+  return `<div class="prog"><b>Flashcards</b>${pbar([[sec,"var(--g)"],[mid,"var(--a)"],[lrn,"var(--r)"]],cards.length)}<span class="meterlab">${sec+mid+lrn} of ${cards.length} seen · ${sec} secure</span></div>`;
+}
+function qProg(t){
+  if(t==="hazards") return `<div class="prog"><b>Past questions</b><span class="meterlab">On the Practice past questions site</span></div>`;
+  if(!QDATA) return `<div class="prog"><b>Past questions</b><div class="meter"></div><span class="meterlab">Loading…</span></div>`;
+  const qs=QDATA[t]||[]; if(!qs.length) return `<div class="prog"><b>Past questions</b><span class="meterlab">Coming soon</span></div>`;
+  let done=0,got=0,max=0; qs.forEach(q=>{ if(selfm[q.id]!==undefined){done++;got+=selfm[q.id];max+=q.marks;} else if(q.opts&&mcq[q.id]!==undefined){done++;max+=q.marks;if(mcq[q.id]===q.answer)got+=q.marks;} });
+  return `<div class="prog"><b>Past questions</b>${pbar([[done,"var(--c)"]],qs.length)}<span class="meterlab">${done} of ${qs.length} marked${max?` · ${Math.round(100*got/max)}% of marks`:""}</span></div>`;
 }
 
 /* ======== topic page ======== */
@@ -1250,11 +1269,13 @@ scene(); renderNews(); route();
 fetch("questions.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{
   QDATA=d; $("#qcount").textContent=`${d.water.length} Water & Carbon, ${d.urban.length} CUE and ${d.coasts.length} Coasts questions, plus Hazards`;
   if(!$("#v-questions").hidden) renderQuestions();
+  if(!$("#v-home").hidden) renderHome();
   const th=(location.hash||"").slice(1); if(!$("#v-topic").hidden && TOPICS[th]) renderTopic(th);
 }).catch(()=>{ $("#qlist").innerHTML='<li class="empty">The questions didn’t load. Check your connection and reload the page.</li>'; });
 fetch("flashcards.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{
   FC=d; const n=Object.values(d).reduce((a,x)=>a+x.length,0); $("#fccount").textContent=`${n} cards that learn what you know`;
   if(!$("#v-cards").hidden) renderCards();
+  if(!$("#v-home").hidden) renderHome();
   const th=(location.hash||"").slice(1); if(!$("#v-topic").hidden && TOPICS[th]) renderTopic(th);
 }).catch(()=>{ $("#fccard").innerHTML='<p class="empty">The flashcards didn’t load. Check your connection and reload the page.</p>'; });
 }
