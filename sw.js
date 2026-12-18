@@ -1,7 +1,7 @@
 // MV16 Geography Revision: offline support.
 // Bump VERSION whenever index.html, the JSON files or the figures change,
 // so students' phones fetch the new copy.
-const VERSION = "mv16-v10";
+const VERSION = "mv16-v11";
 const CORE = [
   "./", "index.html", "manifest.webmanifest", "flashcards.json", "questions.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "brand/pin.svg", "brand/wordmark.svg",
