@@ -351,7 +351,7 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding:18px 0;font-size
       </a>
     </div>
     <div class="strip">
-      <a href="#questions"><b>Past questions</b><span id="qcount">Water &amp; Carbon, CUE, Coasts and Hazards from 2018 onwards</span></a>
+      <a href="#questions"><b>Past questions</b><span id="qcount">Water &amp; Carbon, CUE, Changing Places, Coasts and Hazards from 2018 onwards</span></a>
       <a href="#cards"><b>Flashcards</b><span id="fccount">Key terms and facts that learn what you know</span></a>
       <a href="#georealms"><b>Play the games</b><span>GeoRealms adventure and the Rare Earth dive</span></a>
       <a href="#newsletter"><b>Get the newsletter</b><span>Revision tips and new resources in your inbox</span></a>
@@ -555,7 +555,8 @@ const TOPICS = {
       {k:"3D model · storm hazards",t:"Tropical storms in 3D",d:"Spin, slice and explore the structure of a tropical storm.",u:L("ThWDMPjNjSp4ha1k6LoLeq")},
       {k:"Interactive lesson · fires in nature",t:"Wildfires: conditions, causes and responses",d:"The wildfire content step by step: the conditions that favour fire, natural and human causes, impacts and responses, with the 2025 Los Angeles fires as the worked example.",u:L("NgCsj4sNakUq2BgYiJwh7q")}]}}
 };
-const CS = {catchment:["Pickering Beck story map",L("TGFFK4wGU18vsePsaQYCGP")],amazonia:["Amazonia story map",L("N88rSdrQAxmZokwutRjr4j")],minehead:["Minehead story map",L("WQaGvmFmDeBkaGfttW5RDJ")],odisha:["Odisha story map",L("XNYRQPAqXE6PVrPu4DphAm")],
+const CS = {melton:["Melton Mowbray story map",L("MNZXvkJ4ndKmbw912QoQ51")],bricklane:["Brick Lane story map",L("4kvKUKPAJzjMtWSxqv75Zp")],
+  catchment:["Pickering Beck story map",L("TGFFK4wGU18vsePsaQYCGP")],amazonia:["Amazonia story map",L("N88rSdrQAxmZokwutRjr4j")],minehead:["Minehead story map",L("WQaGvmFmDeBkaGfttW5RDJ")],odisha:["Odisha story map",L("XNYRQPAqXE6PVrPu4DphAm")],
   londonmumbai:["London and Mumbai story map",L("1a6NWVZuzhwaAq7CaLp13y")],blueloop:["The Blue Loop, Sheffield",L("Tg2M7NamFdDyDYZ9UVogqi")],sustainable:["Sustainable urban development",L("4c6bhyW8iGZFGLp3bLqpRz")],
   reykjanes:["Reykjanes eruptions (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")],myanmar:["Myanmar earthquake (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")],storms:["Hurricanes Melissa and Irma (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")],
   wildfire:["Los Angeles wildfires (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")],iceland:["Iceland multi-hazard (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")],pozzuoli:["Pozzuoli, Campi Flegrei (hazards map)",L("FguPr7NC8at4p4jy8PTVDn")]};
@@ -1261,7 +1262,7 @@ function route(){
 window.addEventListener("hashchange",route);
 scene(); renderNews(); route();
 fetch("questions.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{
-  QDATA=d; $("#qcount").textContent=`${d.water.length} Water & Carbon, ${d.urban.length} CUE, ${d.coasts.length} Coasts and ${d.hazards.length} Hazards questions`;
+  QDATA=d; $("#qcount").textContent=`${d.water.length} Water & Carbon, ${d.urban.length} CUE, ${d.places.length} Changing Places, ${d.coasts.length} Coasts and ${d.hazards.length} Hazards questions`;
   if(!$("#v-questions").hidden) renderQuestions();
   if(!$("#v-home").hidden) renderHome();
   const th=(location.hash||"").slice(1); if(!$("#v-topic").hidden && TOPICS[th]) renderTopic(th);
