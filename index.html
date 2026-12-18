@@ -278,6 +278,17 @@ ul.ind li{margin-bottom:6px}
 
 /* flashcards */
 .fcbar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:14px}
+.fcpick{background:var(--panel);border:1px solid var(--rule);border-left:6px solid var(--blue);border-radius:8px;padding:14px 18px 10px;margin:16px 0 18px}
+.fcpick h2{font-size:24px;margin:0 0 6px}
+.fcrow{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+.fcrow:first-of-type{border-top:0}
+#fcopts{border-top:1px solid var(--rule)}
+.fcl{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;color:var(--ink)}
+.fcrow .seg{margin:0}
+.fcpick .fcsel{min-height:46px;font-size:17px;font-weight:600;border:2px solid var(--blue);width:100%;max-width:560px}
+.fcpick .chip{min-height:40px;font-size:15.5px}
+.fcpick .chip[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+@media(max-width:620px){.fcrow{grid-template-columns:1fr}}
 .fcgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
 @media(max-width:860px){.fcgrid{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--rule);border-top:6px solid var(--c);border-radius:10px;padding:clamp(18px,3vw,30px);min-height:340px;display:flex;flex-direction:column;box-shadow:0 14px 34px -24px rgba(0,0,0,.45)}
@@ -386,13 +397,17 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding:18px 0;font-size
     <h1>Flashcards</h1>
     <p class="lede">Read the question, say or write your answer, then check. Cards you get right come round less and less often; cards you miss come straight back within a few goes. Your progress saves in this browser only.</p>
   </div>
-  <div class="seg" id="fctopic" role="group" aria-label="Topic"></div>
-  <div id="fcwrap">
-    <div class="fcbar">
-      <div class="fg" id="fcmode" role="group" aria-label="Mode"><span class="l">Mode</span></div>
-      <div class="fg"><label class="l" for="fcsub">Section</label><select id="fcsub" class="fcsel"></select></div>
-      <div class="fg"><button class="chip" type="button" id="fcweak" aria-pressed="false">Only cards I’m not secure on</button></div>
+  <div class="fcpick">
+    <h2>Choose your cards</h2>
+    <div class="fcrow"><span class="fcl">Topic</span><div class="seg" id="fctopic" role="group" aria-label="Topic"></div></div>
+    <div id="fcopts">
+      <div class="fcrow"><label class="fcl" for="fcsub">Section</label><select id="fcsub" class="fcsel"></select></div>
+      <div class="fcrow"><span class="fcl">Order</span><div class="fg" id="fcorder" role="group" aria-label="Order"></div></div>
+      <div class="fcrow"><span class="fcl">Mode</span><div class="fg" id="fcmode" role="group" aria-label="Mode"></div></div>
+      <div class="fcrow"><span class="fcl">Filter</span><div class="fg"><button class="chip" type="button" id="fcweak" aria-pressed="false">Only cards I’m not secure on</button></div></div>
     </div>
+  </div>
+  <div id="fcwrap">
     <div class="fcgrid">
       <div id="fccard"></div>
       <aside class="side">
@@ -846,7 +861,7 @@ let FC=null;
 const fc = store.get("fc",{});            // card id -> {b:box 0-5, due:step, n:seen, r:right}
 const fcStep = store.get("fcstep",{});    // topic -> number of cards answered so far
 const GAP = [3,7,16,35,80,180];           // cards until a card in each box comes round again
-const fs = {t:"urban", mode:"flip", sub:"all", weak:false, cur:null, flipped:false, picked:null, recent:[], seen:0, right:0};
+const fs = {t:"urban", mode:"flip", order:"order", sub:"all", weak:false, cur:null, flipped:false, picked:null, recent:[], seen:0, right:0};
 function fcSave(){ store.set("fc",fc); store.set("fcstep",fcStep); }
 function band(c){ const s=fc[c.id]; if(!s) return "new"; return s.b<=1?"learn":s.b<=3?"mid":"secure"; }
 function fcPool(){ return (FC[fs.t]||[]).filter(c=>(fs.sub==="all"||c.s===fs.sub)&&(!fs.weak||band(c)!=="secure")); }
@@ -857,13 +872,14 @@ function fcPick(){
   const seen=cand.filter(c=>fc[c.id]), fresh=cand.filter(c=>!fc[c.id]);
   const due=seen.filter(c=>fc[c.id].due<=step);
   // 1: most overdue card, with a little shuffle so the order isn't predictable
-  if(due.length){ due.sort((a,b)=>(fc[a.id].due-fc[b.id].due)+(Math.random()-.5)*2); return due[0]; }
+  const rnd=fs.order==="random";
+  if(due.length){ due.sort((a,b)=>(fc[a.id].due-fc[b.id].due)+(rnd?(Math.random()-.5)*2:0)); return due[0]; }
   // 2: otherwise a new card, unless too many are still being learnt
   const learning=seen.filter(c=>fc[c.id].b<=1).length;
-  if(fresh.length && learning<8) return fresh[Math.floor(Math.random()*fresh.length)];
+  if(fresh.length && learning<8) return rnd?fresh[Math.floor(Math.random()*fresh.length)]:fresh[0];
   // 3: otherwise whichever card is due soonest
   if(seen.length){ seen.sort((a,b)=>fc[a.id].due-fc[b.id].due); return seen[0]; }
-  return fresh[Math.floor(Math.random()*fresh.length)];
+  return rnd?fresh[Math.floor(Math.random()*fresh.length)]:fresh[0];
 }
 function fcRate(g){ // g: 0 not yet, 1 nearly, 2 got it
   const c=fs.cur, step=(fcStep[fs.t]||0)+1; fcStep[fs.t]=step;
@@ -926,8 +942,10 @@ function renderCards(){
   $("#fctopic").innerHTML = ORDER.map(t=>`<button type="button" data-t="${t}" aria-pressed="${fs.t===t}">${TOPICS[t].name}<span>${FC&&FC[t]?FC[t].length:"soon"}</span></button>`).join("");
   $("#fctopic").querySelectorAll("button").forEach(b=>b.onclick=()=>{ fs.t=b.dataset.t; fs.sub="all"; fs.recent=[]; fs.seen=fs.right=0; renderCards(); });
   if(!FC){ $("#fccard").innerHTML='<p class="empty">Loading flashcards…</p>'; return; }
-  const deck=FC[fs.t]; $("#fcwrap").hidden=!deck; $("#fcnone").hidden=!!deck; if(!deck) return;
-  $("#fcmode").innerHTML='<span class="l">Mode</span>'+[["flip","Flip and rate"],["mcq","Multiple choice"]].map(([k,l])=>`<button class="chip" type="button" data-m="${k}" aria-pressed="${fs.mode===k}">${l}</button>`).join("");
+  const deck=FC[fs.t]; $("#fcwrap").hidden=!deck; $("#fcopts").hidden=!deck; $("#fcnone").hidden=!!deck; if(!deck) return;
+  $("#fcorder").innerHTML=[["order","In order"],["random","Shuffled"]].map(([k,l])=>`<button class="chip" type="button" data-o="${k}" aria-pressed="${fs.order===k}">${l}</button>`).join("");
+  $("#fcorder").querySelectorAll("button").forEach(b=>b.onclick=()=>{ fs.order=b.dataset.o; store.set("fcorder",fs.order); fs.recent=[]; renderCards(); });
+  $("#fcmode").innerHTML=[["flip","Flip and rate"],["mcq","Multiple choice"]].map(([k,l])=>`<button class="chip" type="button" data-m="${k}" aria-pressed="${fs.mode===k}">${l}</button>`).join("");
   $("#fcmode").querySelectorAll("button").forEach(b=>b.onclick=()=>{ fs.mode=b.dataset.m; store.set("fcmode",fs.mode); renderCards(); });
   const subs=[...new Map(deck.map(c=>[c.s,c.sn])).entries()].sort((x,y)=>x[1].localeCompare(y[1],undefined,{numeric:true}));
   $("#fcsub").innerHTML=`<option value="all">All sections (${deck.length})</option>`+subs.map(([s,sn])=>`<option value="${esc(s)}" ${fs.sub===s?"selected":""}>${esc(s)} (${deck.filter(c=>c.s===s).length})</option>`).join("");
@@ -935,7 +953,7 @@ function renderCards(){
   $("#fcweak").setAttribute("aria-pressed",String(fs.weak));
   fcNext();
 }
-fs.mode=store.get("fcmode","flip");
+fs.mode=store.get("fcmode","flip"); fs.order=store.get("fcorder","order");
 $("#fcweak").onclick=()=>{ fs.weak=!fs.weak; $("#fcweak").setAttribute("aria-pressed",String(fs.weak)); fcNext(); };
 $("#fcreset").onclick=e=>{
   const b=e.currentTarget;
