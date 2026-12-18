@@ -115,6 +115,8 @@ main{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 90px}
 .rc.ragc .meter{margin:4px 0}
 .rc.fcc{border:2px solid var(--c)}
 .rc.fcc .k::before{content:"\1F0CF  "}
+.rc.xc{border:2px dashed var(--c)}
+.rc.xc .k::before{content:"\1F3A4  "}
 .next{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .folder{margin-top:14px;background:var(--soft);border:1px solid var(--rule);border-radius:8px;padding:0 16px}
 .folder>summary{cursor:pointer;padding:14px 0;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:22px;list-style:none}
@@ -228,6 +230,39 @@ ul.ind li{margin-bottom:6px}
 .small{font-size:14px;color:var(--muted)}
 @media(max-width:760px){.news{grid-template-columns:1fr}}
 
+
+/* explode it out loud */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.xkeys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.xk{border:1px solid var(--rule);border-left:5px solid var(--soft);background:var(--panel);border-radius:6px;padding:4px 10px;min-height:38px;cursor:pointer;font-size:16.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.xk small{font-family:Literata,serif;font-weight:400;font-size:12.5px;color:var(--muted)}
+.xk[aria-pressed=true]{border-color:var(--ink);border-left-color:var(--c);background:var(--soft)}
+@media(max-width:760px){.xkeys{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.xk{flex:none}}
+.xk.r{border-left-color:var(--r)}.xk.a{border-left-color:var(--a)}.xk.g{border-left-color:var(--g)}
+.xkw{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(30px,4.4vw,44px);line-height:1;margin:16px 0 0;color:var(--c)}
+#xcard h2{margin-top:8px}
+.xmicrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 10px}
+.xmic{display:inline-flex;align-items:center;gap:10px;min-height:60px;padding:8px 22px 8px 14px;border-radius:999px;border:2px solid var(--c);background:var(--c);color:#fff;font-size:21px;font-weight:700;cursor:pointer}
+.xmic svg{width:30px;height:30px}
+.xmic[aria-pressed=true]{background:var(--panel);color:var(--c)}
+@media(prefers-reduced-motion:no-preference){.xmic[aria-pressed=true] svg{animation:xpulse 1.2s ease-in-out infinite}}
+@keyframes xpulse{50%{transform:scale(1.18)}}
+#xlive{margin:0;max-width:40ch}
+.xtext{width:100%;min-height:150px;resize:vertical;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:10px 12px;line-height:1.55;font-size:16px;margin-top:4px}
+.xscore{display:flex;align-items:center;gap:14px;margin:18px 0 8px;padding:12px 16px;border-radius:8px;border:2px solid}
+.xscore b{font-family:"Barlow Condensed",sans-serif;font-size:36px;line-height:1}
+.xscore span{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;line-height:1.1}
+.xscore small{display:block;font-family:Literata,serif;font-weight:400;font-size:14px;color:var(--muted)}
+.xscore.g{border-color:var(--g);color:var(--g)}.xscore.a{border-color:var(--a);color:light-dark(#8a6200,var(--a))}.xscore.r{border-color:var(--r);color:var(--r)}
+.xpts{list-style:none;margin:0;padding:0}
+.xpts li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:16px}
+.xpts i{font-style:normal;font-weight:700;width:1.2em;flex:none}
+.xpts li.y i{color:var(--g)}.xpts li.n i{color:var(--r)}.xpts li.n{color:var(--muted)}
+.xnote{margin:14px 0 0;color:var(--r)}
+.xai{margin-top:10px}
+.xfb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--soft)}
+.xfb h4{margin:10px 0 2px;font-size:18px}.xfb ul{margin:0;padding-left:20px;font-size:16px}.xfb p{margin:8px 0 0}.xfbh{margin:0!important;font-size:20px;font-family:"Barlow Condensed",sans-serif}
+.xhow ol{margin:0;padding-left:20px}.xhow li{margin:4px 0}
 
 /* flashcards */
 .fcbar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:14px}
@@ -364,6 +399,24 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding:18px 0;font-size
     </div>
   </div>
   <div id="fcnone" hidden><p class="empty">Flashcards for this topic are coming soon.</p></div>
+</section>
+
+<!-- EXPLODE IT OUT LOUD -->
+<section class="view" id="v-explain" hidden>
+  <div class="thead" style="--c:var(--ink)">
+    <p class="kick">Trial · Hazards</p>
+    <h1>Explode it out loud</h1>
+    <p class="lede">You’ve reduced your notes to keywords. Now explode one back out: pick a keyword, tap the mic and explain it out loud as if you’re teaching it. Then rate it to see which key points you covered and which you missed.</p>
+  </div>
+  <div class="xkeys" id="xkeys" role="group" aria-label="Keywords"></div>
+  <p class="small" id="xprog"></p>
+  <div class="fcgrid">
+    <div class="card" id="xcard"></div>
+    <aside class="side">
+      <div class="panel xhow"><h3>How it works</h3><ol><li>Read the keyword and the task.</li><li>Tap <b>Tap and speak</b> and explain it out loud. Your words appear as you talk.</li><li>Fix any words it misheard, then tap <b>Rate my explanation</b>.</li><li>Go again and add what you missed.</li></ol></div>
+      <div class="panel"><h3>Good to know</h3><p class="small" style="margin:0">Your speech is turned into text by your browser and isn’t saved. Only your best score for each keyword is kept, in this browser. Keywords go green at 75% of key points.</p></div>
+    </aside>
+  </div>
 </section>
 
 <!-- RAG -->
@@ -628,11 +681,12 @@ function renderTopic(t){
   const c=ragCounts(t), nq=(QDATA&&QDATA[t])?QDATA[t].length:0, left=c.n-c.r-c.a-c.g;
   const ragCard=`<a class="rc ragc" href="#rag" data-topic="${t}"><span class="k">RAG check</span><h3>How confident are you on the spec?</h3><div class="lights"><span class="lr"><b>${c.r}</b>Red</span><span class="la"><b>${c.a}</b>Amber</span><span class="lg"><b>${c.g}</b>Green</span></div><div class="meter">${meter(c)}</div><p>${left?`${left} of ${c.n} spec points still to rate`:`All ${c.n} spec points rated`}</p><span class="go">RAG this topic →</span></a>`;
   const fcCard=FC&&FC[t]?`<a class="rc fcc" href="#cards" data-topic="${t}"><span class="k">Flashcards</span><h3>${FC[t].length} flashcards</h3><p>Key terms and facts. Cards you get right come up less often.</p><span class="go">Start flashcards →</span></a>`:"";
+  const xCard=EXPLAIN[t]?`<a class="rc xc" href="#explain" data-topic="${t}"><span class="k">New · try it out</span><h3>Explode it out loud</h3><p>Explain ${EXPLAIN[t].length} keywords out loud and get your explanation rated.</p><span class="go">Start speaking →</span></a>`:"";
   const by=k=>T.res.filter(r=>resKind(r)===k), past=by(" past");
   const qCard=!past.length&&nq?`<a class="rc past" href="#questions" data-topic="${t}"><span class="k">Past papers</span><h3>Practice past questions</h3><p>${nq} real AQA questions with mark schemes.</p><span class="go">Open →</span></a>`:!past.length&&QDATA?resCard({k:"Past papers",t:"Practice past questions",d:"Past questions for this topic are on their way."}):"";
   v.innerHTML = `<div class="thead"><p class="kick">${T.paper}</p><h1>${T.full}</h1><p class="lede">${T.blurb}</p></div>
-  <div class="res">${by(" case").map(resCard).join("")}${ragCard}${fcCard}${past.map(resCard).join("")}${qCard}${by("").map(resCard).join("")}</div>${T.folder?`<details class="folder" open><summary>📁 ${T.folder.t}<span>${T.folder.d}</span></summary><div class="res">${T.folder.res.map(resCard).join("")}</div></details>`:""}`;
-  v.querySelectorAll("[data-topic]").forEach(a=>a.addEventListener("click",()=>{ state.qt=t; state.rt=t; if(FC&&FC[t]){fs.t=t;fs.sub="all";} }));
+  <div class="res">${by(" case").map(resCard).join("")}${ragCard}${fcCard}${xCard}${past.map(resCard).join("")}${qCard}${by("").map(resCard).join("")}</div>${T.folder?`<details class="folder" open><summary>📁 ${T.folder.t}<span>${T.folder.d}</span></summary><div class="res">${T.folder.res.map(resCard).join("")}</div></details>`:""}`;
+  v.querySelectorAll("[data-topic]").forEach(a=>a.addEventListener("click",()=>{ state.qt=t; state.rt=t; if(FC&&FC[t]){fs.t=t;fs.sub="all";} if(EXPLAIN[t]&&xs.t!==t){xs.t=t;xs.i=0;xs.txt="";} }));
 }
 
 /* ======== questions ======== */
@@ -894,8 +948,278 @@ function renderNews(){
     : `<p class="fignote" style="margin-top:0">The sign-up form link is coming soon. Ask your teacher if you want to be added now.</p>`;
 }
 
+/* ======== explode it out loud: keyword prompts ========
+   Each keyword: k = the keyword, p = what to explain, sn = spec ref,
+   pts = key points [label, [words or phrases that show it was said]].
+   A point counts if any of its phrases appears in what the student said. */
+const EXPLAIN = {
+ hazards:[
+  {k:"Degg's model",sn:"3.1.5.1",p:"Explain what Degg's model shows about hazards and disasters.",pts:[
+   ["A disaster happens where a hazard meets a vulnerable population",["overlap","meet","intersect","both","where they"]],
+   ["A hazard with no people affected is not a disaster",["no people","uninhabited","nobody","no one","not a disaster","no population"]],
+   ["Vulnerability is how susceptible people are to harm",["vulnerab","suscept"]],
+   ["Bigger overlap or more vulnerability means a bigger disaster",["bigger","larger","more vulnerable","greater","increase"]],
+   ["Wealth, preparation and development reduce vulnerability",["wealth","rich","poor","develop","prepar","income","hic","lic"]]]},
+  {k:"Hazard perception",sn:"3.1.5.1",p:"Explain how and why people perceive hazards differently.",pts:[
+   ["Perception is how people see and judge the risk of a hazard",["perceive","perception","view","see the risk","think about"]],
+   ["Wealth and level of development change perception",["wealth","rich","poor","income","develop","hic","lic","afford"]],
+   ["Religion, culture or fatalism: hazards accepted as fate or God's will",["fatalis","religio","god","culture","fate","accept"]],
+   ["Experience and education of the hazard",["experience","educat","lived","before","previous"]],
+   ["Perception shapes the response: fatalism, adaptation, fear or trying to control it",["adapt","fear","domina","control","fight","respond","response"]]]},
+  {k:"Park model",sn:"3.1.5.1",p:"Explain the Park model (disaster response curve).",pts:[
+   ["It plots quality of life against time through a disaster",["quality of life","time","graph","curve"]],
+   ["Relief: the first hours and days, search, rescue and emergency aid",["relief","rescue","search","emergency","aid"]],
+   ["Rehabilitation: weeks to months, temporary shelter and services restored",["rehabilit","temporary","shelter","restor"]],
+   ["Reconstruction: long-term rebuilding, back to normal or better",["reconstruct","rebuild","long term","long-term","better than before","back to normal"]],
+   ["The drop and recovery differ with severity and how developed the place is",["steep","deep","develop","wealth","rich","poor","sever","depends"]]]},
+  {k:"Hazard management cycle",sn:"3.1.5.1",p:"Explain the hazard management cycle.",pts:[
+   ["It is a continuous cycle of stages",["cycle","continuous","repeat","loop","stages"]],
+   ["Preparedness: plans, education and warnings before the event",["prepar","plan","educat","warning","drill"]],
+   ["Response: the immediate actions during and after the event",["response","respond","immediate","rescue","evacuat"]],
+   ["Recovery: getting back to normal",["recover","rebuild","back to normal","reconstruct"]],
+   ["Mitigation: reducing the impact of future events",["mitigat","reduce","lessen","future"]]]},
+  {k:"Mantle convection",sn:"3.1.5.2",p:"Explain what moves tectonic plates.",pts:[
+   ["Heat from radioactive decay in the core and mantle",["radioactive","decay","heat from the core","core"]],
+   ["Convection currents in the mantle",["convection","current"]],
+   ["Slab pull: dense oceanic plate sinks and pulls the plate behind it",["slab pull","sink","pulls","gravity"]],
+   ["Ridge push: plates slide away from raised mid-ocean ridges",["ridge push","push","ridge"]],
+   ["The rigid lithosphere moves over the asthenosphere",["lithosphere","asthenosphere","semi-molten","semi molten","plastic"]]]},
+  {k:"Sea-floor spreading",sn:"3.1.5.2",p:"Explain sea-floor spreading and the evidence for it.",pts:[
+   ["Plates move apart at a mid-ocean ridge",["mid ocean","mid-ocean","ridge","apart","diverg"]],
+   ["Magma rises and cools to form new oceanic crust",["magma","new crust","new oceanic","cools","solidif"]],
+   ["Palaeomagnetism: magnetic stripes in the rock",["magnet","stripe","polarity","palaeo","paleo"]],
+   ["The stripes are symmetrical either side of the ridge",["symmetr","either side","both sides","mirror"]],
+   ["Rocks get older further from the ridge",["older","age","younger"]]]},
+  {k:"Destructive margin",sn:"3.1.5.2",p:"Explain what happens at an oceanic–continental destructive margin.",pts:[
+   ["Plates move towards each other (converge)",["towards","converg","collide","together"]],
+   ["The denser oceanic plate subducts under the continental plate",["subduct","denser","dense","sinks under","goes under"]],
+   ["An ocean trench forms",["trench"]],
+   ["The plate melts at depth and magma rises, giving explosive volcanoes",["melt","magma","explosive","andesit","composite","volcano"]],
+   ["Earthquakes, including deep ones in the Benioff zone",["earthquake","benioff","friction","deep"]],
+   ["Fold mountains form, such as the Andes",["fold mountain","andes","mountain"]]]},
+  {k:"Constructive margin",sn:"3.1.5.2",p:"Explain what happens at a constructive margin.",pts:[
+   ["Plates move apart (diverge)",["apart","diverg","away from each other"]],
+   ["Magma rises to fill the gap and forms new crust",["magma","new crust","fills","rises"]],
+   ["Mid-ocean ridge under the sea or rift valley on land",["ridge","rift"]],
+   ["Basaltic lava: runny, effusive, gentle eruptions",["basalt","runny","effusive","gentle","shield","fissure","low viscosity"]],
+   ["Small, shallow earthquakes",["shallow","small earthquake","minor earthquake","low magnitude","earthquake"]],
+   ["Example: Iceland on the Mid-Atlantic Ridge",["iceland","mid-atlantic","mid atlantic","east african","africa"]]]},
+  {k:"Conservative margin",sn:"3.1.5.2",p:"Explain what happens at a conservative margin.",pts:[
+   ["Plates slide past each other",["slide past","past each other","sideways","transform","alongside"]],
+   ["No crust is created or destroyed",["not created","no crust","neither created","created or destroyed"]],
+   ["Friction makes the plates stick and pressure builds",["friction","stick","stuck","pressure","stress","tension"]],
+   ["The sudden release causes shallow earthquakes",["release","sudden","jolt","shallow","earthquake"]],
+   ["No volcanoes",["no volcan","not volcan","without volcan"]],
+   ["Example: the San Andreas Fault",["san andreas","california","anatolian","alpine fault"]]]},
+  {k:"Hotspots",sn:"3.1.5.2",p:"Explain how hotspots create volcanoes away from plate margins.",pts:[
+   ["A plume of hot magma rises from deep in the mantle",["plume","hot spot","hotspot","rises from"]],
+   ["The plume stays still while the plate moves over it",["stationary","stays still","fixed","moves over","plate moves"]],
+   ["This makes a chain of volcanic islands, oldest furthest away",["chain","island","older","oldest","line of"]],
+   ["They are away from plate margins (intraplate)",["middle of a plate","middle of the plate","intraplate","away from","not at a"]],
+   ["Example: Hawaii, or Iceland where a hotspot sits under a ridge",["hawaii","iceland","yellowstone"]]]},
+  {k:"Nuées ardentes",sn:"3.1.5.3",p:"Explain what nuées ardentes (pyroclastic flows) are and why they are so deadly.",pts:[
+   ["A cloud of superheated gas, ash and rock",["gas","ash","rock","cloud"]],
+   ["Very hot: several hundred degrees",["hundred degrees","hot","temperature","degrees","burn"]],
+   ["Very fast: over 100 km/h down the volcano's slopes",["fast","speed","kilometres","km","miles per hour","quick"]],
+   ["Hug the ground and flow down valleys",["down the slope","downhill","valley","ground","flow"]],
+   ["No time to escape: people are burned or suffocated",["escape","suffocat","asphyx","kill","deadly","burn"]],
+   ["Example: Montserrat 1997, Mount Pelée 1902 or Pinatubo",["montserrat","pelee","pelée","pinatubo","st helens","vesuvius","merapi"]]]},
+  {k:"Lahars",sn:"3.1.5.3",p:"Explain what lahars are and how they cause damage.",pts:[
+   ["A volcanic mudflow",["mudflow","mud flow","mud","volcanic flow"]],
+   ["Ash mixes with water from rain, melted snow or ice",["rain","snow","ice","glacier","melt","water"]],
+   ["They follow river valleys",["river","valley","channel"]],
+   ["Fast moving and destructive, setting like concrete",["fast","concrete","destroy","bury","buried"]],
+   ["Can travel far from the volcano and happen after the eruption",["far","kilometres","after the eruption","years after","later"]],
+   ["Example: Nevado del Ruiz, Armero 1985",["nevado","ruiz","armero","pinatubo"]]]},
+  {k:"Tephra and gases",sn:"3.1.5.3",p:"Explain the hazards from tephra and volcanic gases.",pts:[
+   ["Tephra is material thrown out of the volcano: ash, lapilli and bombs",["ash","lapilli","bomb","ejected","thrown"]],
+   ["Ash collapses roofs and ruins crops",["roof","collapse","crop","farm"]],
+   ["Ash disrupts aircraft and air travel",["aircraft","plane","flight","air travel","airspace","jet engine"]],
+   ["Gases such as sulphur dioxide and carbon dioxide",["sulphur","sulfur","carbon dioxide","co2","so2","gas"]],
+   ["Acid rain and breathing problems",["acid rain","breath","respirat","lung","asphyx"]]]},
+  {k:"Tsunami",sn:"3.1.5.4",p:"Explain how an earthquake causes a tsunami.",pts:[
+   ["An undersea earthquake, often at a subduction zone",["undersea","under the sea","ocean floor","seabed","sea bed","subduct","offshore"]],
+   ["The seabed moves up suddenly and displaces the water above it",["displace","uplift","pushes the water","moves the water","vertical"]],
+   ["Waves travel very fast with a long wavelength in deep water",["fast","wavelength","deep water","speed","hundreds of"]],
+   ["In shallow water the waves slow and grow much taller",["shallow","taller","height","grow","slow down","builds up"]],
+   ["The sea often draws back first",["draw back","drawback","draws back","recede","retreat","goes out"]],
+   ["Example: Indian Ocean 2004 or Tōhoku 2011",["2004","indian ocean","boxing day","japan","tohoku","2011","sumatra"]]]},
+  {k:"Liquefaction",sn:"3.1.5.4",p:"Explain liquefaction during an earthquake.",pts:[
+   ["Shaking during an earthquake",["shak","vibrat","earthquake"]],
+   ["Affects loose, saturated sediment or soil",["saturat","waterlogged","loose","sand","silt","soil","sediment","reclaimed"]],
+   ["The ground loses strength and behaves like a liquid",["liquid","loses strength","lose strength","like water","fluid"]],
+   ["Buildings sink, tilt or collapse",["sink","tilt","collapse","subside","foundation"]],
+   ["Example: Christchurch 2011 or Mexico City 1985",["christchurch","mexico","kobe","new zealand"]]]},
+  {k:"Earthquake magnitude",sn:"3.1.5.4",p:"Explain how earthquakes are measured and why magnitude doesn't predict damage.",pts:[
+   ["The moment magnitude scale measures the energy released",["moment magnitude","energy","magnitude"]],
+   ["The scale is logarithmic",["logarithm","ten times","10 times","each step","times bigger"]],
+   ["The Mercalli scale measures the effects people observe",["mercalli","intensity","observ","effects","damage"]],
+   ["Depth of the focus matters: shallow quakes do more damage",["shallow","depth","focus","epicentre","epicenter"]],
+   ["Damage also depends on building quality, population and development",["building","popula","develop","wealth","poor","rich","prepar"]]]},
+  {k:"Earthquake mitigation",sn:"3.1.5.4",p:"Explain how people reduce the impact of earthquakes.",pts:[
+   ["Aseismic buildings: base isolation, cross-bracing, counterweights",["aseismic","base isolation","cross brac","cross-brac","counterweight","shock absorb","rubber","steel frame","earthquake proof"]],
+   ["Building codes and retrofitting",["building code","regulation","retrofit","law"]],
+   ["Land-use planning: avoiding the most dangerous ground",["land use","land-use","planning","zoning","avoid"]],
+   ["Education and drills",["educat","drill","practice","training"]],
+   ["Early warning systems",["warning","alert","sensor","seismometer"]],
+   ["Earthquakes can't be accurately predicted, so focus is on preparing",["can't predict","cannot predict","not predict","unpredict","prepar"]]]},
+  {k:"Volcano monitoring",sn:"3.1.5.3",p:"Explain how scientists monitor volcanoes to warn people.",pts:[
+   ["Seismometers detect small earthquakes as magma rises",["seismometer","tremor","small earthquake","seismic"]],
+   ["Tiltmeters and GPS measure the ground bulging",["tilt","gps","bulg","deform","swell","satellite"]],
+   ["Gas sensors measure rising sulphur dioxide",["gas","sulphur","sulfur","so2"]],
+   ["Thermal imaging spots heat changes",["thermal","heat","infrared","temperature"]],
+   ["Warnings allow evacuation, using hazard maps and exclusion zones",["evacuat","hazard map","exclusion","warning","alert"]]]},
+  {k:"Tropical storm formation",sn:"3.1.5.5",p:"Explain the conditions needed for a tropical storm to form.",pts:[
+   ["Sea surface temperature above 26–27°C",["26","27","degrees","warm sea","warm ocean","warm water","sea temperature"]],
+   ["Between about 5° and 30° from the equator, so the Coriolis effect can spin it",["coriolis","spin","5 degrees","five degrees","latitude","equator"]],
+   ["Warm, moist air rises, forming low pressure",["rises","rising","low pressure","moist","evaporat"]],
+   ["Condensation releases latent heat that powers the storm",["condens","latent heat","energy","releases heat"]],
+   ["Low wind shear lets the storm build",["wind shear","shear"]],
+   ["Deep warm water, at least 50–60 m",["deep","60","50","metres","depth"]]]},
+  {k:"Storm surge",sn:"3.1.5.5",p:"Explain what a storm surge is and why it is dangerous.",pts:[
+   ["Low air pressure lets the sea surface rise",["low pressure","pressure"]],
+   ["Strong onshore winds push water towards the coast",["wind","push","onshore","towards the coast"]],
+   ["Causes flooding of low-lying coastal land",["flood","low-lying","low lying","coast"]],
+   ["Worse at high tide and on shallow, funnel-shaped coasts",["high tide","tide","shallow","funnel","bay","estuary","delta"]],
+   ["It is often the deadliest part of a tropical storm",["deadl","most deaths","kill","drown"]],
+   ["Example: Haiyan 2013 or Katrina 2005",["haiyan","katrina","sandy","bhola","nargis","idai","yolanda"]]]},
+  {k:"Wildfire conditions",sn:"3.1.5.6",p:"Explain the conditions that make wildfires likely.",pts:[
+   ["Fuel: lots of dry vegetation",["fuel","vegetation","dry","grass","shrub","chaparral","forest","leaf litter"]],
+   ["Hot, dry weather and drought",["drought","hot","heat","dry weather","dry season","low rainfall"]],
+   ["Low humidity",["humid"]],
+   ["Strong winds spread the fire, such as the Santa Ana winds",["wind","santa ana","spread"]],
+   ["Ignition by lightning or by people",["lightning","arson","human","cigarette","power line","ignit","spark","campfire"]],
+   ["Fire behaviour: ground, crown or spot fires",["crown","ground fire","spot fire","embers","canopy"]]]},
+  {k:"Primary and secondary impacts",sn:"3.1.5.3",p:"Explain the difference between primary and secondary impacts, with examples.",pts:[
+   ["Primary impacts are caused directly by the event, straight away",["direct","immediate","straight away","primary"]],
+   ["Primary example: buildings collapsing or lava burning homes",["collapse","lava","destroy","building","injur","death"]],
+   ["Secondary impacts are knock-on effects that come later",["knock-on","knock on","later","indirect","result of","secondary"]],
+   ["Secondary example: disease, fires, homelessness or job losses",["disease","cholera","fire","homeless","unemploy","job","economic","famine","landslide","tsunami"]],
+   ["Impacts can be social, economic, environmental and political",["social","economic","environment","political"]]]},
+  {k:"Iceland's hazards",sn:"3.1.5.7",p:"Explain why Iceland has so many hazards and how they interact.",pts:[
+   ["It sits on the Mid-Atlantic Ridge, a constructive margin",["mid-atlantic","mid atlantic","constructive","ridge","diverg","apart"]],
+   ["A hotspot under Iceland adds extra magma",["hotspot","hot spot","plume"]],
+   ["Volcanic eruptions and frequent earthquakes",["erupt","volcan","earthquake"]],
+   ["Eruptions under ice cause jökulhlaups (glacial outburst floods)",["jokulhlaup","jökulhlaup","glacial flood","outburst","under ice","under the ice","glacier"]],
+   ["Ash clouds, such as Eyjafjallajökull 2010 stopping European flights",["eyjafjall","2010","ash cloud","flight","air travel","airspace"]],
+   ["Responses: monitoring, evacuation and barriers, like Grindavík 2023–24",["grindavik","grindavík","reykjanes","barrier","wall","evacuat","monitor"]]]}
+ ]
+};
+
+/* ======== explode it out loud (trial) ========
+   Speech: Claude dictation in claude.ai if offered, else the browser's own
+   speech recognition (Chrome, Edge, Safari), else typing only.
+   Rating: key-point check in the browser (free, works everywhere), plus
+   Claude's feedback where the page can ask Claude (claude.ai only). */
+const xs={t:"hazards",i:0,txt:"",listening:false};
+const xbest=store.get("xbest",{});
+let XDICT=null, XSAMPLE=null, xrec=null, xbase="", xstopping=false;
+const XSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(window.claude&&typeof window.claude.use==="function"){
+  window.claude.use("dictation").then(d=>{ if(d){ XDICT=d; d.onPartial(({text})=>xshow(xbase+text)); d.onFinal(({text})=>{ xbase+=text.trim()+" "; xshow(xbase); }); d.onState(({state})=>xset(state==="listening")); xmic(); } }).catch(()=>{});
+  window.claude.use("sample").then(s=>{ if(s){ XSAMPLE=s; const b=$("#xai"); if(b) b.hidden=false; } }).catch(()=>{});
+}
+const xlist=()=>EXPLAIN[xs.t]||[];
+const xnorm=s=>" "+String(s).toLowerCase().replace(/[’']/g,"'").replace(/[–—-]/g," ").replace(/[^a-z0-9.'°\s]/g," ").replace(/\s+/g," ")+" ";
+function xcheck(item,said){
+  const n=xnorm(said);
+  return item.pts.map(([,terms])=>terms.some(w=>{ const t=xnorm(w).trim(); return t && new RegExp("(^|\\s)"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(n); }));
+}
+const xband=p=>p>=.75?["g","Strong explanation"]:p>=.4?["a","Getting there"]:["r","Keep exploding"];
+function xshow(t){ const ta=$("#xtext"); if(ta){ ta.value=t; xs.txt=t; xwc(); } }
+function xwc(){ const w=(xs.txt.trim().match(/\S+/g)||[]).length, el=$("#xwc"); if(el) el.textContent=`${w} word${w===1?"":"s"}`; }
+function xset(on,msg){ xs.listening=on; const b=$("#xmic"); if(!b) return; b.setAttribute("aria-pressed",String(on)); b.querySelector("span").textContent=on?"Stop":"Tap and speak"; $("#xlive").textContent=msg||(on?"Listening… explain it as if you’re teaching it.":""); }
+function xmic(){ const b=$("#xmic"); if(b) b.hidden=!(XDICT||XSR); const n=$("#xnomic"); if(n) n.hidden=!!(XDICT||XSR); }
+function xstart(){
+  xbase=xs.txt?xs.txt.trim()+" ":"";
+  if(XDICT){ XDICT.start().catch(e=>{ xset(false); if(e&&e.code==="not_granted") { XDICT=null; xmic(); } }); xset(true); return; }
+  if(!XSR) return;
+  xrec=new XSR(); xrec.lang="en-GB"; xrec.continuous=true; xrec.interimResults=true; xstopping=false;
+  xrec.onresult=e=>{ let fin="",mid=""; for(let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i]; if(r.isFinal) fin+=r[0].transcript+" "; else mid+=r[0].transcript; } if(fin) xbase+=fin.trim()+" "; xshow(xbase+mid); };
+  let xblocked="";
+  xrec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ xblocked="The microphone is blocked here, so type your explanation instead, or allow the microphone for this site and try again."; xstopping=true; } };
+  xrec.onend=()=>{ if(!xstopping&&xs.listening){ try{ xrec.start(); return; }catch(_){} } xshow(xbase.trim()); xset(false,xblocked); };
+  try{ xrec.start(); xset(true); }catch(_){ xset(false); }
+}
+function xstop(){ xstopping=true; if(XDICT) XDICT.stop().catch(()=>{}); if(xrec) try{ xrec.stop(); }catch(_){} xset(false); }
+function renderExplain(){
+  const v=$("#v-explain"), L=xlist();
+  if(xs.listening) xstop();
+  v.style.setProperty("--c",TOPICS[xs.t].c);
+  const item=L[xs.i];
+  $("#xkeys").innerHTML=L.map((x,i)=>{ const b=xbest[xs.t+"|"+x.k], c=b===undefined?"":" "+xband(b)[0]; return `<button type="button" class="xk${c}" data-i="${i}" aria-pressed="${i===xs.i}">${esc(x.k)}${b!==undefined?`<small>${Math.round(b*100)}%</small>`:""}</button>`; }).join("");
+  $("#xkeys").querySelectorAll("button").forEach(b=>b.onclick=()=>{ xs.i=+b.dataset.i; xs.txt=""; renderExplain(); $("#xcard").scrollIntoView({block:"nearest"}); });
+  const cur=$("#xkeys").querySelector("[aria-pressed=true]"); if(cur) $("#xkeys").scrollLeft=cur.offsetLeft-$("#xkeys").offsetLeft-20;
+  const done=L.filter(x=>xbest[xs.t+"|"+x.k]!==undefined).length;
+  $("#xprog").textContent=`${done} of ${L.length} keywords tried`;
+  $("#xcard").innerHTML=`<div class="ctop"><span>${esc(TOPICS[xs.t].name)} · spec ${esc(item.sn)}</span><span>Keyword ${xs.i+1} of ${L.length}</span></div>
+   <p class="xkw">${esc(item.k)}</p><h2>${esc(item.p)}</h2>
+   <p class="small" style="margin:0">Aim to cover about ${item.pts.length} key points, with an example where you can.</p>
+   <div class="xmicrow"><button class="xmic" id="xmic" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z" fill="currentColor"/></svg><span>Tap and speak</span></button><p class="small" id="xlive" aria-live="polite"></p></div>
+   <p class="small" id="xnomic" hidden>This browser can’t turn speech into text, so type your explanation below. Chrome, Edge and Safari can.</p>
+   <label class="small" for="xtext">What you said (you can fix any words it misheard, or type instead)</label>
+   <textarea id="xtext" class="xtext" spellcheck="true" placeholder="Your explanation appears here as you speak…"></textarea>
+   <div class="ansmeta"><span id="xwc"></span><span>Not saved: only your score is kept</span></div>
+   <div class="acts"><button class="btn" type="button" id="xrate">Rate my explanation</button><button class="btn ghost" type="button" id="xclear">Start again</button><button class="btn ghost" type="button" id="xnext">Next keyword →</button></div>
+   <div id="xres" aria-live="polite"></div>`;
+  const ta=$("#xtext"); ta.value=xs.txt; xwc();
+  ta.oninput=()=>{ xs.txt=ta.value; if(!xs.listening) xbase=ta.value; xwc(); };
+  xmic();
+  $("#xmic").onclick=()=>xs.listening?xstop():xstart();
+  $("#xclear").onclick=()=>{ xstop(); xs.txt=""; xbase=""; xshow(""); $("#xres").innerHTML=""; };
+  $("#xnext").onclick=()=>{ xs.i=(xs.i+1)%L.length; xs.txt=""; renderExplain(); };
+  $("#xrate").onclick=()=>{ if(xs.listening) xstop(); setTimeout(()=>xrate(item),xs.listening?400:0); };
+}
+function xrate(item){
+  const said=$("#xtext").value.trim(), out=$("#xres");
+  if((said.match(/\S+/g)||[]).length<5){ out.innerHTML=`<p class="xnote">Say a bit more first: explain it in at least a couple of sentences.</p>`; return; }
+  const hit=xcheck(item,said), n=hit.filter(Boolean).length, p=n/hit.length, [c,lab]=xband(p), key=xs.t+"|"+item.k;
+  if(xbest[key]===undefined||p>xbest[key]){ xbest[key]=p; store.set("xbest",xbest); }
+  out.innerHTML=`<div class="xscore ${c}"><b>${n} / ${hit.length}</b><span>${lab}<small>key points covered${xbest[key]>p?` · your best is ${Math.round(xbest[key]*100)}%`:""}</small></span></div>
+   <ul class="xpts">${item.pts.map(([t],i)=>`<li class="${hit[i]?"y":"n"}"><i aria-hidden="true">${hit[i]?"✓":"✗"}</i><span><span class="vh">${hit[i]?"Covered: ":"Missed: "}</span>${esc(t)}</span></li>`).join("")}</ul>
+   <p class="small">${p<1?"Try again and add the points with a cross. ":""}The check looks for the key words, so it can miss a point you explained in other words, or tick one you only mentioned.</p>
+   <div class="xai" id="xaiw"><button class="btn sm" type="button" id="xai" ${XSAMPLE?"":"hidden"}>Get Claude’s feedback on my explanation</button><div id="xaiout" aria-live="polite"></div></div>`;
+  $("#xai").onclick=()=>xai(item,said);
+  renderExplainKeys();
+}
+function renderExplainKeys(){ const L=xlist();
+  $("#xkeys").querySelectorAll("button").forEach((b,j)=>{ const x=L[j], s=xbest[xs.t+"|"+x.k]; if(s===undefined) return; b.className="xk "+xband(s)[0]; b.innerHTML=`${esc(x.k)}<small>${Math.round(s*100)}%</small>`; });
+  $("#xprog").textContent=`${L.filter(x=>xbest[xs.t+"|"+x.k]!==undefined).length} of ${L.length} keywords tried`; }
+async function xai(item,said){
+  const btn=$("#xai"), out=$("#xaiout"); btn.disabled=true; out.innerHTML=`<p class="small">Claude is reading your explanation…</p>`;
+  const prompt=`You are an AQA A-level Geography teacher giving quick, encouraging feedback to a Year 12/13 student. The student is revising with "reduce and explode": they took a keyword from their reduced notes and explained it out loud. Their words came from speech-to-text, so ignore spelling, punctuation and obvious mis-hearings where the meaning is clear.
+
+Keyword: ${item.k}
+Task: ${item.p}
+Key points a strong explanation covers:
+${item.pts.map(([t])=>"- "+t).join("\n")}
+
+Student's explanation:
+"""${said.slice(0,4000)}"""
+
+Judge what the student actually explained, not just keywords they mentioned. Reply with JSON only, in this shape:
+{"score": whole number 0-10 for how full and accurate the explanation is, "covered": [short phrases for key points they explained well], "missed": [short phrases for key points missing or too thin], "errors": [any geography that is wrong, or empty], "tip": "one sentence on the single best thing to add next time", "terms": [up to 3 subject terms they should use]}
+Use British English. Keep every phrase under 15 words.`;
+  try{
+    const r=await XSAMPLE.json(prompt,{modelTier:"quick"});
+    const li=a=>(Array.isArray(a)?a:[]).slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("");
+    const sc=Math.max(0,Math.min(10,Math.round(+r.score||0)));
+    out.innerHTML=`<div class="xfb"><p class="xfbh"><b>Claude’s rating: ${sc}/10</b></p>
+     ${r.covered&&r.covered.length?`<h4>What you explained well</h4><ul>${li(r.covered)}</ul>`:""}
+     ${r.missed&&r.missed.length?`<h4>Add next time</h4><ul>${li(r.missed)}</ul>`:""}
+     ${r.errors&&r.errors.length?`<h4>Check these</h4><ul>${li(r.errors)}</ul>`:""}
+     ${r.tip?`<p><b>Top tip:</b> ${esc(r.tip)}</p>`:""}
+     ${r.terms&&r.terms.length?`<p class="small">Terms to use: ${(r.terms||[]).slice(0,3).map(esc).join(", ")}</p>`:""}
+     <p class="small">AI feedback can be wrong. Check it against your notes.</p></div>`;
+  }catch(e){
+    if(e&&e.code==="not_granted"){ XSAMPLE=null; $("#xaiw").hidden=true; out.innerHTML=""; return; }
+    out.innerHTML=`<p class="small">${e&&e.code==="rate_limited"?"Claude is busy right now. Try again in a minute.":"Claude’s feedback didn’t load. Try again in a moment."}</p>`;
+  }
+  btn.disabled=false; btn.textContent="Ask again";
+}
+
 /* ======== routing ======== */
-const VIEWS=["home","water","urban","places","coasts","hazards","questions","cards","rag","georealms","newsletter"];
+const VIEWS=["home","water","urban","places","coasts","hazards","questions","cards","rag","explain","georealms","newsletter"];
 function route(){
   const h=(location.hash||"#home").slice(1), v=VIEWS.includes(h)?h:"home";
   document.querySelectorAll(".view").forEach(s=>s.hidden=true);
@@ -907,6 +1231,7 @@ function route(){
   if(v==="questions") renderQuestions();
   if(v==="rag") renderRag();
   if(v==="cards") renderCards();
+  if(v==="explain") renderExplain();
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
