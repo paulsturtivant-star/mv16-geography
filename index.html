@@ -42,15 +42,16 @@ button,input,textarea,select{font:inherit;color:inherit}
 
 header.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:3px solid var(--blue)}
 .topin{max-width:1240px;margin:0 auto;padding:8px max(4vw,14px) 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 22px}
-.brand{display:flex;align-items:center;gap:10px;padding-bottom:8px;text-decoration:none}
-.brand .pin{width:50px;height:50px;flex:none}
-.brand .wm{display:block;height:46px;width:auto;margin-bottom:2px}
-.brand small{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:500;font-size:15px;color:var(--muted)}
+.masthead{max-width:1240px;margin:0 auto;padding:clamp(12px,2.4vw,26px) max(4vw,14px) clamp(8px,1.4vw,14px);background:var(--panel);box-shadow:0 0 0 100vmax var(--panel);clip-path:inset(0 -100vmax)}
+.brand{display:flex;align-items:center;gap:20px;text-decoration:none}
+.brand .pin{flex:none;height:calc((min(100vw,1240px) - 2*max(4vw,14px) - 20px)/5.35);width:auto}
+.brand .wm{display:block;flex:1;min-width:0;width:100%;height:auto}
+.masthead small{display:block;margin-top:6px;font-family:"Barlow Condensed",sans-serif;font-weight:500;font-size:clamp(15px,1.6vw,19px);color:var(--muted)}
 nav.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 nav.tabs a{font-size:18.5px;font-weight:600;text-decoration:none;color:var(--muted);padding:8px 12px 10px;border-bottom:4px solid transparent;white-space:nowrap;flex:none}
 nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--pink)}
 nav.tabs a:hover{color:var(--ink)}
-@media(max-width:760px){nav.tabs{margin-left:0;width:100%}nav.tabs a{font-size:16.5px;padding:6px 9px 8px}.brand .wm{height:36px}.brand .pin{width:40px;height:40px}}
+@media(max-width:760px){nav.tabs{margin-left:0;width:100%}nav.tabs a{font-size:16.5px;padding:6px 9px 8px}}
 
 main{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 90px}
 .band{padding:clamp(22px,3.4vw,44px) 0}
@@ -312,12 +313,15 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding:18px 0;font-size
 <link rel="icon" type="image/svg+xml" href="brand/pin.svg">
 </head>
 <body>
+<div class="masthead">
+  <a class="brand" href="#home" aria-label="MV16 Geography Revision, home">
+    <img class="pin" src="brand/pin.svg" alt="">
+    <img class="wm" src="brand/wordmark.svg" alt="MV16 Geography">
+  </a>
+  <small>AQA A-level · Water &amp; Carbon, CUE, Changing Places, Coasts, Hazards</small>
+</div>
 <header class="top">
   <div class="topin">
-    <a class="brand" href="#home" aria-label="MV16 Geography Revision, home">
-      <img class="pin" src="brand/pin.svg" alt="">
-      <span><img class="wm" src="brand/wordmark.svg" alt="MV16 Geography"><small>AQA A-level · Water &amp; Carbon, CUE, Changing Places, Coasts, Hazards</small></span>
-    </a>
     <nav class="tabs" aria-label="Sections">
       <a href="#home">Home</a><a href="#water">Water &amp; Carbon</a><a href="#urban">CUE</a><a href="#places">Changing Places</a><a href="#coasts">Coasts</a><a href="#hazards">Hazards</a>
       <a href="#questions">Past questions</a><a href="#cards">Flashcards</a><a href="#rag">RAG check</a><a href="#georealms">Games</a><a href="#newsletter">Newsletter</a>
