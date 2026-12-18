@@ -337,7 +337,6 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding:18px 0;font-size
       <p class="kick">Year 12 and 13 · AQA A-level Geography</p>
       <p class="lede">Everything for our five topics so far in one place: case study story maps, the 3D tropical storm, past paper questions you can mark yourself, a RAG checklist of the spec, and revision games.</p>
     </div>
-    <div class="transect" id="transect"></div>
   </div>
   <div class="band">
     <div class="quick" id="quick"></div>
@@ -1240,7 +1239,7 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
-transect(); scene(); renderNews(); route();
+scene(); renderNews(); route();
 fetch("questions.json").then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{
   QDATA=d; $("#qcount").textContent=`${d.water.length} Water & Carbon, ${d.urban.length} CUE and ${d.coasts.length} Coasts questions, plus Hazards`;
   if(!$("#v-questions").hidden) renderQuestions();
