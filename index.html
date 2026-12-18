@@ -92,7 +92,20 @@ main{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 90px}
 .rc h3{font-size:22px}
 .rc p{margin:0;font-size:15px;color:var(--muted)}
 .rc .go{margin-top:auto;padding-top:8px;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:17px}
+.rc.case{border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--panel))}
+.rc.case .k::before{content:"\1F4CD  "}
+.rc.past{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.rc.past .k,.rc.past p,.rc.past .go{color:var(--panel)}
+.rc.past .k::before{content:"\1F4DD  "}
+.rc.past:hover{opacity:.9}
 .next{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.folder{margin-top:14px;background:var(--soft);border:1px solid var(--rule);border-radius:8px;padding:0 16px}
+.folder>summary{cursor:pointer;padding:14px 0;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:22px;list-style:none}
+.folder>summary::-webkit-details-marker{display:none}
+.folder>summary::before{content:"\25B8  ";color:var(--c)}
+.folder[open]>summary::before{content:"\25BE  "}
+.folder>summary span{font-family:inherit;font-weight:400;font-size:15px;color:var(--muted);margin-left:8px}
+.folder .res{padding-bottom:16px}
 .btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:1px solid var(--ink);background:var(--ink);color:var(--panel);padding:8px 16px;border-radius:6px;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:600;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--ink)}
 .btn.sm{min-height:36px;font-size:16px;padding:4px 12px}
@@ -459,15 +472,14 @@ const TOPICS = {
       {k:"Game",t:"GeoRealms: the Coast",d:"The coasts world in GeoRealms.",u:L("VuEWKbrJmasoCvnfvK95Rf")},
       {k:"Game",t:"Rare Earth: A-level",d:"The rare-answer dive. Pick this topic\u2019s prompt pack.",u:L("BzE7tFgGocR9EMquqMosTX")}]},
   hazards:{name:"Hazards",full:"Hazards",paper:"Paper 1 · Section C",c:"var(--hazards)",
-    blurb:"Plate tectonics, volcanic and seismic hazards, tropical storms, wildfires, and our multi-hazard and local case studies.",
+    blurb:"Plate tectonics, volcanic and seismic hazards, tropical storms, wildfires, and our hazard case studies.",
     res:[
-      {k:"Case study story map",t:"Iceland: one island, many hazards",d:"Our multi-hazardous environment beyond the UK.",u:L("XxjbMtLMPTzfrzU3z8Jy4e")},
+      {k:"Map",t:"Hazards case studies on one map",d:"Every hazards case study pinned on one world map, Iceland included.",u:L("FguPr7NC8at4p4jy8PTVDn")},
       {k:"Case study story map",t:"Shaking ground: seismic hazards",d:"Seismic case studies told as a story map.",u:L("2PZURZtGB7cP1S3PDeY9rY")},
-      {k:"Map",t:"Hazards case studies on one map",d:"Every hazards case study pinned on one world map.",u:L("FguPr7NC8at4p4jy8PTVDn")},
-      {k:"3D model",t:"Tropical storms in 3D",d:"Spin, slice and explore the structure of a tropical storm.",u:L("ThWDMPjNjSp4ha1k6LoLeq")},
-      {k:"Game · wildfire case study",t:"Wildfire Run: LA 2025",d:"The 2025 Los Angeles fires: build the conditions for fire, sort the causes, then make the response calls on a timeline without losing your fire crews.",u:L("NgCsj4sNakUq2BgYiJwh7q")},
-      {k:"Revision site",t:"Hazards revision",d:"Every Hazards past question 2018–2025 with mark schemes and model plans.",u:L("Jhbr5ABL4eCNRFiGDNBgKD")},
-      {k:"Game",t:"Rare Earth: A-level",d:"The rare-answer dive. Pick this topic\u2019s prompt pack.",u:L("BzE7tFgGocR9EMquqMosTX")}]}
+      {k:"Revision site",t:"Hazards revision",d:"Every Hazards past question 2018–2025 with mark schemes and model plans.",u:L("Jhbr5ABL4eCNRFiGDNBgKD")}],
+    folder:{t:"Teaching content",d:"Interactive lessons on storms and wildfire.",res:[
+      {k:"3D model · storm hazards",t:"Tropical storms in 3D",d:"Spin, slice and explore the structure of a tropical storm.",u:L("ThWDMPjNjSp4ha1k6LoLeq")},
+      {k:"Interactive case study · wildfire",t:"Los Angeles wildfires, 2025",d:"The 2025 Los Angeles fires step by step: the conditions for fire, the natural and human causes, and the response on a timeline.",u:L("NgCsj4sNakUq2BgYiJwh7q")}]}}
 };
 const CS = {catchment:["Pickering Beck story map",L("TGFFK4wGU18vsePsaQYCGP")],amazonia:["Amazonia story map",L("N88rSdrQAxmZokwutRjr4j")],minehead:["Minehead story map",L("WQaGvmFmDeBkaGfttW5RDJ")],odisha:["Odisha story map",L("XNYRQPAqXE6PVrPu4DphAm")],
   londonmumbai:["London and Mumbai story map",L("1a6NWVZuzhwaAq7CaLp13y")],blueloop:["The Blue Loop, Sheffield",L("Tg2M7NamFdDyDYZ9UVogqi")],sustainable:["Sustainable urban development",L("4c6bhyW8iGZFGLp3bLqpRz")]};
@@ -589,12 +601,14 @@ function renderHome(){
 }
 
 /* ======== topic page ======== */
+const resKind=r=>/case study|map/i.test(r.k)?" case":/revision site|past/i.test(r.k)?" past":"";
+const resCard=r=>r.u?`<a class="rc${resKind(r)}" href="${r.u}" target="_blank" rel="noopener"><span class="k">${r.k}</span><h3>${r.t}</h3><p>${r.d}</p><span class="go">Open ↗</span></a>`:`<div class="rc" style="border-style:dashed"><span class="k">${r.k}</span><h3>${r.t}</h3><p>${r.d}</p><span class="go" style="color:var(--muted)">Coming soon</span></div>`;
 function renderTopic(t){
   const T=TOPICS[t], v=$("#v-topic");
   v.style.setProperty("--c",T.c);
   const c=ragCounts(t), nq=(QDATA&&QDATA[t])?QDATA[t].length:0, qbtn=t==="hazards"?"Hazards past questions":nq?nq+" past questions":"";
   v.innerHTML = `<div class="thead"><p class="kick">${T.paper}</p><h1>${T.full}</h1><p class="lede">${T.blurb}</p></div>
-  <div class="res">${T.res.map(r=>r.u?`<a class="rc" href="${r.u}" target="_blank" rel="noopener"><span class="k">${r.k}</span><h3>${r.t}</h3><p>${r.d}</p><span class="go">Open ↗</span></a>`:`<div class="rc" style="border-style:dashed"><span class="k">${r.k}</span><h3>${r.t}</h3><p>${r.d}</p><span class="go" style="color:var(--muted)">Coming soon</span></div>`).join("")}</div>
+  <div class="res">${T.res.map(resCard).join("")}</div>${T.folder?`<details class="folder" open><summary>📁 ${T.folder.t}<span>${T.folder.d}</span></summary><div class="res">${T.folder.res.map(resCard).join("")}</div></details>`:""}
   <div class="band" style="padding-bottom:0"><h2 style="font-size:28px">Check and practise</h2>
   <div class="meter" style="max-width:520px">${meter(c)}</div><p class="meterlab">Your RAG: ${meterText(c)}</p>
   <div class="next"><a class="btn" href="#rag" data-topic="${t}">RAG this topic</a>${qbtn?`<a class="btn ghost" href="#questions" data-topic="${t}">${qbtn}</a>`:""}${FC&&FC[t]?`<a class="btn ghost" href="#cards" data-topic="${t}">${FC[t].length} flashcards</a>`:""}</div></div>`;
