@@ -459,16 +459,15 @@ const TOPICS = {
     blurb:"The water and carbon cycles as systems, stores and flows, the flood hydrograph, the carbon budget, feedbacks and climate, plus our rainforest and river catchment case studies.",
     res:[
       {k:"Case study story map · tropical rainforest",t:"Amazonia: water and carbon cycles",d:"Interception, EVT and flying rivers, the carbon store, feedbacks, deforestation, the tipping point and responses.",u:L("N88rSdrQAxmZokwutRjr4j")},
-      {k:"Case study story map · river catchment",t:"Pickering Beck, North Yorkshire",d:"Why the beck is so flashy, the carbon link with peat, Slowing the Flow and whether it worked.",u:L("TGFFK4wGU18vsePsaQYCGP")},
-      {k:"Game",t:"Rare Earth: A-level",d:"The rare-answer dive. Pick this topic\u2019s prompt pack.",u:L("BzE7tFgGocR9EMquqMosTX")}]},
+      {k:"Case study story map · river catchment",t:"Pickering Beck, North Yorkshire",d:"Why the beck is so flashy, the carbon link with peat, Slowing the Flow and whether it worked.",u:L("TGFFK4wGU18vsePsaQYCGP")}]},
   urban:{name:"CUE",full:"Contemporary Urban Environments (CUE)",paper:"Paper 2 · Section B",c:"var(--urban)",
     blurb:"Urbanisation, urban forms, urban climate and drainage, waste, environmental problems, sustainability, and our two contrasting cities.",
     res:[
       {k:"Case study story map",t:"London and Mumbai, side by side",d:"The two contrasting urban areas, theme by theme, with maps.",u:L("1a6NWVZuzhwaAq7CaLp13y")},
       {k:"Case study story map · urban drainage",t:"The Blue Loop, Sheffield",d:"River restoration and urban drainage along the Don and Sheaf: use it for drainage and river restoration questions.",u:L("Tg2M7NamFdDyDYZ9UVogqi")},
-      {k:"Explainer",t:"Sustainable urban development",d:"Dimensions of sustainability, liveability and strategies.",u:L("4c6bhyW8iGZFGLp3bLqpRz")},
-      {k:"Game",t:"GeoRealms: Meridian City",d:"Seven district missions on the urban spec, then the Smog Wyrm.",u:L("VuEWKbrJmasoCvnfvK95Rf")},
-      {k:"Game",t:"Rare Earth: A-level",d:"The rare-answer dive. Pick this topic\u2019s prompt pack.",u:L("BzE7tFgGocR9EMquqMosTX")}]},
+      ],
+    folder:{t:"Teaching content",d:"Lessons on the wider CUE content.",res:[
+      {k:"Explainer · urban sustainability",t:"Sustainable urban development",d:"Dimensions of sustainability, liveability and strategies.",u:L("4c6bhyW8iGZFGLp3bLqpRz")}]}},
   places:{name:"Changing Places",full:"Changing places",paper:"Paper 2 · Section A",c:"var(--places)",
     blurb:"The nature and importance of places, relationships and connections, meaning and representation, and our local and contrasting place studies.",
     res:[
@@ -479,8 +478,7 @@ const TOPICS = {
     res:[
       {k:"Case study story map · local scale",t:"Minehead, Somerset",d:"Processes, landforms and the sea defences we studied on fieldwork.",u:L("WQaGvmFmDeBkaGfttW5RDJ")},
       {k:"Case study story map · beyond the UK",t:"The Odisha coast, India",d:"Risks, opportunities, resilience, mitigation and adaptation.",u:L("XNYRQPAqXE6PVrPu4DphAm")},
-      {k:"Game",t:"GeoRealms: the Coast",d:"The coasts world in GeoRealms.",u:L("VuEWKbrJmasoCvnfvK95Rf")},
-      {k:"Game",t:"Rare Earth: A-level",d:"The rare-answer dive. Pick this topic\u2019s prompt pack.",u:L("BzE7tFgGocR9EMquqMosTX")}]},
+      ]},
   hazards:{name:"Hazards",full:"Hazards",paper:"Paper 1 · Section C",c:"var(--hazards)",
     blurb:"Plate tectonics, volcanic and seismic hazards, tropical storms, wildfires, and our hazard case studies.",
     res:[
@@ -620,7 +618,7 @@ function renderTopic(t){
   const ragCard=`<a class="rc ragc" href="#rag" data-topic="${t}"><span class="k">RAG check</span><h3>How confident are you on the spec?</h3><div class="lights"><span class="lr"><b>${c.r}</b>Red</span><span class="la"><b>${c.a}</b>Amber</span><span class="lg"><b>${c.g}</b>Green</span></div><div class="meter">${meter(c)}</div><p>${left?`${left} of ${c.n} spec points still to rate`:`All ${c.n} spec points rated`}</p><span class="go">RAG this topic →</span></a>`;
   const fcCard=FC&&FC[t]?`<a class="rc fcc" href="#cards" data-topic="${t}"><span class="k">Flashcards</span><h3>${FC[t].length} flashcards</h3><p>Key terms and facts. Cards you get right come up less often.</p><span class="go">Start flashcards →</span></a>`:"";
   const by=k=>T.res.filter(r=>resKind(r)===k), past=by(" past");
-  const qCard=!past.length&&nq?`<a class="rc past" href="#questions" data-topic="${t}"><span class="k">Past papers</span><h3>Practice past questions</h3><p>${nq} real AQA questions with mark schemes.</p><span class="go">Open →</span></a>`:"";
+  const qCard=!past.length&&nq?`<a class="rc past" href="#questions" data-topic="${t}"><span class="k">Past papers</span><h3>Practice past questions</h3><p>${nq} real AQA questions with mark schemes.</p><span class="go">Open →</span></a>`:!past.length&&QDATA?resCard({k:"Past papers",t:"Practice past questions",d:"Past questions for this topic are on their way."}):"";
   v.innerHTML = `<div class="thead"><p class="kick">${T.paper}</p><h1>${T.full}</h1><p class="lede">${T.blurb}</p></div>
   <div class="res">${by(" case").map(resCard).join("")}${ragCard}${fcCard}${past.map(resCard).join("")}${qCard}${by("").map(resCard).join("")}</div>${T.folder?`<details class="folder" open><summary>📁 ${T.folder.t}<span>${T.folder.d}</span></summary><div class="res">${T.folder.res.map(resCard).join("")}</div></details>`:""}`;
   v.querySelectorAll("[data-topic]").forEach(a=>a.addEventListener("click",()=>{ state.qt=t; state.rt=t; if(FC&&FC[t]){fs.t=t;fs.sub="all";} }));
