@@ -1359,18 +1359,18 @@ function bStats(){
 }
 function bStreak(days){ let best=0,run=0,prev=null; [...days].sort().forEach(d=>{ const t=Date.parse(d); run=(prev!==null&&t-prev===864e5)?run+1:1; prev=t; best=Math.max(best,run); }); return best; }
 const BGROUPS=[
-  ["Practice questions","q","✏️",[[1,"First question","Answer your first practice question"],[5,"Warming up","Answer 5 practice questions"],[10,"Ten down","Answer 10 practice questions"],[25,"Exam ready","Answer 25 practice questions"],[50,"Half century","Answer 50 practice questions"],[100,"Centurion","Answer 100 practice questions"]],"practice question|practice questions"],
-  ["Flashcards","f","🃏",[[10,"Card shark","Answer 10 flashcards"],[50,"On a roll","Answer 50 flashcards"],[100,"Hundred club","Answer 100 flashcards"],[250,"Deck hand","Answer 250 flashcards"],[500,"Card captain","Answer 500 flashcards"],[1000,"Flashcard legend","Answer 1,000 flashcards"]],"flashcard|flashcards"],
-  ["Secure cards","s","🧠",[[10,"It’s sticking","Get 10 flashcards to secure"],[50,"Locked in","Get 50 flashcards to secure"],[150,"Memory master","Get 150 flashcards to secure"]],"card to get secure|cards to get secure"],
-  ["RAG check","r","🚦",[[1,"Honest start","Rate your first spec point"],[25,"Taking stock","Rate 25 spec points"]],"spec point to rate|spec points to rate"],
-  ["","rt","📋",[[1,"Full check","Rate every spec point in one topic"],[5,"Whole course","Rate every spec point in every topic"]],"topic to rate fully|topics to rate fully"],
-  ["","rg","🟢",[[1,"Green light","Get every spec point in one topic to green"]],"all-green topic|all-green topics"],
-  ["Explode it out loud","x","🎤",[[1,"Speaking up","Explain your first keyword out loud"],[10,"Explosive","Explain 10 keywords out loud"]],"keyword to explain|keywords to explain"],
-  ["Streaks","d","🔥",[[3,"Three in a row","Revise on 3 days in a row"],[7,"Week streak","Revise on 7 days in a row"],[14,"Unstoppable","Revise on 14 days in a row"]],"day in a row|days in a row"]
+  ["Practice questions: climb the peaks","q","⛰️",[[1,"Base camp","Answer your first practice question. Every climb starts here.","⛺"],[5,"Snowdon","Answer 5 practice questions to reach the top of Yr Wyddfa (1,085 m)","🥾"],[10,"Ben Nevis","Answer 10 practice questions to top the UK’s highest peak (1,345 m)","⛰️"],[25,"Mont Blanc","Answer 25 practice questions to summit the Alps (4,806 m)","🏔️"],[50,"Kilimanjaro","Answer 50 practice questions to climb Africa’s highest volcano (5,895 m)","🌋"],[100,"Everest","Answer 100 practice questions to stand on top of the world (8,849 m)","🚩"]],"practice question|practice questions"],
+  ["Flashcards: source to sea","f","💧",[[10,"Source","Answer 10 flashcards. A spring in the uplands.","💧"],[50,"Tributary","Answer 50 flashcards. Your stream joins the main channel.","🏞️"],[100,"Meander","Answer 100 flashcards. Erosion on the outside bend, deposition on the inside.","🛶"],[250,"Floodplain","Answer 250 flashcards. Layer after layer of alluvium.","🌾"],[500,"Estuary","Answer 500 flashcards. Fresh water meets salt water.","🦆"],[1000,"Open ocean","Answer 1,000 flashcards. You’ve made it all the way to the sea.","🐋"]],"flashcard|flashcards"],
+  ["Secure cards: the rock cycle","s","🪨",[[10,"Sediment","Get 10 flashcards to secure. The grains are settling.","🏖️"],[50,"Sandstone","Get 50 flashcards to secure. Compacted and cemented.","🧱"],[150,"Granite","Get 150 flashcards to secure. Hard, resistant and here to stay.","🪨"]],"card to get secure|cards to get secure"],
+  ["RAG check: map your course","r","🗺️",[[1,"Grid reference","Rate your first spec point. You’ve fixed your position.","📍"],[25,"Surveyor","Rate 25 spec points","📐"]],"spec point to rate|spec points to rate"],
+  ["","rt","🗺️",[[1,"Cartographer","Rate every spec point in one topic","🗺️"],[5,"World atlas","Rate every spec point in every topic","🌍"]],"topic to rate fully|topics to rate fully"],
+  ["","rg","🌳",[[1,"Green belt","Get every spec point in one topic to green","🌳"]],"all-green topic|all-green topics"],
+  ["Explode it out loud: from tremor to eruption","x","🌋",[[1,"Magma rising","Explain your first keyword out loud","🔥"],[10,"Plinian eruption","Explain 10 keywords out loud","🌋"]],"keyword to explain|keywords to explain"],
+  ["Streaks: weather systems","d","🌦️",[[3,"Steady drizzle","Revise on 3 days in a row","🌦️"],[7,"Trade winds","Revise on 7 days in a row. Steady and reliable.","🧭"],[14,"Monsoon","Revise on 14 days in a row. Unstoppable.","⛈️"]],"day in a row|days in a row"]
 ];
-const BADGES=[]; BGROUPS.forEach(([g,stat,ic,steps,unit],gi)=>steps.forEach(([n,name,desc],i)=>{
+const BADGES=[]; BGROUPS.forEach(([g,stat,ic,steps,unit],gi)=>steps.forEach(([n,name,desc,ic2],i)=>{
   const L=steps.length, tier=L===1?3:i===L-1?(L>2?4:3):Math.min(3,1+Math.floor(i*3/L));
-  BADGES.push({id:stat+n,stat,n,name,desc,ic,tier,unit,g:g||BADGES[BADGES.length-1].g});
+  BADGES.push({id:stat+n,stat,n,name,desc,ic:ic2||ic,tier,unit,g:g||BADGES[BADGES.length-1].g});
 }));
 let bEarned=store.get("badges",null);
 function bPin(b,big){
