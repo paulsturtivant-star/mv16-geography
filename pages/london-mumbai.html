@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>London and Mumbai, side by side: AQA 3.2.3.9 case study story map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: none;
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: none;
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: none;
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: none;
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+</style>
+<style>
+:root{
+  --paper:#F6F8F5; --card:#FFFFFF; --ink:#14201A; --soft:#4C5A52; --line:#D3DCD5;
+  --green:#1E7B34; --green-tint:#E8F3EA;
+  --london:#24507A; --london-tint:#E6EEF6;
+  --mumbai:#B85A12; --mumbai-tint:#FBEEDF;
+  --bar:rgba(246,248,245,.96);
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow","Segoe UI",Arial,sans-serif;
+  --scale:1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0F1512; --card:#18211C; --ink:#E9EFEA; --soft:#A9B7AE; --line:#2C3A32;
+    --green:#5CBF74; --green-tint:#17281C;
+    --london:#86B6E6; --london-tint:#15222E;
+    --mumbai:#F0A45F; --mumbai-tint:#2B1E12;
+    --bar:rgba(15,21,18,.96);
+  }
+}
+:root[data-theme="dark"]{
+    color-scheme:dark;
+    --paper:#0F1512; --card:#18211C; --ink:#E9EFEA; --soft:#A9B7AE; --line:#2C3A32;
+    --green:#5CBF74; --green-tint:#17281C;
+    --london:#86B6E6; --london-tint:#15222E;
+    --mumbai:#F0A45F; --mumbai-tint:#2B1E12;
+    --bar:rgba(15,21,18,.96);
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+.pics{display:none !important}
+.mapnote{margin:0 0 8px;font-size:.8em;color:var(--soft)}
+.leaflet-container{background:var(--green-tint)}
+.leaflet-tooltip{font:600 12px/1.2 Arial,sans-serif;padding:2px 6px}
+html.board{--scale:1.28}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:calc(17px*var(--scale));line-height:1.5}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.wrap{max-width:1500px;margin:0 auto;padding:0 clamp(12px,2.5vw,32px)}
+
+/* Opening: the two names carry the page */
+.open{padding-block:clamp(20px,4vw,48px) clamp(16px,3vw,32px)}
+.open p.course{margin:0 0 .6em;color:var(--soft);font-size:.9em}
+.open h1{margin:0;font-family:var(--display);font-weight:700;line-height:.9;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,40px)}
+.open h1 span{font-size:clamp(3rem,11vw,10rem);letter-spacing:-.01em}
+.open h1 .l{color:var(--london)} .open h1 .m{color:var(--mumbai)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,40px)}
+.open .ident{margin:.5em 0 .8em;font-size:1.1em;font-weight:500}
+.open .lede{max-width:62ch;margin:1.2em 0 0;color:var(--soft)}
+
+/* Sticky bar: themes plus the two maps */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:900;background:var(--bar);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar-top{display:flex;gap:8px;align-items:center;padding:8px 0}
+.themes{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;padding:2px}
+.themes a{white-space:nowrap;text-decoration:none;padding:.3em .7em;border-radius:99px;border:1px solid var(--line);font-size:.86em;font-weight:500;background:var(--card)}
+.themes a[aria-current="true"]{background:var(--green);border-color:var(--green);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .themes a[aria-current="true"]{color:#0F1512}}
+:root[data-theme="dark"] .themes a[aria-current="true"]{color:#0F1512}
+.tools{display:flex;gap:6px}
+.tools button{white-space:nowrap;padding:.3em .7em;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:.86em}
+.tools button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.5vw,16px);padding-bottom:10px}
+.bar.nomaps .maps{display:none}
+.mapbox{position:relative}
+.map{height:clamp(170px,30vh,360px);border-radius:8px;border:2px solid var(--line);background:var(--line)}
+.mapbox.l .map{border-color:var(--london)} .mapbox.m .map{border-color:var(--mumbai)}
+.maptag{position:absolute;right:10px;top:10px;z-index:500;font-family:var(--display);font-weight:700;font-size:1.15em;padding:.05em .5em;border-radius:4px;color:#fff;pointer-events:none}
+.mapbox.l .maptag{background:#24507A} .mapbox.m .maptag{background:#B85A12}
+.pin{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 14px/1 Arial,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pin.l{background:#24507A} .pin.m{background:#B85A12}
+.leaflet-container .leaflet-control-attribution{font-size:10px;line-height:1.3}
+.leaflet-popup-content{font:500 14px/1.35 Arial,sans-serif;margin:10px 12px}
+
+/* Themes */
+section.theme{padding:clamp(28px,5vw,64px) 0 0;scroll-margin-top:var(--bar-h,120px)}
+.theme h2{font-family:var(--display);font-weight:700;font-size:clamp(1.9rem,4.2vw,3.2rem);line-height:1;margin:0}
+.theme .spec{margin:.5em 0 1.1em;color:var(--soft);max-width:75ch}
+.theme .spec b{color:var(--green);font-weight:600}
+.col>h3{font-family:var(--display);font-weight:700;font-size:1.5em;margin:0 0 .5em;padding-bottom:.15em;border-bottom:3px solid}
+.col.l>h3{color:var(--london)} .col.m>h3{color:var(--mumbai)}
+.stop{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 14px;overflow:hidden;scroll-margin-top:calc(var(--bar-h,120px) + 10px)}
+.stop.hit{box-shadow:0 0 0 3px var(--green)}
+.stop .txt{padding:12px 14px 14px}
+.stop h4{margin:0 0 .35em;font-size:1.12em;font-weight:600;line-height:1.25;display:flex;gap:.5em;align-items:baseline}
+.num{flex:none;display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;color:#fff;font-size:.8em;font-weight:700}
+.col.l .num{background:#24507A} .col.m .num{background:#B85A12}
+.stop ul{margin:0;padding-left:1.15em}
+.stop li{margin:.2em 0}
+.stop .go{margin-top:.7em;padding:.25em .7em;border-radius:6px;border:1px solid var(--line);background:transparent;font-size:.86em}
+.col.l .go{color:var(--london);border-color:var(--london)} .col.m .go{color:var(--mumbai);border-color:var(--mumbai)}
+.pics{display:grid;gap:2px;background:var(--line)}
+.pics.n2{grid-template-columns:1fr 1fr} .pics.n3{grid-template-columns:1fr 1fr 1fr}
+figure{margin:0;position:relative;background:var(--line)}
+figure button{display:block;width:100%;padding:0;border:0;background:none}
+figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.pics.n2 img,.pics.n3 img{aspect-ratio:4/3}
+figcaption{position:absolute;right:0;bottom:0;font-size:11px;line-height:1.2;padding:2px 6px;background:rgba(0,0,0,.6);color:#fff;border-top-left-radius:6px}
+figcaption a{color:#fff}
+figure.wait{aspect-ratio:16/9}
+.open figure img,.open figure.wait{aspect-ratio:21/9}
+.pics.n2 figure.wait,.pics.n3 figure.wait{aspect-ratio:4/3}
+figure.gone{display:none}
+
+/* Video slots */
+.video{background:var(--card);border:1px dashed var(--soft);border-radius:10px;margin:0 0 14px;overflow:hidden}
+.video.has{border-style:solid;border-color:var(--line)}
+.video .frame{position:relative;aspect-ratio:16/9;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .txt{padding:10px 14px 12px}
+.video p{margin:0 0 .5em}
+.video .kind{color:var(--soft);font-size:.86em}
+.video form{display:flex;gap:6px;flex-wrap:wrap}
+.video input{flex:1;min-width:12ch;font:inherit;font-size:.9em;padding:.3em .5em;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.video button,.video a.btn{padding:.3em .7em;border-radius:6px;border:1px solid var(--line);background:var(--paper);font-size:.9em;text-decoration:none}
+
+/* Contrast strip closes each theme */
+.contrast{margin:6px 0 0;padding:14px 16px;border-radius:10px;background:var(--green-tint);border-left:6px solid var(--green)}
+.contrast h3{margin:0 0 .3em;font-size:1em;font-weight:600;color:var(--green)}
+.contrast p{margin:0;max-width:95ch}
+table.vs{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.vs th,table.vs td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+table.vs thead th{font-family:var(--display);font-size:1.3em}
+table.vs thead th.l{color:var(--london)} table.vs thead th.m{color:var(--mumbai)}
+table.vs tbody th{width:18%;font-weight:600}
+.scroller{overflow-x:auto}
+footer{margin-top:48px;padding-block:20px 40px;border-top:1px solid var(--line);color:var(--soft);font-size:.86em}
+footer p{margin:.3em 0;max-width:95ch}
+
+#lightbox{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.9);display:none;place-items:center;padding:16px}
+#lightbox.on{display:grid}
+#lightbox img{max-width:100%;max-height:86vh}
+#lightbox p{color:#fff;margin:.6em 0 0;text-align:center;font-size:15px}
+#lightbox button{position:absolute;top:12px;right:12px;padding:.4em .8em;border-radius:6px;border:1px solid #fff;background:transparent;color:#fff}
+
+@media (max-width:760px){
+  .open h1 span{font-size:clamp(2rem,12vw,5rem)}
+  .bar-top{flex-direction:column;align-items:stretch;gap:6px;padding:6px 0}
+  .tools button,.themes a{font-size:.8em}
+  .map{height:clamp(130px,22vh,220px)}
+  .leaflet-container .leaflet-control-attribution{font-size:8px}
+  .leaflet-control-zoom{display:none}
+  .maptag{font-size:.95em;right:6px;top:6px}
+  .cols.pair{grid-template-columns:1fr}
+  table.vs{min-width:560px}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap open">
+  <p class="course">AQA A-level Geography, Contemporary urban environments, 3.2.3.9: case studies of two contrasting urban areas</p>
+  <h1><span class="l">London</span><span class="m">Mumbai</span></h1>
+  <div class="pair">
+    <div><p class="ident">World city. 8.8 million people. UK.</p><div class="pics" data-pics='[["London","London"]]'></div></div>
+    <div><p class="ident">Megacity. Over 21 million people. India.</p><div class="pics" data-pics='[["Mumbai","Mumbai"]]'></div></div>
+  </div>
+  <p class="lede">Two cities, read side by side, one theme at a time. The pin maps stay with you as you scroll and move to each place. Select a numbered stop to find it on the map, or a map pin to find its notes.</p>
+</header>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="bar-top">
+      <nav class="themes" id="themes" aria-label="Themes"></nav>
+      <div class="tools">
+        <button id="tMaps" aria-pressed="true">Maps</button>
+        <button id="tBoard" aria-pressed="false">Board size</button>
+      </div>
+    </div>
+    <div class="maps">
+      <div class="mapbox l"><span class="maptag">London</span><div class="map" id="mapL" role="application" aria-label="Map of London"></div></div>
+      <div class="mapbox m"><span class="maptag">Mumbai</span><div class="map" id="mapM" role="application" aria-label="Map of Mumbai"></div></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main"></main>
+
+<footer class="wrap">
+  <p>Facts come from the class case study sheets for London and Mumbai. Places named only to locate a point on the map (for example the Mithi River, Navi Mumbai, Nariman Point and Deonar) illustrate statements in the sheets.</p>
+  <p>This published version shows labelled pins without a base map, has no photographs, and opens videos on YouTube. The HTML file version for your own site has the street and satellite maps, photos and embedded video.</p>
+</footer>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo"><button id="lbClose">Close</button><div><img alt=""><p></p></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ============================================================
+   VIDEOS: paste a YouTube video ID (the part after "v=") into id
+   to embed that clip for everyone. Slots with an empty id show a
+   search button and a paste box instead.
+   ============================================================ */
+const VIDEOS = {
+  barrier:  {id:"GricS4iCgtc", title:"How the Thames Barrier works (animated guide)", search:"how the Thames Barrier works animation"},
+  docklands:{id:"", title:"London Docklands: from docks to Canary Wharf", search:"London Docklands regeneration Canary Wharf LDDC geography"},
+  olympic:  {id:"", title:"Queen Elizabeth Olympic Park: the 2012 legacy", search:"Queen Elizabeth Olympic Park legacy regeneration Stratford"},
+  bedzed:   {id:"", title:"Inside BedZED, Hackbridge", search:"BedZED zero carbon community Hackbridge"},
+  eastlon:  {id:"", title:"East London residents on regeneration and gentrification", search:"east London regeneration gentrification residents Newham"},
+  monsoon:  {id:"", title:"Mumbai in the monsoon", search:"Mumbai monsoon flooding news report"},
+  dharavi:  {id:"", title:"Life and work in Dharavi", search:"Dharavi Mumbai documentary geography"},
+  sparc:    {id:"", title:"SPARC community-managed toilet blocks", search:"SPARC community toilet blocks Mumbai"},
+  transport:{id:"", title:"Mumbai’s electric buses and the Chalo app", search:"Mumbai BEST electric buses Chalo app"},
+  dharavi2: {id:"", title:"Dharavi redevelopment: what residents think", search:"Dharavi redevelopment residents views"}
+};
+
+/* ============================================================
+   CONTENT. Each stop: t title, at [lat,lng], pics [[Wikipedia
+   article, alt text], ...], f facts. v = key into VIDEOS.
+   ============================================================ */
+const VIEW = {l:{c:[51.5,-0.06],z:10}, m:{c:[19.06,72.9],z:10}};
+const THEMES = [
+ {id:"setting", nav:"Setting", title:"Setting the scene",
+  spec:"Background to both study areas: what kind of city each is, and how its population has changed.",
+  l:[
+   {t:"A world city", at:[51.5074,-0.1278], pics:[["Palace_of_Westminster","Central London on the River Thames"]], f:[
+     "Capital of the UK, population <b>8.8 million</b>.",
+     "GDP around <b>£500 billion</b> a year, larger than many countries.",
+     "Most ethnically diverse region in the UK: <b>63.2%</b> ethnic minority (2021); <b>40%</b> born outside the UK."]},
+   {t:"Decline: the docks close", at:[51.5075,0.035], pics:[["Royal_Docks","The Royal Docks, east London"]], f:[
+     "Population fell after the Second World War.",
+     "Dock closure and deindustrialisation cut employment.",
+     "Counter-urbanisation drew people out of the city."]},
+   {t:"Resurgence since 1981", at:[51.5155,-0.0922], pics:[["City_of_London","The City of London skyline"]], f:[
+     "Investment focused on the tertiary and quaternary economy: finance, tourism, knowledge industries.",
+     "Brownfield sites redeveloped for property.",
+     "2011–21: London <b>+7.7%</b> (England +6.6%); City of London <b>+16.4%</b>."]}
+  ],
+  m:[
+   {t:"A megacity", at:[19.076,72.8777], pics:[["Chhatrapati_Shivaji_Terminus","Chhatrapati Shivaji Terminus, central Mumbai"]], f:[
+     "Over <b>21 million</b> people; capital of Maharashtra state.",
+     "Population has grown rapidly since the 1950s.",
+     "Driven by <b>rural–urban migration</b> from other Indian states."]},
+   {t:"Port, finance and film", at:[18.9298,72.8335], pics:[["Bombay_Stock_Exchange","The stock exchange building, Mumbai"],["Hindi_cinema","Hindi cinema"]], f:[
+     "Major Indian Ocean port and India’s leading economic hub.",
+     "Secondary, tertiary and quaternary sectors, including the Mumbai Stock Exchange.",
+     "Centre of Hindi cinema, known as ‘Bollywood’."]},
+   {t:"Hemmed in by the sea", at:[19.033,73.0297], pics:[["Navi_Mumbai","Navi Mumbai, on the mainland"]], f:[
+     "The coastal location restricts expansion.",
+     "Growth pushed into newer districts in the north and on the mainland.",
+     "Result: very high densities and intense competition for land."]}
+  ],
+  contrast:"London is a world city that declined and then grew again around services. Mumbai is a megacity that has grown rapidly and continuously through migration, on a site that leaves little room to spread."},
+
+ {id:"wellbeing", nav:"Well-being", title:"Patterns of economic and social well-being",
+  spec:"Spec: <b>patterns of economic and social well-being</b>. Where are the richest and poorest, and why?",
+  l:[
+   {t:"High-paid finance", at:[51.5054,-0.0235], pics:[["Canary_Wharf","Canary Wharf"]], f:[
+     "High-paid finance and professional jobs sit alongside many low-paid service jobs.",
+     "A <b>polarised labour market</b> drives inequality."]},
+   {t:"Inner and eastern boroughs", at:[51.5255,0.0352], pics:[["London_Borough_of_Newham","Newham, east London"]], f:[
+     "Sharp contrast between affluent boroughs and deprived inner and eastern boroughs.",
+     "Legacy of dock closure and deindustrialisation in east London.",
+     "Marked differences in life expectancy, health and educational attainment between boroughs."]},
+   {t:"Housing costs", f:[
+     "Prices and rents far above national levels: affordability problems and overcrowding.",
+     "International property investment inflates costs further.",
+     "High costs exclude lower-income households."]}
+  ],
+  m:[
+   {t:"High incomes near the CBD", at:[18.926,72.823], pics:[["Nariman_Point","Nariman Point business district"]], f:[
+     "High-income earners live near the CBD.",
+     "Well-paid finance, media and quaternary jobs sit alongside a very large <b>informal sector</b>.",
+     "Reverses the typical Western pattern of affluent suburbs."]},
+   {t:"Dharavi", at:[19.040,72.855], pics:[["Dharavi","Dharavi"]], f:[
+     "India’s largest informal settlement: unplanned, on low-lying land.",
+     "Dense housing, high occupancy, poor sanitation, limited security of tenure.",
+     "Strong sense of community and <b>high local employment</b>."], v:"dharavi"},
+   {t:"Access to services", f:[
+     "Over four people per household on average.",
+     "Wide variation in access to sanitation, water, healthcare and education.",
+     "The poorest live in informal housing on marginal land."]}
+  ],
+  contrast:"Both cities show extreme inequality. London’s is expressed in housing costs and deprivation; Mumbai’s in informal housing and a lack of basic services. In both, the wealthiest occupy high-value central locations."},
+
+ {id:"physical", nav:"Physical environment", title:"Physical environmental conditions and their impacts",
+  spec:"Spec: <b>the nature and impact of physical environmental conditions</b>.",
+  l:[
+   {t:"Tidal Thames floodplain", at:[51.4975,0.0367], pics:[["Thames_Barrier","The Thames Barrier"]], f:[
+     "Low-lying site: fluvial and tidal flood risk.",
+     "The <b>Thames Barrier</b> (1982) closes when spring tides meet storm surges, backed by floodwalls and raised embankments.",
+     "Sea-level rise and storminess question its long-term capacity."], v:"barrier"},
+   {t:"Heat island and runoff", at:[51.5079,-0.0877], pics:[["The_Shard","Dense building in central London"]], f:[
+     "Dense, low-albedo built-up area: a strong urban heat island.",
+     "Extensive impermeable surfaces: rapid runoff and surface-water flooding."]},
+   {t:"Traffic and air quality", at:[51.513,-0.13], pics:[["London_congestion_charge","Congestion charge zone sign"]], f:[
+     "Traffic-related pollution, especially nitrogen dioxide and particulates.",
+     "<b>Congestion Charge</b> (2003), <b>Ultra Low Emission Zone</b>, buses and cycle routes.",
+     "Opposed as unfair to lower-income drivers; traffic can be displaced."]}
+  ],
+  m:[
+   {t:"Monsoon", at:[19.076,72.8777], pics:[["Monsoon_of_South_Asia","Monsoon cloud over India"]], f:[
+     "Intense rainfall June–September, with thunderstorms.",
+     "Urban drainage may not cope with the downpours."], v:"monsoon"},
+   {t:"Rivers and creeks", at:[19.060,72.862], pics:[["Mithi_River","The Mithi River"]], f:[
+     "Several rivers and creeks cross the city and can overflow.",
+     "Much of the poorest housing is on low-lying land."]},
+   {t:"Cyclones and the coast", at:[18.944,72.823], pics:[["Marine_Drive,_Mumbai","Marine Drive on the Arabian Sea"]], f:[
+     "Low-pressure systems in the Indian Ocean bring intense wind and rain.",
+     "High winds raise the risk of coastal flooding.",
+     "Tectonically active region: <b>tsunami risk</b> for a coastal city."]},
+   {t:"Drought season", f:[
+     "Reduced water availability leads to shortages and rationing."]}
+  ],
+  contrast:"Both are low-lying and flood-prone, but Mumbai also faces monsoon, cyclone and tsunami risk. London has engineered tidal defence in the Thames Barrier; Mumbai’s drainage is regularly overwhelmed. In both cities the impacts fall most heavily on the poorest residents."},
+
+ {id:"managing", nav:"Managing the city", title:"Managing the city",
+  spec:"How each city responds to its issues: regeneration in London, urban management strategies in Mumbai. Supports analysis of <b>well-being</b> and <b>experience</b>.",
+  l:[
+   {t:"Business-led: London Docklands", at:[51.5033,-0.0195], pics:[["London_Docklands","London Docklands"],["Docklands_Light_Railway","Docklands Light Railway"]], f:[
+     "1980s–90s: London Docklands Development Corporation and Enterprise Zone.",
+     "New financial district at Canary Wharf, property development, transport links.",
+     "Criticised for lack of affordable housing and jobs unsuited to local skills."], v:"docklands"},
+   {t:"Community-led: the East End", at:[51.52,0.08], pics:[["Thames_Gateway","The Thames Gateway"]], f:[
+     "2000s–10s: London Thames Gateway Development Corporation with public and private partners.",
+     "Focus on social needs and sustainability.",
+     "<b>35% affordable homes</b>, plus employment, education and green space."]},
+   {t:"Sports-led: Stratford and Newham", at:[51.5432,-0.0166], pics:[["Queen_Elizabeth_Olympic_Park","Queen Elizabeth Olympic Park"],["London_Stadium","London Stadium"],["Westfield_Stratford_City","Westfield Stratford City"]], f:[
+     "Legacy Corporation developed the 2012 Olympic site.",
+     "Stadium reused by West Ham United; Aquatics Centre and Velodrome kept; Westfield Stratford; new transport.",
+     "Olympic Village became <b>2800 homes, 1200 ‘affordable’</b>.",
+     "Rising values risk gentrification and displacement."], v:"olympic"},
+   {t:"Sustainability-led: BedZED", at:[51.3822,-0.1561], pics:[["BedZED","BedZED, Hackbridge"]], f:[
+     "2000s: London’s first zero-carbon community.",
+     "52% of construction materials sourced within 35 miles; 15% reclaimed or recycled.",
+     "Biomass boilers, energy-efficient homes, water-saving fittings, car sharing, mixed housing.",
+     "High build costs limit replication."], v:"bedzed"}
+  ],
+  m:[
+   {t:"Sanitation: SPARC", at:[19.043,72.853], f:[
+     "SPARC, an Indian NGO, has built <b>300 community-managed toilet blocks</b>.",
+     "Improves sanitation, dignity and safety at low cost; residents maintain the blocks.",
+     "300 blocks cannot meet demand; no substitute for mains sewerage."], v:"sparc"},
+   {t:"Traffic: smart signals", at:[19.12,72.855], pics:[["Western_Express_Highway","Western Express Highway traffic"]], f:[
+     "<b>550 smart traffic signals</b> regulate vehicle flow.",
+     "Cheap and quick; smoother flow cuts delay and idling emissions.",
+     "Limited effect while vehicle numbers keep rising."]},
+   {t:"Public transport: electric buses", at:[18.9145,72.8235], pics:[["Brihanmumbai_Electric_Supply_and_Transport","A BEST bus in Mumbai"]], f:[
+     "Investment in <b>electric buses</b>; the <b>Chalo app</b> makes payment quicker and easier.",
+     "Cuts street-level pollution and supports a shift from private vehicles.",
+     "Capacity remains far below demand."], v:"transport"},
+   {t:"Waste: Clean Up Mumbai", at:[18.9402,72.8347], pics:[["Brihanmumbai_Municipal_Corporation","Municipal Corporation headquarters"]], f:[
+     "Campaign by the Municipal Corporation of Greater Mumbai.",
+     "Removes litter and informs residents about the benefits of reducing waste.",
+     "Relies on behaviour change as well as better collection."]}
+  ],
+  contrast:"London relies on large-scale, capital-intensive regeneration and statutory regulation. Mumbai relies on lower-cost NGO, community and technology-based schemes. London’s constraints are affordability, land values and political opposition; Mumbai’s are funding and the sheer scale of need."},
+
+ {id:"sustainability", nav:"Sustainability", title:"Implications for environmental sustainability",
+  spec:"Spec: <b>implications for environmental sustainability</b>.",
+  l:[
+   {t:"Greening the Lea Valley", at:[51.546,-0.02], pics:[["River_Lea","The River Lea"]], f:[
+     "Tree planting and river and canal restoration in the Olympic regeneration.",
+     "Adds green space, flood storage and amenity."]},
+   {t:"Containing sprawl", at:[51.69,-0.03], pics:[["Metropolitan_Green_Belt","London’s green belt"]], f:[
+     "Brownfield-first, higher-density development limits sprawl, reinforced by the green belt.",
+     "Public transport, congestion charging and low emission zones target pollution."]},
+   {t:"The weak point", f:[
+     "Regeneration has created jobs in finance, retail, education and the visitor economy.",
+     "Affordable housing has persistently fallen short of need, so <b>social sustainability is weakest</b>."]}
+  ],
+  m:[
+   {t:"Low footprint, heavy local damage", at:[19.07,72.92], pics:[["Deonar_dumping_ground","A large landfill site in Mumbai"]], f:[
+     "Low per capita consumption and extensive informal recycling keep the footprint relatively low.",
+     "But air and water pollution, waste and flooding damage the local environment.",
+     "Growth outpaces sewerage, drainage and waste infrastructure."]},
+   {t:"A low-lying coast", at:[19.03,72.815], pics:[["Bandra–Worli_Sea_Link","The coast at Worli"]], f:[
+     "Sea-level rise and more intense storms increase future risk to a low-lying coastal city."]}
+  ],
+  contrast:"London’s sustainability problem is mainly social (who can afford to live there); Mumbai’s is mainly environmental and infrastructural (services that cannot keep up with growth). Both increasingly prioritise public transport and air quality."},
+
+ {id:"character", nav:"Character and attitudes", title:"Character, experience and attitudes",
+  spec:"Spec: <b>the character of the study areas</b> and <b>the experience and attitudes of their populations</b>.",
+  l:[
+   {t:"East London transformed", at:[51.5423,-0.0026], pics:[["Stratford,_London","Stratford, east London"],["East_Village,_London","East Village, the former Olympic Village"]], f:[
+     "Docks and industry replaced by offices, retail and high-density housing.",
+     "A younger, more professional, more international population.",
+     "Landmark architecture and consumption spaces: a post-modern landscape."]},
+   {t:"What residents think", f:[
+     "Some welcome new jobs, transport links and a better environment.",
+     "Others resent rising rents and displacement.",
+     "Many doubt that ‘affordable’ homes are affordable on local wages.",
+     "Partnership and community-led schemes are viewed more favourably than developer-led ones."], v:"eastlon"}
+  ],
+  m:[
+   {t:"A city of sharp contrasts", at:[19.065,72.868], pics:[["Bandra_Kurla_Complex","Offices at Bandra Kurla Complex, north of Dharavi"]], f:[
+     "Dense, unplanned and poorly serviced informal districts sit beside high-income areas.",
+     "A port city that is also a finance and film centre."]},
+   {t:"Dharavi: stay or redevelop?", at:[19.038,72.857], f:[
+     "Residents value community networks and proximity to work.",
+     "Many resist relocation that would break these links.",
+     "Others prioritise sanitation, better housing and secure tenure.",
+     "Redevelopment divides opinion."], v:"dharavi2"}
+  ],
+  contrast:"In both cities, change that looks like improvement from outside can be experienced as displacement by long-established communities."}
+];
+
+const VS = [
+ ["Type of city","World city, 8.8 million","Megacity, over 21 million"],
+ ["Population story","Post-war decline, then resurgence since 1981","Rapid growth since the 1950s through rural–urban migration"],
+ ["Where the poorest live","Deprived inner and eastern boroughs","Informal housing on marginal, low-lying land"],
+ ["How inequality shows","Housing costs, deprivation, health and attainment gaps","Informal housing, lack of sanitation and basic services"],
+ ["Labour market","Formalised; polarised between finance and low-paid services","Very large informal sector alongside finance and media"],
+ ["Physical risks","Tidal and fluvial flooding, heat island, air pollution","Monsoon flooding, cyclones, tsunami risk, drought, air pollution"],
+ ["Flood response","Thames Barrier, floodwalls, embankments","Drainage that may not cope with downpours"],
+ ["Management style","Capital-intensive regeneration and statutory regulation","Lower-cost NGO, community and technology-based schemes"],
+ ["Main constraint","Affordability, land values, political opposition","Funding and the sheer scale of need"]
+];
+
+/* ---------- build the page ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const el = (tag,cls,html)=>{const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;};
+const main = $("#main"), nav = $("#themes");
+const stopIndex = {}; // key -> {card, city, theme, stop, n}
+
+function videoSlot(key){
+  const v = VIDEOS[key]; if(!v) return null;
+  const box = el("div","video");
+  let saved=""; try{ saved = localStorage.getItem("sm-video-"+key) || ""; }catch(e){}
+  const id = v.id || saved;
+  const searchUrl = "https://www.youtube.com/results?search_query="+encodeURIComponent(v.search);
+  box.classList.add("has");
+  box.innerHTML = '<div class="txt"><p><b>Video:</b> '+v.title+'</p>'+
+    (id?'<a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+encodeURIComponent(id)+'">Watch on YouTube</a> ':'')+
+    '<a class="btn" target="_blank" rel="noopener" href="'+searchUrl+'">'+(id?'Find other clips':'Search YouTube')+'</a></div>';
+  return box;
+}
+
+function buildColumn(theme, city, name){
+  const col = el("div","col "+city);
+  col.appendChild(el("h3",null,name));
+  let n = 0;
+  theme[city].forEach((s,i)=>{
+    const card = el("article","stop");
+    const key = theme.id+"-"+city+"-"+i; card.id = key;
+    if(s.at) n++;
+    if(s.pics && s.pics.length){
+      const p = el("div","pics n"+s.pics.length); p.dataset.pics = JSON.stringify(s.pics); card.appendChild(p);
+    }
+    const txt = el("div","txt");
+    txt.appendChild(el("h4",null,(s.at?'<span class="num" aria-hidden="true">'+n+'</span>':'')+'<span>'+s.t+'</span>'));
+    txt.appendChild(el("ul",null,s.f.map(x=>"<li>"+x+"</li>").join("")));
+    if(s.at){
+      const b = el("button","go","Show on map"); b.type="button";
+      b.addEventListener("click",()=>focusStop(key,true)); txt.appendChild(b);
+    }
+    card.appendChild(txt); col.appendChild(card);
+    stopIndex[key] = {card, city, theme:theme.id, stop:s, n:s.at?n:null};
+    if(s.v){ const vs = videoSlot(s.v); if(vs) col.appendChild(vs); }
+  });
+  return col;
+}
+
+THEMES.forEach(th=>{
+  const a = el("a",null,th.nav); a.href="#"+th.id; nav.appendChild(a);
+  const sec = el("section","theme"); sec.id = th.id;
+  sec.appendChild(el("h2",null,th.title));
+  sec.appendChild(el("p","spec",th.spec));
+  const cols = el("div","cols pair");
+  cols.appendChild(buildColumn(th,"l","London"));
+  cols.appendChild(buildColumn(th,"m","Mumbai"));
+  sec.appendChild(cols);
+  sec.appendChild(el("div","contrast","<h3>The contrast</h3><p>"+th.contrast+"</p>"));
+  main.appendChild(sec);
+});
+(function(){
+  const a = el("a",null,"Compare"); a.href="#compare"; nav.appendChild(a);
+  const sec = el("section","theme"); sec.id="compare";
+  sec.appendChild(el("h2",null,"The two cities compared"));
+  sec.appendChild(el("p","spec","The spec asks for two <b>contrasting</b> urban areas. One line per theme."));
+  sec.appendChild(el("div","scroller",'<table class="vs"><thead><tr><td></td><th class="l" scope="col">London</th><th class="m" scope="col">Mumbai</th></tr></thead><tbody>'+
+    VS.map(r=>'<tr><th scope="row">'+r[0]+'</th><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join("")+'</tbody></table>'));
+  main.appendChild(sec);
+})();
+
+/* ---------- photos from Wikipedia ---------- */
+function loadPics(holder){
+  let list=[]; try{ list = JSON.parse(holder.dataset.pics); }catch(e){ return; }
+  const figs = holder.querySelectorAll("figure");
+  list.forEach(([article,alt],i)=>{
+    const fig = figs[i]; if(!fig) return;
+    fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(article))
+      .then(r=>r.ok?r.json():Promise.reject())
+      .then(d=>{
+        const small = d.thumbnail && d.thumbnail.source, orig = d.originalimage && d.originalimage.source;
+        if(!small && !orig) throw 0;
+        let big = orig || small;
+        if(small && d.originalimage && d.originalimage.width > 1000) big = small.replace(/\/\d+px-/,"/960px-");
+        const file = decodeURIComponent((orig||small).split("/").filter(p=>!/^\d+px-/.test(p)).pop());
+        const credit = "https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(file);
+        alt = "Photo from the Wikipedia article on "+(d.title||alt);
+        const btn = el("button"); btn.type="button"; btn.setAttribute("aria-label","Enlarge. "+alt);
+        const img = new Image(); img.alt = alt; img.loading="lazy"; img.decoding="async";
+        img.onerror = ()=>{ if(small && img.src!==small){ img.src = small; } else { fig.classList.add("gone"); tidy(holder); } };
+        img.src = big;
+        btn.appendChild(img);
+        btn.addEventListener("click",()=>openLightbox(img.src,alt));
+        fig.classList.remove("wait"); fig.appendChild(btn);
+        fig.appendChild(el("figcaption",null,'<a target="_blank" rel="noopener" href="'+credit+'">Photo credit</a>'));
+      })
+      .catch(()=>{ fig.classList.add("gone"); tidy(holder); });
+  });
+}
+function tidy(holder){
+  const left = holder.querySelectorAll("figure:not(.gone)").length;
+  holder.className = "pics n"+left; if(!left) holder.style.display="none";
+}
+const picIO = new IntersectionObserver((es)=>{es.forEach(e=>{ if(e.isIntersecting){ picIO.unobserve(e.target); loadPics(e.target); } });},{rootMargin:"600px"});
+const lb = $("#lightbox");
+function openLightbox(src,alt){ lb.querySelector("img").src=src; lb.querySelector("img").alt=alt; lb.querySelector("p").textContent=alt; lb.classList.add("on"); $("#lbClose").focus(); }
+function closeLightbox(){ lb.classList.remove("on"); }
+$("#lbClose").addEventListener("click",closeLightbox);
+lb.addEventListener("click",e=>{ if(e.target===lb) closeLightbox(); });
+
+/* ---------- maps ---------- */
+const maps = {}, layers = {}, markers = {};
+let current = null, hasMap = typeof L !== "undefined";
+if(hasMap){
+  ["l","m"].forEach(c=>{
+    const map = L.map(c==="l"?"mapL":"mapM",{scrollWheelZoom:false, zoomSnap:.5});
+    map.attributionControl.setPrefix(false);
+    map.setView(VIEW[c].c, VIEW[c].z);
+    maps[c]=map; markers[c]=L.layerGroup().addTo(map);
+  });
+} else {
+  document.querySelectorAll(".map").forEach(m=>{ m.innerHTML='<p style="padding:12px;margin:0">The map library did not load. Check the internet connection and reload the page.</p>'; });
+}
+
+function showTheme(id){
+  if(current===id) return; current=id;
+  nav.querySelectorAll("a").forEach(a=>a.setAttribute("aria-current", a.getAttribute("href")==="#"+id ? "true":"false"));
+  const act = nav.querySelector('a[aria-current="true"]'); if(act && act.scrollIntoView) act.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(!hasMap) return;
+  const th = THEMES.find(t=>t.id===id);
+  ["l","m"].forEach(c=>{
+    markers[c].clearLayers();
+    maps[c].invalidateSize(false);
+    const pts=[];
+    if(th) th[c].forEach((s,i)=>{
+      if(!s.at) return;
+      const key = th.id+"-"+c+"-"+i, n = stopIndex[key].n;
+      const mk = L.marker(s.at,{title:s.t, keyboard:false, icon:L.divIcon({className:"", html:'<span class="pin '+c+'">'+n+'</span>', iconSize:[26,26], iconAnchor:[13,13], popupAnchor:[0,-12]})});
+      mk.bindPopup(s.t);
+      mk.bindTooltip(s.t,{permanent:true,direction:"right",offset:[12,0]});
+      mk.on("click",()=>{ const card=stopIndex[key].card; card.scrollIntoView({block:"center"}); flash(card); });
+      mk.addTo(markers[c]); stopIndex[key].marker = mk; pts.push(s.at);
+    });
+    if(pts.length>1) maps[c].fitBounds(pts,{padding:[34,34], maxZoom:13, animate:false});
+    else if(pts.length===1) maps[c].setView(pts[0],12,{animate:false});
+    else maps[c].setView(VIEW[c].c, VIEW[c].z,{animate:false});
+  });
+}
+function flash(card){ card.classList.add("hit"); setTimeout(()=>card.classList.remove("hit"),1800); }
+function focusStop(key, zoom){
+  const s = stopIndex[key]; if(!s || !hasMap) return;
+  if(current!==s.theme) showTheme(s.theme);
+  const bar = $("#bar"); if(bar.classList.contains("nomaps")) toggleMaps();
+  maps[s.city].setView(s.stop.at, zoom?14:12);
+  if(s.marker) s.marker.openPopup();
+  flash(s.card);
+}
+
+/* which theme is on screen */
+function measure(){ document.documentElement.style.setProperty("--bar-h", ($("#bar").offsetHeight+8)+"px"); }
+function onScroll(){
+  const line = $("#bar").offsetHeight + window.innerHeight*0.25;
+  let pick = null;
+  document.querySelectorAll("section.theme").forEach(s=>{ if(s.getBoundingClientRect().top <= line) pick = s.id; });
+  showTheme(pick || THEMES[0].id);
+}
+let tick=false;
+window.addEventListener("scroll",()=>{ if(!tick){ tick=true; requestAnimationFrame(()=>{ tick=false; onScroll(); }); } },{passive:true});
+window.addEventListener("resize",()=>{ measure(); if(hasMap){ maps.l.invalidateSize(); maps.m.invalidateSize(); } });
+
+/* tools */
+function toggleMaps(){
+  const bar=$("#bar"), off = bar.classList.toggle("nomaps");
+  $("#tMaps").setAttribute("aria-pressed", off?"false":"true"); measure();
+  if(!off && hasMap){ maps.l.invalidateSize(); maps.m.invalidateSize(); }
+}
+$("#tMaps").addEventListener("click",toggleMaps);
+$("#tBoard").addEventListener("click",e=>{
+  const on = document.documentElement.classList.toggle("board");
+  e.currentTarget.setAttribute("aria-pressed", on?"true":"false"); measure();
+  if(hasMap){ maps.l.invalidateSize(); maps.m.invalidateSize(); }
+});
+/* arrow keys step between themes when teaching from the board */
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){ closeLightbox(); return; }
+  if(e.target.matches("input,textarea") || e.altKey || e.ctrlKey || e.metaKey) return;
+  if(e.key!=="ArrowRight" && e.key!=="ArrowLeft") return;
+  const ids = [...document.querySelectorAll("section.theme")].map(s=>s.id);
+  let i = ids.indexOf(current); i = Math.max(0, Math.min(ids.length-1, i + (e.key==="ArrowRight"?1:-1)));
+  document.getElementById(ids[i]).scrollIntoView();
+});
+measure(); onScroll();
+</script>
+<a href="../#urban" id="mv16-back" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#355282;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">&larr; MV16 Geography</a>
+</body>
+</html>

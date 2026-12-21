@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tropical storms 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, confident classroom instrument: a forecaster's console rather than a poster
+   IDEA: a weather-satellite operations screen: the live sky view on the left, the briefing sheet on the right
+   PICTURE: the 3D model itself (globe, growing storm, cutaway, flooding coast, hazard landscape) filling the main pane
+   COLOUR and TYPE: satellite-night navy for the model, cloud white, sea-temperature orange as the one accent; Barlow Condensed + Source Sans 3
+   LAYOUT: section tabs, model with step captions beneath, briefing panel beside; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f5,#07111c);--ink:light-dark(#0c1a28,#e5edf4);--mut:light-dark(#4b5b6b,#9fb2c3);--pan:light-dark(#ffffff,#0e1d2d);--line:light-dark(#d3dce4,#22384d);--acc:#f08a24;--acc2:light-dark(#a94f00,#ffb066);--sea:light-dark(#1f6f9a,#5bb2e0);--ok:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#b3261e,#ff7b70);--chip:light-dark(#e7eef4,#16293d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:28px;margin-bottom:6px}h3{font-size:21px;margin:22px 0 8px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:20px max(2vw,12px) 12px}
+.top p{margin:4px 0 0;color:var(--mut)}
+.modes{display:flex;background:var(--chip);border-radius:999px;padding:4px}
+.modes button{border:0;background:none;padding:10px 18px;border-radius:999px;min-height:44px;font-weight:600}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs{display:flex;gap:6px;padding:0 max(2vw,12px) 12px;overflow-x:auto}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--pan);padding:10px 16px;border-radius:10px;min-height:44px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#1b0d00}
+.app{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;padding:0 max(2vw,12px) 28px;align-items:start}
+.stagewrap{display:flex;flex-direction:column;background:#06121f;border-radius:14px;overflow:hidden;position:sticky;top:10px}
+.stagewrap:fullscreen{border-radius:0}
+.fig3d{position:relative;height:min(68vh,660px);min-height:360px}
+.stagewrap:fullscreen .fig3d{height:auto;flex:1}
+.fig3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;padding:5px 10px;border-radius:7px;background:rgba(6,18,31,.82);color:#f3f7fb;font-size:15px;line-height:1.25;white-space:nowrap;border:1px solid rgba(255,255,255,.18);will-change:transform}
+.lb.hot{border-color:var(--acc);color:#ffd2a6}
+[data-mode=teacher] .lb{font-size:17px}
+.hint{position:absolute;right:10px;top:10px;color:#9fb2c3;font-size:13px;display:flex;gap:8px;align-items:center}
+.hint button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#e5edf4;border-radius:8px;padding:8px 12px;min-height:40px}
+.caption{color:#e8f0f7;background:#0b1c2e;padding:14px 18px;display:flex;gap:12px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #1d3349}
+.capt{flex:1 1 420px}
+.capt b{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:600;display:block}
+.capt p{margin:4px 0 0;color:#dbe6ef;max-width:62ch;font-size:20px;line-height:1.45}
+[data-mode=teacher] .capt b{font-size:36px}[data-mode=teacher] .capt p{font-size:23px}
+.capnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.capnav>button{background:#f08a24;color:#1b0d00;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700}
+.capnav>button.sec{background:rgba(255,255,255,.1);color:#e5edf4}
+.dots{display:flex}.dots button{width:30px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.dots button::after{content:"";width:10px;height:10px;border-radius:50%;background:#3c536a}
+.dots button[aria-current=true]::after{background:#f08a24;transform:scale(1.25)}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.lede{color:var(--mut);margin:0 0 12px}
+[data-mode=teacher] .panel{font-size:18px}
+.ctl{display:block;margin:12px 0}
+.ctl>span{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--acc2);white-space:nowrap}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:2px 0 0}
+.tog{display:flex;align-items:center;gap:10px;min-height:40px;font-weight:600;font-size:15px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.seg button{flex:1 1 auto;border:1px solid var(--line);background:var(--chip);border-radius:8px;padding:8px 10px;min-height:40px;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:9px;padding:9px 14px;min-height:42px;font-weight:600;font-size:15px}
+.btn.ghost{background:none;font-size:14px;min-height:40px;margin-top:6px}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.presets .btn{text-align:left;font-size:14px;line-height:1.25}
+.presets .btn[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ro{background:var(--chip);border-radius:12px;padding:14px 16px;margin:14px 0}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(34px,5vw,46px);font-weight:600;line-height:1;color:var(--acc2);font-variant-numeric:tabular-nums}
+.ro small{display:block;color:var(--mut);font-size:15px}
+.bars{display:grid;gap:6px;margin-top:12px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--sea)}
+.bar i.neg{background:var(--ok)}.bar i.t{background:var(--acc)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chk{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-size:16px}
+.chk li::before{content:"✓";display:inline-block;width:1.4em;font-weight:700;color:var(--ok)}
+.chk li.no::before{content:"✗";color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+.facts{padding-left:1.1em;margin:6px 0}.facts li{margin:4px 0}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.qq{margin:0 0 6px}
+textarea{width:100%;font:16px/1.45 inherit;font-family:inherit;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ma{margin-top:8px;padding:10px 12px;border-left:4px solid var(--acc);background:var(--chip);border-radius:0 9px 9px 0;font-size:16px}
+.tasks{background:light-dark(#fff4e8,#2a1b0c);border-radius:12px;padding:6px 16px 10px;margin-top:16px}
+.tasks h3{margin-top:10px}.tasks ol{padding-left:1.2em;margin:0}.tasks li{margin:5px 0}
+[data-mode=teacher] .tasks{display:none}
+.meter{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.meter i{display:block;height:10px;border-radius:5px;background:var(--acc)}
+.fig{position:relative;height:260px;margin-top:6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.note{font-size:15px;color:var(--mut);margin:10px 0 0}
+.err{position:absolute;inset:0;display:grid;place-items:center;color:#e5edf4;padding:20px;text-align:center}
+.stagewrap:fullscreen .caption{padding:clamp(18px,2vw,36px) clamp(24px,3vw,56px)}
+.stagewrap:fullscreen .capt b{font-size:clamp(38px,3.4vw,64px)}
+.stagewrap:fullscreen .capt p{font-size:clamp(26px,2.3vw,44px);max-width:none;line-height:1.35}
+.stagewrap:fullscreen .lb{font-size:clamp(18px,1.5vw,28px);padding:6px 12px}
+.stagewrap:fullscreen .capnav>button{font-size:clamp(18px,1.4vw,24px);padding:12px 22px}
+.stagewrap:fullscreen .hint span{font-size:16px}
+.stagewrap:fullscreen .hint button{font-size:18px;padding:10px 18px}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stagewrap{position:relative;top:0}.fig3d{height:58vh}}
+@media(max-width:600px){.capt b{font-size:24px}.capt p{font-size:18px}[data-mode=teacher] .capt b{font-size:27px}[data-mode=teacher] .capt p{font-size:19px}.lb,[data-mode=teacher] .lb{font-size:14px}.presets{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3.6em}}
+</style>
+</head>
+<body data-mode="teacher">
+<header class="top">
+  <div><h1>Tropical storms &amp; storm surges</h1><p>AQA A-level Geography 3.1.5 Hazards · an interactive 3D model</p></div>
+  <div class="modes" role="group" aria-label="Mode"><button id="mT" aria-pressed="true">Teacher mode</button><button id="mS" aria-pressed="false">Student mode</button></div>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+<main class="app">
+  <section class="stagewrap" id="stagewrap" aria-label="3D model">
+    <div class="fig3d" id="fig"><canvas id="cv" aria-label="Interactive 3D model; drag to rotate, scroll or pinch to zoom"></canvas><div id="labels"></div>
+      <div class="hint"><span>Drag to rotate · scroll to zoom</span><button id="fs">Full screen</button></div></div>
+    <div class="caption"><div class="capt"><b id="capT"></b><p id="capX"></p></div>
+      <div class="capnav"><button class="sec" id="prev" aria-label="Previous step">←</button><span class="dots" id="dots"></span><button id="next">Next →</button></div></div>
+  </section>
+  <aside class="panel" id="panel"></aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const fig=$('#fig'),cv=$('#cv'),labelsEl=$('#labels'),panel=$('#panel');
+const D=Math.PI/180,TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sq=v=>v*v;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seed=11;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ANS=store.get('ts-ans')||{},REV={};
+
+const st={d:{sst:false,band:true,tracks:true,month:0,play:false},f:{sst:29,lat:15,shear:4,stage:0},s:{cut:false,hemi:'N'},
+  g:{p:1010,u:20,shelf:.6,coast:'straight',tide:'mean',land:'plain',wall:false,mang:false,pre:''},h:{haz:'wind'}};
+const getK=k=>{const [a,b]=k.split('.');return st[a][b]};
+const setK=(k,v)=>{const [a,b]=k.split('.');st[a][b]=v};
+
+let ok=typeof THREE!=='undefined'&&THREE.OrbitControls;
+let renderer;
+if(ok){try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){ok=false}}
+if(!ok){fig.insertAdjacentHTML('beforeend','<p class="err">The 3D view could not start. It needs WebGL and an internet connection; try reloading or another browser.</p>')}
+else{
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.localClippingEnabled=true;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1.6,0.1,1000);
+const controls=new THREE.OrbitControls(camera,cv);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.maxDistance=120;controls.minDistance=4;
+scene.add(new THREE.HemisphereLight(0xcfe2ff,0x1a2a3a,.85));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(25,40,20);scene.add(sun);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const col=h=>new THREE.Color(h);
+
+function canvasTex(sz,draw){const c=document.createElement('canvas');c.width=c.height=sz;draw(c.getContext('2d'),sz);return new THREE.CanvasTexture(c)}
+const SOFT=canvasTex(64,(g)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
+const spiralTex=sgn=>canvasTex(128,(g)=>{g.strokeStyle='rgba(255,255,255,.95)';g.lineCap='round';for(let a=0;a<3;a++){for(let i=0;i<40;i++){const t=i/40,t2=(i+1)/40;const p=u=>{const r=6+54*u,an=a*TAU/3+sgn*u*4.2;return[64+r*Math.cos(an),64+r*Math.sin(an)]};const [x1,y1]=p(t),[x2,y2]=p(t2);g.lineWidth=12*(1-t)+1.5;g.globalAlpha=1-t*.7;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}}g.globalAlpha=1;g.fillStyle='#06121f';g.beginPath();g.arc(64,64,5,0,TAU);g.fill()});
+
+// labels
+const LABELS=[];
+function mkLabel(sec,text,pos,opt={}){const el=document.createElement('div');el.className='lb'+(opt.hot?' hot':'');el.textContent=text;el.style.display='none';labelsEl.appendChild(el);const L={el,sec,pos,show:opt.show,globe:opt.globe,text};LABELS.push(L);return L}
+
+// a reusable storm cloud (points), used small in later scenes
+function makeStorm(n,scale){const P=[],C=[];const push=(r,a,y,c)=>{P.push(r*Math.cos(a)*scale,y*scale,r*Math.sin(a)*scale);C.push(c,c,c*1.02)};
+  for(let i=0;i<n*.18;i++){const y=Math.pow(R(),.7)*7;push(2.3+R()*1.1+y*.12,R()*TAU,y,.97)}
+  for(let i=0;i<n*.3;i++){const r=3+Math.sqrt(R())*12;push(r,R()*TAU,6.2+R()*1.2-r*.03,.9)}
+  for(let arm=0;arm<4;arm++)for(let i=0;i<n*.11;i++){const t=R(),r=4+t*15;push(r,arm*Math.PI/2+1.6*Math.log(r/3.5)+(R()-.5)*.35,R()*(4.5-t*2.5),.8)}
+  for(let i=0;i<n*.08;i++)push(4+R()*16,R()*TAU,R()*1.2,.68);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+  return new THREE.Points(g,new THREE.PointsMaterial({size:.85*scale+.1,map:SOFT,vertexColors:true,transparent:true,opacity:.8,depthWrite:false}))}
+
+/* ---------- Section 0: distribution globe ---------- */
+const LAND=[
+[[-168,66],[-162,70],[-140,70],[-120,70],[-95,72],[-80,73],[-62,60],[-56,52],[-66,45],[-70,42],[-76,35],[-81,31],[-80,25],[-82,28],[-84,30],[-90,30],[-97,27],[-97,21],[-92,18],[-87,21],[-88,15],[-83,9],[-79,8],[-85,10],[-92,14],[-105,20],[-110,23],[-115,30],[-118,34],[-124,40],[-124,48],[-130,55],[-140,60],[-152,58],[-165,60]],
+[[-79,8],[-72,12],[-62,10],[-52,5],[-35,-5],[-39,-15],[-48,-26],[-58,-35],[-65,-42],[-68,-52],[-73,-52],[-75,-40],[-71,-30],[-70,-18],[-76,-14],[-81,-5],[-80,0],[-77,7]],
+[[-17,15],[-17,21],[-10,30],[-6,36],[10,37],[11,33],[20,31],[32,31],[34,28],[43,12],[51,12],[40,-2],[40,-15],[35,-24],[31,-29],[20,-35],[18,-32],[12,-18],[13,-6],[9,4],[-5,5],[-13,8]],
+[[44,-25],[47,-25],[50,-15],[49,-12],[44,-16]],
+[[-10,36],[-9,43],[-2,44],[-5,48],[2,51],[8,54],[10,58],[5,62],[15,69],[28,71],[40,67],[60,69],[80,73],[100,77],[115,73],[140,72],[160,70],[180,68],[180,65],[170,60],[160,58],[156,51],[142,47],[140,40],[130,35],[127,38],[122,40],[121,31],[117,24],[108,21],[106,10],[104,8],[100,14],[100,4],[103,1],[98,8],[97,16],[92,22],[88,22],[80,15],[77,8],[72,20],[67,25],[57,25],[56,27],[50,30],[48,29],[52,24],[56,24],[59,22],[52,16],[44,12],[42,16],[35,28],[33,31],[35,36],[27,36],[26,40],[20,40],[16,38],[12,44],[8,44],[3,43],[-1,37]],
+[[109,1],[117,7],[119,1],[116,-4],[110,-3]],[[95,5],[98,4],[106,-5],[104,-6],[100,-1]],[[106,-6],[114,-7],[114,-8.5],[106,-7.5]],
+[[131,-1],[141,-3],[150,-10],[143,-9],[138,-8]],[[120,18],[122,18],[126,7],[122,7]],[[130,31],[135,34],[141,38],[142,45],[140,41],[133,35]],
+[[-5,50],[1,51],[-2,57],[-5,58],[-6,55],[-3,54]],[[-85,22],[-74,20],[-77,20]],
+[[114,-22],[122,-18],[130,-12],[137,-12],[136,-15],[141,-17],[142,-11],[146,-18],[153,-25],[150,-37],[141,-38],[135,-35],[130,-31],[115,-34]],
+[[172,-34],[178,-38],[174,-41],[167,-46],[172,-43]]];
+const ICE=[[[-50,60],[-42,60],[-20,70],[-18,80],[-35,83],[-60,82],[-72,78],[-55,70]]];
+const BASINS=[
+ {n:'North Atlantic',t:'hurricanes',lab:[25,-50],tr:[[11,-35],[14,-50],[18,-65],[24,-76],[31,-78],[38,-70],[44,-55]],m:[0,0,0,0,.05,.2,.35,.8,1,.7,.25,.05],s:1},
+ {n:'Eastern North Pacific',t:'hurricanes',lab:[16,-120],tr:[[11,-95],[14,-105],[17,-115],[20,-126]],m:[0,0,0,0,.25,.6,.85,1,.85,.55,.15,0],s:1},
+ {n:'Western North Pacific',t:'typhoons',lab:[21,150],tr:[[10,155],[13,140],[17,128],[23,122],[30,126],[36,136]],m:[.15,.1,.1,.15,.3,.45,.8,1,.95,.8,.55,.3],s:1},
+ {n:'North Indian',t:'cyclones',lab:[15,72],tr:[[10,90],[14,88],[18,88],[22,90]],m:[.05,0,.05,.3,.6,.4,.1,.1,.2,.7,.9,.45],s:1},
+ {n:'South-West Indian',t:'cyclones',lab:[-15,72],tr:[[-10,75],[-13,62],[-16,52],[-20,44],[-25,38]],m:[1,1,.85,.55,.15,0,0,0,0,.05,.3,.7],s:-1},
+ {n:'Australian region',t:'cyclones',lab:[-13,112],tr:[[-11,128],[-14,120],[-18,115],[-23,113]],m:[1,1,.9,.5,.1,0,0,0,0,.05,.35,.75],s:-1},
+ {n:'South Pacific',t:'cyclones',lab:[-14,-168],tr:[[-11,170],[-15,175],[-20,179.5],[-26,-176]],m:[1,1,.9,.45,.1,0,0,0,0,0,.3,.7],s:-1}];
+const ll=(lat,lon,r)=>{const p=(90-lat)*D,t=(lon+180)*D;return V(-r*Math.sin(p)*Math.cos(t),r*Math.cos(p),r*Math.sin(p)*Math.sin(t))};
+function sstAt(lat,lon){const g=(a,b,sa,sb,amp)=>{const dl=((lon-b+540)%360)-180;return amp*Math.exp(-sq((lat-a)/sa)-sq(dl/sb))};
+  let t=29*Math.pow(Math.cos(lat*D),1.5)-1.2;
+  t+=g(8,150,15,40,2.2)+g(20,-78,8,18,2.5)+g(12,82,10,20,1.8)+g(-12,60,9,25,1.5)+g(-14,145,9,25,1.8)+g(-12,175,9,25,1.2);
+  t+=g(-12,-82,12,15,-4)+g(-20,8,10,10,-4)+g(28,-125,10,12,-4)+g(22,-20,8,10,-3)+g(-28,108,8,10,-2)+g(-15,-20,12,25,-1.5);return t}
+const globeCanvas=document.createElement('canvas');globeCanvas.width=720;globeCanvas.height=360;
+function drawGlobe(){const g=globeCanvas.getContext('2d'),W=720,H=360,img=g.createImageData(W,H);
+  const c1=[18,57,92],cw=[[243,154,60],[232,70,42]];
+  for(let y=0;y<H;y++){const lat=90-(y+.5)/H*180;for(let x=0;x<W;x++){const lon=(x+.5)/W*360-180,i=(y*W+x)*4;let r,gg,b;
+    if(st.d.sst){const t=sstAt(lat,lon);if(t>=26.5){const k=clamp((t-26.5)/3.5,0,1);r=cw[0][0]+(cw[1][0]-cw[0][0])*k;gg=cw[0][1]+(cw[1][1]-cw[0][1])*k;b=cw[0][2]+(cw[1][2]-cw[0][2])*k}else{const k=clamp((t-8)/18,0,1);r=10+30*k;gg=34+70*k;b=70+90*k}}
+    else{r=c1[0];gg=c1[1]+8*Math.cos(lat*D);b=c1[2]+20*Math.cos(lat*D)}
+    img.data[i]=r;img.data[i+1]=gg;img.data[i+2]=b;img.data[i+3]=255}}
+  g.putImageData(img,0,0);
+  const poly=(p,f)=>{g.beginPath();p.forEach(([lo,la],j)=>{const x=(lo+180)/360*W,y=(90-la)/180*H;j?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fillStyle=f;g.fill()};
+  LAND.forEach(p=>poly(p,'#6d7d59'));ICE.forEach(p=>poly(p,'#dfe8ee'));g.fillStyle='#dfe8ee';g.fillRect(0,H*(156/180),W,H);
+  if(globeTex)globeTex.needsUpdate=true}
+let globeTex=null;
+const S0={group:new THREE.Group(),tracks:[],sprites:[],bands:[],acc:0};
+function buildGlobe(){const G=S0.group;drawGlobe();globeTex=new THREE.CanvasTexture(globeCanvas);
+  G.add(new THREE.Mesh(new THREE.SphereGeometry(10,96,64),new THREE.MeshPhongMaterial({map:globeTex,shininess:12})));
+  G.add(new THREE.Mesh(new THREE.SphereGeometry(10.5,48,32),new THREE.MeshBasicMaterial({color:0x5ba8ff,transparent:true,opacity:.07,side:THREE.BackSide})));
+  const line=(lat,c,op)=>{const pts=[];for(let lo=-180;lo<=180;lo+=3)pts.push(ll(lat,lo,10.04));const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:op}));G.add(l);return l};
+  line(0,0xffffff,.55);[5,-5,30,-30].forEach(l=>S0.bands.push(line(l,0xf08a24,.9)));
+  const bm=new THREE.MeshBasicMaterial({color:0xf08a24,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide});
+  [60,95].forEach(t0=>{const m=new THREE.Mesh(new THREE.SphereGeometry(10.03,96,8,0,TAU,t0*D,25*D),bm);G.add(m);S0.bands.push(m)});
+  const stN=spiralTex(1),stS=spiralTex(-1);
+  BASINS.forEach(b=>{const pts=b.tr.map(p=>ll(p[0],p[1],10.12));const cu=new THREE.CatmullRomCurve3(pts);
+    const mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9});const tube=new THREE.Mesh(new THREE.TubeGeometry(cu,64,.055,6,false),mat);
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(.2,.55,12),mat);cone.position.copy(cu.getPoint(1));cone.quaternion.setFromUnitVectors(V(0,1,0),cu.getTangent(1).normalize());
+    const grp=new THREE.Group();grp.add(tube,cone);G.add(grp);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:b.s>0?stN:stS,transparent:true,depthWrite:false}));sp.position.copy(cu.getPoint(.35)).setLength(10.45);sp.scale.set(1.6,1.6,1);G.add(sp);
+    S0.tracks.push({grp,mat});S0.sprites.push(sp);
+    mkLabel(0,`${b.n} · ${b.t}`,ll(b.lab[0],b.lab[1],10.3),{globe:true,show:()=>st.d.month===0||b.m[st.d.month-1]>.15})});
+  mkLabel(0,'Equator: too little Coriolis effect within 5°',ll(0,-28,10.25),{globe:true,hot:true,show:()=>st.d.band});
+  mkLabel(0,'30°N',ll(30,-28,10.25),{globe:true,show:()=>st.d.band});mkLabel(0,'30°S',ll(-30,-28,10.25),{globe:true,show:()=>st.d.band});
+  mkLabel(0,'Cool current: few storms',ll(-20,-8,10.25),{globe:true,show:()=>st.d.sst});
+  mkLabel(0,'Western Pacific warm pool',ll(5,150,10.25),{globe:true,hot:true,show:()=>st.d.sst})}
+const act=(b)=>st.d.month===0?1:b.m[st.d.month-1];
+const SECS=[];
+SECS.push({id:'dist',name:'Distribution',bg:0x040b15,cam:[0,9,30,0,0,0],auto:true,group:S0.group,build:buildGlobe,
+ changed(){drawGlobe();S0.bands.forEach(b=>b.visible=st.d.band)},
+ tick(dt,t){BASINS.forEach((b,i)=>{const a=act(b);S0.tracks[i].grp.visible=st.d.tracks;S0.tracks[i].mat.opacity=.12+.88*a;const sp=S0.sprites[i];sp.material.opacity=a;sp.material.rotation+=dt*1.6*b.s;const s=.7+1.1*a*(1+.08*Math.sin(t*3+i));sp.scale.set(s,s,1)});
+  if(st.d.play){S0.acc+=dt;if(S0.acc>1.3){S0.acc=0;st.d.month=st.d.month%12+1;const i=$('[data-k="d.month"]');if(i){i.value=st.d.month;$('#o-d-month').textContent=fmt['d.month'](st.d.month)}readout()}}},
+ panel:()=>`<h2>Distribution, frequency &amp; seasons</h2><p class="lede">Spin the globe. White tracks show typical paths; the month slider shows when each ocean basin is active.</p>
+  ${tog('d.sst','Sea temperature (orange: 26.5°C or more)')}${tog('d.band','Formation zone, 5° to 30°')}${tog('d.tracks','Typical storm tracks')}
+  ${slider('d.month','Month',0,12,1,m=>m?MONTHS[m-1]:'All year')}<button class="btn" data-act="play">${st.d.play?'Pause':'Play the year'}</button>
+  <div class="ro" id="ro"></div>
+  <h3>Magnitude: Saffir–Simpson scale</h3><table><thead><tr><th>Category</th><th>Sustained wind</th></tr></thead><tbody>
+  <tr><td>Tropical storm</td><td>63–118 km/h</td></tr><tr><td>1</td><td>119–153 km/h</td></tr><tr><td>2</td><td>154–177 km/h</td></tr><tr><td>3 (major)</td><td>178–208 km/h</td></tr><tr><td>4</td><td>209–251 km/h</td></tr><tr><td>5</td><td>252 km/h or more</td></tr></tbody></table>
+  <h3>Frequency, regularity, predictability</h3><ul class="facts"><li>Around 80–90 tropical storms form worldwide each year; roughly half reach hurricane, typhoon or cyclone strength.</li><li>The Western North Pacific is the most active basin and can have storms in any month.</li><li>Seasons are regular: northern hemisphere June–November, southern hemisphere November–April.</li><li>Track forecasts are now useful several days ahead; rapid intensification remains much harder to predict.</li></ul>`,
+ readout(){const m=st.d.month;if(!m)return `<b>All basins shown.</b><small>Choose a month, or press play, to see how activity changes through the year.</small>`;
+  const rows=BASINS.map(b=>[b,b.m[m-1]]).sort((a,b)=>b[1]-a[1]);return `<b>${MONTHS[m-1]}: relative activity</b>`+rows.map(([b,a])=>`<div class="meter"><span>${b.n}</span><i style="width:${Math.max(2,a*100)}%;opacity:${a>.05?1:.25}"></i></div>`).join('')},
+ stages:[
+  {t:'Where in the world?',x:'Tropical storms form over warm oceans roughly between 5° and 30° north and south of the equator. Most move west, then curve polewards.',set:{d:{sst:false,band:true,tracks:true,month:0,play:false}}},
+  {t:'Warm water: 26.5°C or more',x:'Orange shows sea surface temperatures of at least 26.5°C. The warmest water sits in the west of each ocean; cold currents keep the eastern sides cooler.',set:{d:{sst:true,band:false,month:0,play:false}},cam:[-14,6,27,0,0,0]},
+  {t:'Not on the equator',x:'Within about 5° of the equator the Coriolis effect is too weak to set a low-pressure system spinning, so storms almost never form there.',set:{d:{sst:true,band:true,month:0,play:false}},cam:[10,3,30,0,0,0]},
+  {t:'Regularity: storm seasons',x:'Each basin has a season that peaks when the sea is warmest: August to October in the North Atlantic, January to March in the southern hemisphere.',set:{d:{sst:false,band:false,month:8,play:true}}},
+  {t:'Magnitude, frequency, predictability',x:'Around 80–90 tropical storms form each year. Tracks can be forecast days ahead, but sudden strengthening is harder to predict.',set:{d:{month:0,play:false,band:true}}}],
+ qs:[['Explain why tropical storms rarely form within 5° of the equator.','The Coriolis effect is too weak near the equator (it is zero on the equator). Without it, air drawn towards the low pressure flows straight in and fills it rather than spiralling, so the system cannot organise and spin up.'],
+  ['Explain why the North Atlantic hurricane season peaks between August and October.','Sea surface temperatures peak in late summer and early autumn because the ocean heats slowly and lags behind the overhead sun. The ITCZ is furthest north, easterly waves off West Africa supply disturbances, and wind shear is often lower.'],
+  ['Suggest why tropical storms are very rare in the South Atlantic.','Sea temperatures are mostly below 26.5°C (cold currents such as the Benguela), vertical wind shear is strong, and the ITCZ rarely moves south of the equator there, so few disturbances form. Cyclone Catarina (2004) is a rare exception.']],
+ tasks:['Set the month to September, then March. Which basins are active in each? Explain the pattern.','Turn on sea temperature. Compare the east and west sides of the Pacific and suggest a reason.','Find a basin that is active in almost every month.']});
+
+/* ---------- Section 1: formation ---------- */
+const S1={group:new THREE.Group(),I:.25,eff:0,H:4,shearK:0};
+const NP=1500,pr=new Float32Array(NP),pt=new Float32Array(NP),pz=new Float32Array(NP),pm=new Uint8Array(NP);
+const ppos=new Float32Array(NP*3),pcol=new Float32Array(NP*3);const CL=[];
+function f1(){const f=st.f;const sstOK=f.sst>=26.5,latOK=f.lat>=5,shOK=f.shear<10;const max=!sstOK||!latOK?0:!shOK?1:3;return{sstOK,latOK,shOK,max,eff:Math.min(f.stage,max)}}
+function buildForm(){const G=S1.group;S1.sea=new THREE.Mesh(new THREE.CircleGeometry(26,72),new THREE.MeshPhongMaterial({color:0x1d4f7a,shininess:60}));S1.sea.rotation.x=-Math.PI/2;G.add(S1.sea);
+  for(let i=0;i<NP;i++){pr[i]=4+R()*14;pt[i]=R()*TAU;pz[i]=.2+R()*.5;pm[i]=0}
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(ppos,3));pg.setAttribute('color',new THREE.BufferAttribute(pcol,3));
+  S1.pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.45,map:SOFT,vertexColors:true,transparent:true,depthWrite:false}));G.add(S1.pts);
+  const cm=new THREE.MeshLambertMaterial({color:0xf2f5f8,transparent:true,opacity:.88});S1.cm=cm;const sg=new THREE.SphereGeometry(1,14,10);
+  for(let i=0;i<110;i++){const m=new THREE.Mesh(sg,cm);G.add(m);CL.push({m,a:R()*TAU,rr:R(),rh:R(),rs:R(),band:i%2})}
+  S1.can=new THREE.Mesh(new THREE.SphereGeometry(1,28,12),new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.3,depthWrite:false}));G.add(S1.can);
+  mkLabel(1,'Warm sea: rapid evaporation',V(9,.6,8),{hot:true});
+  mkLabel(1,'Cumulonimbus clouds (thunderstorm towers)',()=>V(-4+S1.shearK*S1.H*.8,S1.H*.85+1,-3));
+  mkLabel(1,'Low pressure at the surface draws air in',V(-10,.6,3));
+  mkLabel(1,'Rising air cools; condensation releases latent heat',()=>V(S1.shearK*S1.H*.55-3,S1.H*.55,0));
+  mkLabel(1,'Outflow aloft',()=>V(11+S1.shearK*S1.H,S1.H+.8,0),{show:()=>S1.I>.4});
+  mkLabel(1,'Eye: sinking air',()=>V(S1.shearK*S1.H*.4,S1.H*.25,0),{hot:true,show:()=>S1.eff===3&&S1.I>.85});
+  mkLabel(1,'Wind shear tilts the storm and blows its top away',()=>V(S1.shearK*S1.H,S1.H+2,0),{hot:true,show:()=>st.f.shear>=10})}
+const STG=[['Tropical disturbance','A cluster of thunderstorms; no closed circulation'],['Tropical depression','Closed circulation; winds below 63 km/h'],['Tropical storm','Winds 63–118 km/h; the storm is named'],['Hurricane / typhoon / cyclone','Winds 119 km/h or more; an eye forms']];
+SECS.push({id:'form',name:'Formation',bg:0x16263a,cam:[0,15,32,0,4.5,0],group:S1.group,build:buildForm,
+ changed(){const c=col('#123f6b').lerp(col('#d9792b'),clamp((st.f.sst-24)/7,0,1));S1.sea.material.color.copy(c)},
+ tick(dt,t){const f=st.f,r=f1();S1.eff=r.eff;const tgt=[.22,.45,.7,1][r.eff];S1.I+=(tgt-S1.I)*Math.min(1,dt*1.2);const I=S1.I;
+  const H=S1.H=2.5+9*I;const shearK=S1.shearK=f.shear/25*.8;const rotF=clamp(Math.sin(f.lat*D)/Math.sin(15*D),0,1.3);const om=rotF*(.2+1.2*I);
+  const core=r.eff===3?2.6:1.6+.5*(1-I);
+  for(let i=0;i<NP;i++){let rr=pr[i],z=pz[i];const w=om*3/(rr+1.2);
+    if(pm[i]===0){rr-=dt*(1+2.5*I)*(.6+R()*.8);pt[i]+=dt*w;if(rr<core)pm[i]=1}
+    else if(pm[i]===1){z+=dt*(2+5*I);pt[i]+=dt*w*.8;rr+=(R()-.5)*dt;if(z>H)pm[i]=2}
+    else{rr+=dt*(2.5+2*I);pt[i]-=dt*w*.15;z=H+.3*Math.sin(rr);if(rr>19){pm[i]=0;rr=8+R()*11;z=.2+R()*.5;pt[i]=R()*TAU}}
+    if(I<.35)pt[i]+=(R()-.5)*dt*2;
+    pr[i]=rr;pz[i]=z;const k=i*3;ppos[k]=rr*Math.cos(pt[i])+shearK*z;ppos[k+1]=z;ppos[k+2]=rr*Math.sin(pt[i]);
+    if(pm[i]===0){pcol[k]=1;pcol[k+1]=.62;pcol[k+2]=.25}else if(pm[i]===1){const q=clamp(z/2.5,0,1);pcol[k]=1;pcol[k+1]=.62+.38*q;pcol[k+2]=.25+.75*q}else{pcol[k]=.75;pcol[k+1]=.88;pcol[k+2]=1}}
+  S1.pts.geometry.attributes.position.needsUpdate=true;S1.pts.geometry.attributes.color.needsUpdate=true;
+  const eyeR=clamp((I-.75)/.25,0,1)*2.4;
+  CL.forEach(s=>{let rad,h;const spin=om*2.5/(s.rr*8+2);s.a+=dt*spin;
+    if(!s.band){rad=eyeR+s.rr*(1.5+2*I);h=s.rh*H}else{rad=3+s.rr*(4+9*I);h=s.rh*H*.4}
+    const a=s.a+(s.band?1.4*Math.log(rad/3)*I:0);s.m.position.set(rad*Math.cos(a)+shearK*h,h+.5,rad*Math.sin(a));const sc=(.6+s.rs*.8)*(.5+.9*I);s.m.scale.set(sc,sc*.85,sc)});
+  S1.can.visible=r.eff>=2;S1.can.position.set(shearK*H,H+.7,0);S1.can.scale.set(9*I,.5,9*I);S1.can.rotation.y+=dt*om*.2},
+ panel:()=>`<h2>How a tropical storm forms</h2><p class="lede">Set the conditions, then choose how far the system is allowed to develop. The white puffs are cumulonimbus clouds (thunderstorm towers). The small orange dots are warm, moist air; they turn white as the air rises and condenses.</p>
+  ${slider('f.sst','Sea surface temperature',20,32,.5,v=>v.toFixed(1)+'°C')}${slider('f.lat','Latitude',0,30,1,v=>v+'°N')}${slider('f.shear','Vertical wind shear',0,25,1,v=>v+' m/s')}
+  ${seg('f.stage','Let it develop to',[[0,'Disturbance'],[1,'Depression'],[2,'Storm'],[3,'Hurricane']],true)}<div class="ro" id="ro"></div>
+  <h3>Other conditions needed</h3><ul class="facts"><li>A pre-existing disturbance, such as an easterly wave or the ITCZ.</li><li>Warm water at least 50–60 m deep, so the storm's churning does not bring up cooler water.</li><li>Moist air in the middle of the troposphere.</li></ul>
+  <h3>The positive feedback</h3><p>Warm sea → evaporation → rising air → condensation releases latent heat → air rises faster → surface pressure falls → more air drawn in across the warm sea.</p>`,
+ readout(){const r=f1(),f=st.f;const s=STG[r.eff];const fail=f.stage>r.max;
+  return `<small>Result</small><div class="big" style="font-size:clamp(28px,4vw,38px)">${s[0]}</div><small>${s[1]}</small>
+  <ul class="chk"><li class="${r.sstOK?'':'no'}">Sea at least 26.5°C (now ${f.sst.toFixed(1)}°C)</li><li class="${r.latOK?'':'no'}">At least 5° from the equator for the Coriolis effect</li><li class="${r.shOK?'':'no'}">Low vertical wind shear (below about 10 m/s)</li></ul>
+  ${fail?`<p class="note" style="color:var(--bad)">${!r.sstOK?'Too little heat and moisture: the system cannot strengthen.':!r.latOK?'No spin: air flows straight in and fills the low.':'Shear tears the storm apart before it can become a hurricane.'}</p>`:''}`},
+ stages:[
+  {t:'1. Tropical disturbance',x:'A cluster of thunderstorms forms over warm sea, often along an easterly wave or the ITCZ. There is no closed circulation yet.',set:{f:{sst:29,lat:15,shear:4,stage:0}}},
+  {t:'2. Tropical depression',x:'Rising warm, moist air condenses and releases latent heat. Surface pressure falls, air is drawn in, and the Coriolis effect starts it turning. Winds are below 63 km/h.',set:{f:{stage:1}}},
+  {t:'3. Tropical storm',x:'The feedback strengthens: more inflow, more evaporation, more latent heat. Winds reach 63–118 km/h and the storm is named.',set:{f:{stage:2}}},
+  {t:'4. Hurricane, typhoon or cyclone',x:'Winds reach 119 km/h or more. An eye forms where air sinks at the centre. Outflow at the top removes air and keeps surface pressure low.',set:{f:{stage:3}},cam:[0,24,24,0,5,0]},
+  {t:'What if the sea is too cool?',x:'Below 26.5°C there is too little evaporation and latent heat. The storm loses its fuel and cannot grow.',set:{f:{sst:25,lat:15,shear:4,stage:3}}},
+  {t:'What if it is on the equator?',x:'At 2° latitude the Coriolis effect is almost zero, so the system cannot organise into a spinning storm.',set:{f:{sst:29,lat:2,shear:4,stage:3}}},
+  {t:'What about wind shear?',x:'Winds that change strongly with height tilt the storm and blow the top away, venting its heat. Low wind shear is needed.',set:{f:{sst:29,lat:15,shear:20,stage:3}},cam:[0,12,36,4,5,0]}],
+ qs:[['Explain why the sea surface must be at least 26.5°C for a tropical storm to form.','Warm water supplies the heat and moisture that power the storm. High evaporation adds water vapour; when it condenses in rising air it releases latent heat, warming the air so it rises faster and surface pressure falls further. The warm layer must be deep (about 50–60 m) so mixing does not bring up cooler water.'],
+  ['Describe the positive feedback loop that strengthens a tropical storm.','Rising warm air lowers surface pressure → more air is drawn in across the warm sea → more evaporation → more condensation and latent heat release aloft → air rises faster → pressure falls further. The loop continues while the storm stays over warm water.'],
+  ['Explain why tropical storms weaken when they move over land.','They are cut off from their supply of heat and moisture, so latent heat release falls. Friction with the rougher land surface also slows winds and lets the low pressure fill.']],
+ tasks:['Find the lowest sea temperature that still allows a hurricane to form.','Keep everything ideal but slide latitude to 0°. What happens and why?','Increase wind shear step by step. At what point does the storm fail?']});
+
+/* ---------- Section 2: structure ---------- */
+const S2={group:new THREE.Group(),cloud:null,flow:new THREE.Group(),fs:[]};
+const clipP=new THREE.Plane(V(0,0,-1),0);
+function flowPt(s){let d=s*39.5;if(d<13)return[16-d,.4,0];d-=13;if(d<6.6)return[3+d*.12,.4+d,1];d-=6.6;if(d<13)return[3.8+d,7.3,2];d-=13;return[16.8,7.3-d,3]}
+const FCOL=[[1,.6,.25],[1,1,1],[.65,.85,1],[.45,.55,.7],[1,.92,.55]];
+function buildStruct(){const G=S2.group;const sea=new THREE.Mesh(new THREE.CircleGeometry(40,72),new THREE.MeshPhongMaterial({color:0x0d3150,shininess:50}));sea.rotation.x=-Math.PI/2;G.add(sea);
+  seed=21;S2.cloud=makeStorm(10000,1);S2.cloudG=new THREE.Group();S2.cloudG.add(S2.cloud);G.add(S2.cloudG);
+  const N=230,pos=new Float32Array(N*3),c=new Float32Array(N*3);for(let i=0;i<N;i++)S2.fs.push({s:R(),side:i%2?1:-1,eye:i>=200,x:(R()-.5)*2.6});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+  S2.dots=new THREE.Points(g,new THREE.PointsMaterial({size:.55,map:SOFT,vertexColors:true,transparent:true,depthWrite:false}));S2.flow.add(S2.dots);
+  const arr=(o,d,c)=>S2.flow.add(new THREE.ArrowHelper(d,o,3.2,c,1,.7));
+  [1,-1].forEach(s=>{arr(V(14*s,.4,.1),V(-s,0,0),0xffa24a);arr(V(3.4*s,1.6,.1),V(0,1,0),0xffffff);arr(V(7*s,7.3,.1),V(s,0,0),0x9fd3ff)});arr(V(0,6.4,.1),V(0,-1,0),0xffe08a);
+  G.add(S2.flow);
+  mkLabel(2,'Eye: calm, clear, sinking air; lowest pressure',()=>st.s.cut?V(0,3.2,0):V(0,7.8,0),{hot:true});
+  mkLabel(2,'Eyewall: strongest winds, heaviest rain',()=>st.s.cut?V(3.6,5.2,0):V(3.2,7.6,1.5));
+  mkLabel(2,'Spiral rainbands',V(14,3.5,9));
+  mkLabel(2,'Cirrus outflow canopy',V(-10,8.6,-3));
+  mkLabel(2,'Warm, moist air spirals in',V(-12,1.1,0),{show:()=>st.s.cut});
+  mkLabel(2,'Rises, cools, condenses: latent heat',V(-3.8,4.2,0),{show:()=>st.s.cut});
+  mkLabel(2,'Outflow',V(11,8,0),{show:()=>st.s.cut})}
+SECS.push({id:'struct',name:'Structure',bg:0x16263a,cam:[0,32,9,0,0,0],group:S2.group,build:buildStruct,
+ changed(){const m=S2.cloud.material;m.clippingPlanes=st.s.cut?[clipP]:[];m.needsUpdate=true;S2.flow.visible=st.s.cut;S2.cloudG.scale.z=st.s.hemi==='N'?1:-1;S2.dots.material.opacity=1},
+ tick(dt){S2.cloudG.rotation.y+=dt*.12*(st.s.hemi==='N'?1:-1);if(!st.s.cut)return;
+  const p=S2.dots.geometry.attributes.position.array,c=S2.dots.geometry.attributes.color.array;
+  S2.fs.forEach((f,i)=>{let x,y,ci;if(f.eye){f.s=(f.s+dt*.1)%1;x=f.x;y=6.8-f.s*6.3;ci=4}else{f.s=(f.s+dt*.045)%1;const q=flowPt(f.s);x=q[0]*f.side;y=q[1];ci=q[2]}
+   p[i*3]=x;p[i*3+1]=y;p[i*3+2]=.15;c[i*3]=FCOL[ci][0];c[i*3+1]=FCOL[ci][1];c[i*3+2]=FCOL[ci][2]});
+  S2.dots.geometry.attributes.position.needsUpdate=true;S2.dots.geometry.attributes.color.needsUpdate=true},
+ panel:()=>`<h2>Inside a mature storm</h2><p class="lede">Rotate the storm, then cut it open to see how air moves through it.</p>
+  ${tog('s.cut','Cutaway cross-section')}${seg('s.hemi','Hemisphere',[['N','Northern: anticlockwise'],['S','Southern: clockwise']])}
+  <h3>Across the storm: pressure and wind</h3><div class="fig"><svg id="prof" role="img" aria-label="Graph of surface pressure dipping to its lowest in the eye, and wind speed peaking in the eyewall and dropping to near calm in the eye"></svg></div>
+  <h3>Key facts</h3><ul class="facts"><li>A mature storm is typically several hundred kilometres across; the eye is about 20–65 km wide.</li><li>Central pressure is often 900–950 mb (Haiyan, 2013: about 895 mb).</li><li>Winds are fastest in the eyewall, where the pressure gradient is steepest.</li><li>Outflow at the top, 12–15 km up, removes air and keeps the surface low going.</li></ul>`,
+ after:drawProf,
+ stages:[
+  {t:'The view from a satellite',x:'From above you see the dense central cloud, the clear eye and spiral rainbands. In the northern hemisphere the storm turns anticlockwise.',set:{s:{cut:false,hemi:'N'}},cam:[0,32,9,0,0,0]},
+  {t:'Cut it open',x:'The cross-section shows how air moves: in at the surface, up through the eyewall, and out at the top.',set:{s:{cut:true}},cam:[0,9,34,0,4,0]},
+  {t:'The eye',x:'Air sinks in the eye, warming and drying, so skies are clear and winds light. Pressure is at its lowest here.',set:{s:{cut:true}},cam:[0,6,15,0,4,0]},
+  {t:'The eyewall',x:'A ring of towering cumulonimbus with the strongest winds and heaviest rain, because the pressure gradient is steepest here.',set:{s:{cut:true}},cam:[9,7,15,3,4,0]},
+  {t:'Rainbands and outflow',x:'Spiral bands of thunderstorms bring bursts of heavy rain far from the centre. At the top, air spreads outwards as a cirrus canopy.',set:{s:{cut:false}},cam:[18,22,26,0,2,0]},
+  {t:'Southern hemisphere',x:'The Coriolis effect acts the other way south of the equator, so these storms turn clockwise.',set:{s:{cut:false,hemi:'S'}},cam:[0,32,9,0,0,0]}],
+ qs:[['Why is the eye of a tropical storm calm and cloud-free?','Air sinks in the centre. As it sinks it is compressed and warms adiabatically, so relative humidity falls and cloud evaporates. Winds are light because air is not spiralling strongly there.'],
+  ['Explain why the strongest winds are found in the eyewall.','The pressure gradient is steepest close to the centre. As air spirals inwards its rotation speeds up (conservation of angular momentum), reaching a maximum at the eyewall, where it turns upwards.'],
+  ['Use the graph to describe how conditions change as the eye passes over a place.','Pressure falls steadily, then sharply; winds rise to a maximum in the first eyewall, then drop to near calm in the eye at the lowest pressure. Winds return at full strength from the opposite direction in the second eyewall as pressure rises again.']],
+ tasks:['Turn on the cutaway. Trace one parcel of air from the sea surface to the outflow and describe what happens to it.','Switch hemisphere and describe the change.','Use the graph to explain why people are sometimes caught out when the eye passes over.']});
+function drawProf(){const s=$('#prof');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const narrow=W<380,l=narrow?36:46,r=10,h1=(H-40)/2;
+  const X=k=>l+(k+250)/500*(W-l-r);const pY=p=>14+(1-(p-930)/(1015-930))*(h1-14);const wY=v=>h1+26+(1-v/240)*(h1-10);
+  const pf=k=>935+78*(1-Math.exp(-Math.pow(Math.abs(k)/45,1.2))),wf=k=>{const a=Math.abs(k),rm=35;return a<rm?220*sq(a/rm):220*Math.pow(rm/a,.55)};
+  let pp='',wp='';for(let k=-250;k<=250;k+=2){pp+=(k===-250?'M':'L')+X(k).toFixed(1)+' '+pY(pf(k)).toFixed(1);wp+=(k===-250?'M':'L')+X(k).toFixed(1)+' '+wY(wf(k)).toFixed(1)}
+  const ticks=(narrow?[-200,0,200]:[-200,-100,0,100,200]).map(k=>`<text x="${X(k)}" y="${H-2}" text-anchor="middle">${k}</text>`).join('');
+  s.innerHTML=`<g font-size="12" fill="var(--mut)"><rect x="${X(-20)}" y="0" width="${X(20)-X(-20)}" height="${H-20}" fill="var(--chip)"/><text x="${X(0)}" y="12" text-anchor="middle">eye</text>
+  <text x="${l-6}" y="${pY(1010)+4}" text-anchor="end">1010</text><text x="${l-6}" y="${pY(940)+4}" text-anchor="end">940</text><text x="${l-6}" y="${wY(200)+4}" text-anchor="end">200</text><text x="${l-6}" y="${wY(0)+4}" text-anchor="end">0</text>
+  <text x="${W-r}" y="${pY(1013)-6}" text-anchor="end">Pressure (mb)</text><text x="${W-r}" y="${wY(235)}" text-anchor="end">Wind (km/h)</text>${ticks}<text x="${l}" y="${H-2}" text-anchor="start">${narrow?'':'km'}</text></g>
+  <line x1="${l}" x2="${W-r}" y1="${h1+16}" y2="${h1+16}" stroke="var(--line)"/><path d="${pp}" fill="none" stroke="var(--sea)" stroke-width="2.5"/><path d="${wp}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`}
+
+/* ---------- Section 3: storm surge ---------- */
+const VE=.8,S3={group:new THREE.Group(),houses:[],mang:[],arrows:[],E:{P:0,W:0,T:0,inl:0,M:0}};
+const PRE={katrina:{n:'Katrina 2005',w:'Mississippi coast, USA',v:{p:920,u:200,shelf:.95,coast:'bay',tide:'mean',land:'plain'},obs:'about 8.5 m'},
+ haiyan:{n:'Haiyan 2013',w:'Tacloban, Philippines',v:{p:895,u:280,shelf:.3,coast:'bay',tide:'mean',land:'plain'},obs:'about 5–7 m'},
+ bhola:{n:'Bhola 1970',w:'Bangladesh',v:{p:966,u:185,shelf:1,coast:'funnel',tide:'high',land:'delta'},obs:'up to about 10 m'},
+ idai:{n:'Idai 2019',w:'Beira, Mozambique',v:{p:950,u:175,shelf:.85,coast:'straight',tide:'mean',land:'delta'},obs:'about 4 m'}};
+function sc(){const g=st.g;const P=Math.max(0,(1013-g.p)/100);const F={straight:1,bay:1.3,funnel:1.7}[g.coast];const W=1.6*sq(g.u/150)*(.3+1.7*g.shelf)*F;const T={low:-1,mean:0,high:1,spring:1.6}[g.tide];const M=g.mang?.5:0;const total=P+W+T;const inl=total-M;return{P,W,T,M,F,total,surge:P+W,inl,held:g.wall&&inl<4}}
+const bayW=z=>st.g.coast==='bay'?16+z*.45:st.g.coast==='funnel'?7+z*.75:999;
+function gH(x,z){const g=st.g;let h;if(z<0)h=-z*(g.land==='delta'?.12:.3)+.15*Math.sin(x*.3)*Math.sin(z*.25);else h=-(.4+z*(.6-.52*g.shelf));
+  if(g.coast!=='straight'&&z>-3){const w=bayW(Math.max(z,0)),ax=Math.abs(x);if(ax>w){const f=z>35?Math.max(0,1-(z-35)/12):1;h=Math.max(h,Math.min(12,5+(ax-w)*.5)*f+h*(1-f))}}return h}
+function landCol(h,c){if(h<-.15){const k=clamp(-h/18,0,1);c.setRGB(.79-.62*k,.73-.42*k,.56-.17*k)}else if(h<.9)c.setRGB(.85,.79,.6);else{const k=clamp(h/12,0,1);c.setRGB(.44-.14*k,.6-.18*k,.31-.08*k)}return c}
+function buildSurge(){const G=S3.group;const tg=new THREE.PlaneGeometry(100,90,100,90);tg.rotateX(-Math.PI/2);tg.translate(0,0,5);tg.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(tg.attributes.position.count*3),3));
+  S3.terr=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({vertexColors:true}));G.add(S3.terr);
+  const wg=new THREE.PlaneGeometry(100,50,60,30);wg.rotateX(-Math.PI/2);wg.translate(0,0,25);S3.wbase=Float32Array.from(wg.attributes.position.array);
+  S3.sea=new THREE.Mesh(wg,new THREE.MeshPhongMaterial({color:0x2a7fb0,transparent:true,opacity:.82,shininess:90}));G.add(S3.sea);
+  const ig=new THREE.PlaneGeometry(100,40);ig.rotateX(-Math.PI/2);ig.translate(0,0,-20);S3.inl=new THREE.Mesh(ig,new THREE.MeshPhongMaterial({color:0x3f7f9e,transparent:true,opacity:.8,shininess:60}));G.add(S3.inl);
+  S3.wall=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0x9aa4ad}));G.add(S3.wall);
+  const bg=new THREE.BoxGeometry(1.6,1.2,1.6),rg=new THREE.ConeGeometry(1.3,.8,4),rm=new THREE.MeshLambertMaterial({color:0x8a4b3a});seed=5;
+  for(let x=-22;x<=22;x+=4.4)for(let z=-3.5;z>=-35;z-=4){const h={x:x+(R()-.5)*1.4,z:z+(R()-.5)*1.4,g:0,f:false,body:new THREE.Mesh(bg,new THREE.MeshLambertMaterial({color:0xefe6d6}))};h.roof=new THREE.Mesh(rg,rm);h.roof.rotation.y=Math.PI/4;h.grp=new THREE.Group();h.grp.add(h.body,h.roof);h.body.position.y=.6;h.roof.position.y=1.6;h.grp.position.set(h.x,0,h.z);G.add(h.grp);S3.houses.push(h)}
+  const mg=new THREE.SphereGeometry(.7,8,6),mm=new THREE.MeshLambertMaterial({color:0x2f6b35});for(let i=0;i<90;i++){const m=new THREE.Mesh(mg,mm);m.userData={x:(R()-.5)*96,z:-2.5+R()*3.5};G.add(m);S3.mang.push(m)}
+  for(let i=0;i<5;i++){const a=new THREE.ArrowHelper(V(0,-.12,-1).normalize(),V(-16+i*8,9,36),4,0xffffff,1.2,.8);G.add(a);S3.arrows.push(a)}
+  seed=33;S3.storm=makeStorm(3000,.55);S3.storm.position.set(0,10,42);G.add(S3.storm);
+  mkLabel(3,'Wind drives water onshore',V(0,11,34));
+  mkLabel(3,'Continental shelf',()=>V(-30,gH(-30,20)*VE,20));
+  mkLabel(3,'Coastal town',V(0,6,-18),{hot:true});
+  mkLabel(3,'Sea wall (4 m)',()=>V(st.g.coast==='straight'?-30:-bayW(0)+2,4*VE+1,-.6),{show:()=>st.g.wall});
+  mkLabel(3,'Mangrove belt',V(24,1.5,-1),{show:()=>st.g.mang})}
+function rebuildSurge(){const pa=S3.terr.geometry.attributes.position,ca=S3.terr.geometry.attributes.color,c=new THREE.Color();
+  for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i),h=gH(x,z);pa.setY(i,h*VE);landCol(h,c);ca.setXYZ(i,c.r,c.g,c.b)}pa.needsUpdate=true;ca.needsUpdate=true;S3.terr.geometry.computeVertexNormals();
+  S3.houses.forEach(h=>{h.g=gH(h.x,h.z);h.grp.position.y=h.g*VE;h.grp.visible=Math.abs(h.x)<bayW(0)+8||st.g.coast==='straight'});
+  const w=st.g.coast==='straight'?100:2*bayW(0)+2;S3.wall.scale.set(w,4*VE+1,.8);S3.wall.position.set(0,(4*VE+1)/2-1,-.6);S3.wall.visible=st.g.wall;
+  S3.mang.forEach(m=>{const {x,z}=m.userData;m.visible=st.g.mang&&Math.abs(x)<Math.min(bayW(Math.max(z,0)),48)-1;m.position.set(x,Math.max(gH(x,z),-.3)*VE+.5,z)});
+  S3.arrows.forEach(a=>a.setLength(1+st.g.u/22,1.2,.8));const s=.35+st.g.u/300*.5+(1013-st.g.p)/300;S3.storm.scale.setScalar(clamp(s,.3,1.2))}
+SECS.push({id:'surge',name:'Storm surge',bg:0x1e2d3d,cam:[46,30,58,0,0,-6],group:S3.group,build:buildSurge,changed:rebuildSurge,
+ tick(dt,t){const r=sc(),E=S3.E,k=Math.min(1,dt*1.4);E.P+=(r.P-E.P)*k;E.W+=(r.W-E.W)*k;E.T+=(r.T-E.T)*k;E.M+=(r.M-E.M)*k;const inl=E.P+E.W+E.T-E.M;
+  const pa=S3.sea.geometry.attributes.position,b=S3.wbase,amp=.12+st.g.u/300*.55;
+  for(let i=0;i<pa.count;i++){const x=b[i*3],z=b[i*3+2];const y=E.T+E.P+.25*E.P*Math.exp(-(x*x+sq(z-40))/180)+E.W*Math.exp(-z/16)+amp*Math.sin(x*.5+t*2)*Math.cos(z*.4-t*2.6);pa.setY(i,y*VE)}pa.needsUpdate=true;
+  const held=st.g.wall&&inl<4;S3.inl.visible=!held;S3.inl.position.y=inl*VE+.03;
+  S3.houses.forEach(h=>{const f=!held&&inl>h.g+.2;if(f!==h.f){h.f=f;h.body.material.color.set(f?0xd9534a:0xefe6d6)}});
+  S3.storm.rotation.y+=dt*.5},
+ panel:()=>{const g=st.g;return `<h2>What makes a storm surge?</h2><p class="lede">Change the storm and the coast, then watch the water. Heights are in metres above mean sea level; the land is drawn with exaggerated height.</p>
+  <h3 style="margin-top:6px">Case studies</h3><div class="presets">${Object.entries(PRE).map(([k,p])=>`<button class="btn" data-pre="${k}" aria-pressed="${g.pre===k}"><b>${p.n}</b><br>${p.w}</button>`).join('')}</div>
+  <div class="ro" id="ro"></div>
+  <h3>The storm</h3>${slider('g.p','Central pressure',880,1013,1,v=>v+' mb')}${slider('g.u','Onshore wind speed',0,300,5,v=>v+' km/h')}
+  <h3>The coast</h3>${slider('g.shelf','Continental shelf',0,1,.05,v=>v<.34?'Steep, narrow':v<.67?'Moderate':'Shallow, wide')}
+  ${seg('g.coast','Coastline shape',[['straight','Straight'],['bay','Bay'],['funnel','Funnel']])}${seg('g.tide','Tide when the surge arrives',[['low','Low'],['mean','Mean'],['high','High'],['spring','Spring high']])}
+  ${seg('g.land','Land behind the coast',[['plain','Rising plain'],['delta','Low-lying delta']])}
+  <h3>Protection</h3>${tog('g.wall','Sea wall, 4 m high')}${tog('g.mang','Mangrove belt (lowers the surge by about 0.5 m here)')}
+  <p class="note">Simplified teaching model: about 1 cm of sea-level rise per 1 mb fall in pressure; wind set-up grows with the square of wind speed and is amplified by shallow shelves and funnelling. Real surges also depend on storm size, speed and angle of approach.</p>`},
+ readout(){const r=sc(),g=st.g;const max=Math.max(10,r.total+1);const row=(n,v,cl)=>`<div class="bar"><span>${n}</span><i class="${cl||''}" style="width:${Math.min(100,Math.abs(v)/max*100)}%"></i><b>${v<0?'−':'+'}${Math.abs(v).toFixed(1)} m</b></div>`;
+  const nH=S3.houses.filter(h=>h.grp.visible).length,fl=r.held?0:S3.houses.filter(h=>h.grp.visible&&r.inl>h.g+.2).length;
+  const lg=g.land==='delta'?.12:.3,km=r.held||r.inl<=0?0:r.inl/lg*.25;const pre=PRE[g.pre];
+  return `<small>Storm tide at the coast (surge + tide)</small><div class="big">${r.total.toFixed(1)} m</div><small>Storm surge alone: ${r.surge.toFixed(1)} m${pre?` · Observed in ${pre.n}: ${pre.obs}`:''}</small>
+  <div class="bars">${row('Low pressure',r.P)}${row('Wind set-up'+(r.F>1?` (×${r.F} funnelling)`:''),r.W)}${row('Tide',r.T,'t')}${g.mang?row('Mangroves',-r.M,'neg'):''}</div>
+  <p class="note" style="color:var(--ink)"><b>${fl} of ${nH} homes flooded</b>${r.held?' · the sea wall holds':km>0?` · water reaches ${km>10?'more than 10':'about '+km.toFixed(1)} km inland`:''}${g.wall&&!r.held&&r.inl>0?' · the sea wall is overtopped':''}</p>`},
+ stages:[
+  {t:'Calm conditions',x:'Mean sea level and light winds. Nothing unusual reaches the town.',set:{g:{p:1010,u:20,shelf:.6,coast:'straight',tide:'mean',land:'plain',wall:false,mang:false,pre:''}}},
+  {t:'Low pressure lifts the sea',x:'Every 1 mb fall in pressure raises the sea by about 1 cm. A 950 mb storm adds roughly 0.6 m: a dome of water beneath the storm.',set:{g:{p:950,u:20,pre:''}}},
+  {t:'Wind piles the water up',x:'Strong onshore winds push water towards the coast. This wind set-up is usually the largest part of a surge, and it grows with the square of wind speed.',set:{g:{u:180,pre:''}}},
+  {t:'A shallow, wide continental shelf',x:'Over a shallow shelf the water cannot flow away underneath, so it is forced upwards and the surge is higher.',set:{g:{shelf:.95,pre:''}}},
+  {t:'A funnel-shaped coast',x:'A bay that narrows, like the Bay of Bengal, squeezes the water into a smaller space and raises it further.',set:{g:{coast:'funnel',pre:''}}},
+  {t:'Timing with the tide',x:'A surge arriving at high tide gives a much higher storm tide. Watch the homes turn red as the water spreads inland.',set:{g:{tide:'high',pre:''}},cam:[30,24,26,0,0,-14]},
+  {t:'Reducing the risk',x:'A 4 m sea wall holds back smaller surges but is overtopped by big ones; mangroves absorb wave energy and lower the surge.',set:{g:{p:960,u:140,shelf:.6,coast:'bay',tide:'mean',wall:true,mang:true,pre:''}}},
+  {t:'Case study: Bhola, 1970',x:'A shallow shelf, funnel-shaped bay, low-lying delta and high tide combined into a surge of up to about 10 m. Around 300,000–500,000 people died.',set:{g:Object.assign({wall:false,mang:false,pre:'bhola'},PRE.bhola.v)}}],
+ qs:[['Explain how physical factors can make a storm surge more severe.','Very low pressure raises sea level (about 1 cm per mb). Strong onshore winds pile water against the coast. A shallow, wide shelf and a funnel-shaped coastline concentrate the water. Arrival at high (especially spring) tide adds height, and a low-lying coast lets the water travel far inland.'],
+  ['What is the difference between storm surge and storm tide?','Storm surge is the rise in sea level caused by the storm itself. Storm tide is the total water level: the surge plus the astronomical tide.'],
+  ['Using the model, explain why Bangladesh is so vulnerable to storm surges.','Physical: the Bay of Bengal is funnel-shaped with a shallow, wide shelf, and the Ganges–Brahmaputra delta is very low-lying. Human: very high population density on the coast and islands, poverty and, in 1970, limited warnings and shelters. Since then, early warnings and cyclone shelters have greatly reduced deaths.']],
+ tasks:['Without changing wind speed, how high can you make the storm tide using only the shelf, coastline shape and tide?','Load each case study. Which factor contributes most in each one?','Find a storm the sea wall protects against, then one where it fails.']});
+
+/* ---------- Section 4: hazards ---------- */
+const S4={group:new THREE.Group(),trees:[],deb:[],rocks:[],houses:[],E:{wind:.2,sea:0,wave:.12,river:.4,rain:.35},ls:0};
+const riverX=z=>2+3*Math.sin(z*.1);
+function hz(x,z){let h=z<10?(10-z)*.11:-(z-10)*.25-.3;h+=16*Math.exp(-(sq(x+12)+sq(z+22))/220)+12*Math.exp(-(sq(x-17)+sq(z+20))/160)+7*Math.exp(-(sq(x+30)+sq(z+2))/90);
+  if(z<11)h-=2.4*Math.exp(-sq(x-riverX(z))/6)*Math.min(1,(11-z)/3);return h}
+const riverWL=(z,d)=>Math.max(hz(riverX(z),z)+d,S4.E.sea+.05);
+function buildHaz(){const G=S4.group,c=new THREE.Color();
+  const tg=new THREE.PlaneGeometry(100,80,110,88);tg.rotateX(-Math.PI/2);tg.translate(0,0,-5);const pa=tg.attributes.position,cols=new Float32Array(pa.count*3);
+  for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i),h=hz(x,z);pa.setY(i,h);landCol(h<6?h:h,c);if(h>9)c.lerp(col('#7a6a55'),clamp((h-9)/8,0,1));cols.set([c.r,c.g,c.b],i*3)}
+  tg.setAttribute('color',new THREE.BufferAttribute(cols,3));tg.computeVertexNormals();G.add(new THREE.Mesh(tg,new THREE.MeshLambertMaterial({vertexColors:true})));
+  const sg=new THREE.PlaneGeometry(100,80,60,48);sg.rotateX(-Math.PI/2);sg.translate(0,0,-5);S4.sbase=Float32Array.from(sg.attributes.position.array);
+  S4.sea=new THREE.Mesh(sg,new THREE.MeshPhongMaterial({color:0x2a7fb0,transparent:true,opacity:.82,shininess:80}));G.add(S4.sea);
+  const rg=tg.clone();S4.rbase=Float32Array.from(tg.attributes.position.array);S4.riv=new THREE.Mesh(rg,new THREE.MeshPhongMaterial({color:0x6b8c8a,transparent:true,opacity:.88,shininess:40}));rg.deleteAttribute('color');G.add(S4.riv);
+  seed=9;const tm=new THREE.MeshLambertMaterial({color:0x2f5d2e}),tgeo=new THREE.ConeGeometry(.6,2.2,6);
+  for(let n=0;n<400&&S4.trees.length<150;n++){const x=(R()-.5)*90,z=-40+R()*48,h=hz(x,z);if(h<1.8||Math.abs(x-riverX(z))<3.5)continue;const m=new THREE.Mesh(tgeo,tm);m.geometry.translate;const g=new THREE.Group();m.position.y=1.1;g.add(m);g.position.set(x,h,z);G.add(g);S4.trees.push(g)}
+  const hb=new THREE.BoxGeometry(1.3,1,1.3);for(let x=-26;x<=28;x+=3.4)for(let z=1.5;z<=8;z+=3.2){const h=hz(x,z);if(h<.25||h>2.3||Math.abs(x-riverX(z))<3.2)continue;const m=new THREE.Mesh(hb,new THREE.MeshLambertMaterial({color:0xefe6d6}));m.position.set(x,h+.5,z);G.add(m);S4.houses.push({m,x,z,g:h,f:false})}
+  const db=new THREE.BoxGeometry(.35,.12,.5),dm=new THREE.MeshLambertMaterial({color:0x8b6b4a});for(let i=0;i<45;i++){const m=new THREE.Mesh(db,dm);m.position.set((R()-.5)*90,2+R()*9,-35+R()*40);G.add(m);S4.deb.push(m)}
+  const rk=new THREE.MeshLambertMaterial({color:0x7b5a3c});for(let i=0;i<16;i++){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.5+R()*.6),rk);const a={x:-7.5+(R()-.5)*3,z:-18.5+(R()-.5)*3},b={x:-1+(R()-.5)*3,z:-11+(R()-.5)*2.5};m.userData={a,b,d:R()*.25};G.add(m);S4.rocks.push(m)}
+  const N=1400,rp=new Float32Array(N*6);for(let i=0;i<N;i++){const x=(R()-.5)*90,y=R()*30,z=-40+R()*70;rp.set([x,y,z,x+.25,y-.9,z],i*6)}
+  const rgm=new THREE.BufferGeometry();rgm.setAttribute('position',new THREE.BufferAttribute(rp,3));S4.rain=new THREE.LineSegments(rgm,new THREE.LineBasicMaterial({color:0xaac4dc,transparent:true,opacity:.5}));G.add(S4.rain);
+  mkLabel(4,'Town on a low coastal plain',V(10,4,5),{hot:true});mkLabel(4,'River valley',()=>V(riverX(-28),hz(riverX(-28),-28)+3,-28));
+  mkLabel(4,'Steep slope',V(-8,hz(-8,-19)+2.5,-19),{show:()=>['landslide','all'].includes(st.h.haz)});mkLabel(4,'Sea',V(-20,1.5,26))}
+const HZ={wind:{n:'High winds',x:'Sustained winds of 119 km/h or more in a hurricane, and over 250 km/h in the strongest storms. They flatten trees and crops, tear off roofs, bring down power lines and turn debris into missiles.',e:'Haiyan (2013) hit the Philippines with sustained winds of about 300 km/h.'},
+ surge:{n:'Storm surge',x:'A dome of water, raised by low pressure and driven by onshore winds, moves ashore near the eye. It is often the deadliest part of a tropical storm.',e:'Katrina (2005) produced a surge of about 8.5 m on the Mississippi coast.'},
+ coastal:{n:'Coastal flooding',x:'Surge, large waves and high tide together flood low-lying coasts. Salt water ruins farmland and contaminates drinking water for months.',e:'Cyclone Nargis (2008) flooded the Irrawaddy delta, Myanmar; about 138,000 people died.'},
+ river:{n:'River flooding',x:'Torrential rain, often hundreds of millimetres, fills rivers far inland. Slow-moving storms are the worst, and flooding can follow days later.',e:'Harvey (2017) stalled over Texas and dropped over 1,500 mm of rain near Houston.'},
+ landslide:{n:'Landslides',x:'Heavy rain saturates steep slopes, adding weight and raising pore water pressure until the slope fails. Deforested slopes are most at risk.',e:'Hurricane Mitch (1998): a mudflow on Casita volcano, Nicaragua, killed about 2,000 people.'},
+ all:{n:'All hazards together',x:'In a real event the hazards overlap in time and space, which is why the impacts can be so severe and why recovery takes so long.',e:'In the USA, 1963–2012, about half of deaths in Atlantic tropical cyclones were from storm surge and about a quarter from rain-driven flooding (Rappaport, 2014).'}};
+SECS.push({id:'haz',name:'Hazards',bg:0x223140,cam:[40,34,60,0,2,-8],group:S4.group,build:buildHaz,changed(){S4.ls=0},
+ tick(dt,t){const h=st.h.haz,on=k=>h===k||h==='all',E=S4.E,k=Math.min(1,dt*1.2);
+  const T={wind:on('wind')?1:.15,sea:on('coastal')?2.6:h==='surge'?2.2:0,wave:on('coastal')?.6:h==='surge'?.35:.12,river:on('river')?2.2:.4,rain:on('river')?1:.4};for(const q in T)E[q]+=(T[q]-E[q])*k;
+  const pa=S4.sea.geometry.attributes.position,b=S4.sbase,zc=38-((t*5)%32),dome=h==='surge'||h==='all'?1.6:0;
+  for(let i=0;i<pa.count;i++){const x=b[i*3],z=b[i*3+2];pa.setY(i,E.sea+dome*Math.exp(-sq(z-zc)/30)+E.wave*Math.sin(x*.45+t*2)*Math.cos(z*.5-t*2.4))}pa.needsUpdate=true;
+  const ra=S4.riv.geometry.attributes.position,rb=S4.rbase;for(let i=0;i<ra.count;i++){const x=rb[i*3],z=rb[i*3+2],g=rb[i*3+1];if(z>10||Math.abs(x-riverX(z))>9){ra.setY(i,g-2);continue}const w=riverWL(z,E.river);ra.setY(i,w>g?w:g-.6)}ra.needsUpdate=true;
+  S4.trees.forEach((g,i)=>{g.rotation.z=-E.wind*(.32+.12*Math.sin(t*5+i))});
+  S4.deb.forEach(m=>{m.visible=E.wind>.5;if(m.visible){m.position.x+=dt*22*E.wind;m.rotation.x+=dt*6;m.rotation.y+=dt*4;if(m.position.x>45)m.position.x=-45}});
+  const rp=S4.rain.geometry.attributes.position.array;for(let i=0;i<rp.length;i+=6){rp[i+1]-=dt*28;rp[i+4]-=dt*28;rp[i]+=dt*6*E.wind;rp[i+3]+=dt*6*E.wind;if(rp[i+1]<0){rp[i+1]=30;rp[i+4]=29.1;if(rp[i]>45){rp[i]-=90;rp[i+3]-=90}}}
+  S4.rain.geometry.attributes.position.needsUpdate=true;S4.rain.geometry.setDrawRange(0,Math.floor(2800*E.rain)*2/2);
+  const ls=on('landslide');if(ls){S4.ls+=dt}else S4.ls=0;const cyc=S4.ls%6;
+  S4.rocks.forEach(m=>{const {a,b,d}=m.userData;m.visible=ls;if(!ls)return;const p=clamp((cyc-d*4)/2.6,0,1),e=p*p*(3-2*p);const x=a.x+(b.x-a.x)*e,z=a.z+(b.z-a.z)*e;m.position.set(x,hz(x,z)+.5,z);m.rotation.x=e*8});
+  S4.houses.forEach(o=>{const f=E.sea>o.g+.1||(Math.abs(o.x-riverX(o.z))<9&&riverWL(o.z,E.river)>o.g+.1);if(f!==o.f){o.f=f;o.m.material.color.set(f?0xd9534a:0xefe6d6)}})},
+ panel:()=>`<h2>The hazards a tropical storm brings</h2><p class="lede">Pick a hazard to see it in the landscape. Homes turn red when they flood.</p>
+  ${seg('h.haz','Hazard',[['wind','High winds'],['surge','Storm surge'],['coastal','Coastal flooding'],['river','River flooding'],['landslide','Landslides'],['all','All']])}<div class="ro" id="ro"></div>
+  <h3>Why the hazards differ</h3><ul class="facts"><li>Wind and surge are worst near the eye and the coast where the storm makes landfall.</li><li>Rain-driven river floods and landslides can strike far inland and days later.</li><li>Slow-moving storms bring the highest rainfall totals.</li></ul>`,
+ readout(){const z=HZ[st.h.haz];return `<b style="font-size:19px">${z.n}</b><p style="margin:6px 0">${z.x}</p><small>${z.e}</small>`},
+ stages:['wind','surge','coastal','river','landslide','all'].map(k=>({t:HZ[k].n,x:HZ[k].x,set:{h:{haz:k}},cam:k==='landslide'?[18,22,10,-4,6,-16]:k==='river'?[34,30,30,0,2,-14]:k==='all'?[40,34,60,0,2,-8]:null})),
+ qs:[['Why can a slow-moving, weaker storm cause more damage than a fast, powerful one?','A slow storm drops rain over the same area for longer, so totals are far higher (Harvey, 2017, dropped over 1,500 mm near Houston). This causes severe river flooding and landslides even if winds are weaker.'],
+  ['Explain how heavy rainfall from a tropical storm can trigger landslides.','Water infiltrates and saturates the slope, adding weight and raising pore water pressure. This reduces friction and the shear strength of the material, so the slope fails. Deforested slopes are more vulnerable.'],
+  ['Which tropical storm hazard usually causes the most deaths? Support your answer.','Water rather than wind. In the USA between 1963 and 2012, about half of deaths in Atlantic tropical cyclones were caused by storm surge and about a quarter by rain-driven flooding (Rappaport, 2014).']],
+ tasks:['For each hazard, decide whether it mainly affects the coast, inland areas or both.','Rank the hazards by how far inland they can reach. Justify your top choice.']});
+
+/* ---------- UI ---------- */
+const fmt={};
+function slider(k,label,mn,mx,step,f){fmt[k]=f;const id=k.replace('.','-'),v=getK(k);return `<label class="ctl"><span>${label}<output id="o-${id}">${f(v)}</output></span><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${step}" value="${v}"></label>`}
+function tog(k,label){return `<label class="tog"><input type="checkbox" data-k="${k}" ${getK(k)?'checked':''}><span>${label}</span></label>`}
+function seg(k,label,opts,num){return `<div class="ctl"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${opts.map(o=>`<button data-k="${k}" data-v="${o[0]}" ${num?'data-n="1"':''} aria-pressed="${getK(k)==o[0]}">${o[1]}</button>`).join('')}</div></div>`}
+let cur=0,stage=0,mode='teacher',camGoal=null;
+const SEC=()=>SECS[cur];
+function readout(){const el=$('#ro'),s=SEC();if(el&&s.readout)el.innerHTML=s.readout()}
+function qsHTML(s){return `<h3>Quick check</h3>`+s.qs.map((q,i)=>{const id=s.id+i;return `<div class="q"><p class="qq"><b>Q${i+1}.</b> ${q[0]}</p>${mode==='student'?`<textarea data-ans="${id}" rows="3" aria-label="Your answer to question ${i+1}" placeholder="Write your answer, then compare">${esc(ANS[id]||'')}</textarea>`:''}<button class="btn ghost" data-reveal="${id}" aria-expanded="${!!REV[id]}">${REV[id]?'Hide':'Show'} model answer</button><div class="ma" ${REV[id]?'':'hidden'}>${q[1]}</div></div>`}).join('')}
+function renderPanel(){const s=SEC();panel.innerHTML=s.panel()+`<div class="tasks"><h3>Try this</h3><ol>${s.tasks.map(t=>`<li>${t}</li>`).join('')}</ol></div>`+qsHTML(s);readout();if(s.after)s.after()}
+function renderCaption(){const s=SEC(),g=s.stages[stage];$('#capT').textContent=g.t;$('#capX').textContent=g.x;
+  $('#dots').innerHTML=s.stages.map((x,i)=>`<button data-st="${i}" aria-label="Step ${i+1}: ${esc(x.t)}" aria-current="${i===stage}"></button>`).join('');
+  $('#prev').disabled=stage===0;$('#next').textContent=stage===s.stages.length-1?(cur<SECS.length-1?`Next: ${SECS[cur+1].name} →`:'Start again'):'Next →'}
+function goCam(c){if(!c)return;camGoal={p:V(c[0],c[1],c[2]),t:V(c[3],c[4],c[5])};if(reduce){camera.position.copy(camGoal.p);controls.target.copy(camGoal.t);camGoal=null}}
+function applyStage(i){const s=SEC();stage=i;const g=s.stages[i];if(g.set)for(const a in g.set)Object.assign(st[a],g.set[a]);goCam(g.cam||(i===0?s.cam:null));renderPanel();s.changed&&s.changed();renderCaption()}
+function select(i){cur=i;const s=SEC();if(!s.built){s.build();s.built=true;scene.add(s.group)}SECS.forEach((x,j)=>{x.group.visible=j===i});scene.background=col(s.bg);controls.autoRotate=!!s.auto&&!reduce;controls.autoRotateSpeed=.5;
+  camGoal=null;camera.position.set(...s.cam.slice(0,3));controls.target.set(...s.cam.slice(3));
+  $('#tabs').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));try{history.replaceState(null,'','#'+s.id)}catch(e){}applyStage(0)}
+$('#tabs').innerHTML=SECS.map((s,i)=>`<button role="tab" data-tab="${i}" aria-selected="false">${i+1}. ${s.name}</button>`).join('');
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)select(+b.dataset.tab)});
+$('#prev').addEventListener('click',()=>{if(stage>0)applyStage(stage-1)});
+$('#next').addEventListener('click',()=>{const s=SEC();if(stage<s.stages.length-1)applyStage(stage+1);else select((cur+1)%SECS.length)});
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)applyStage(+b.dataset.st)});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
+document.addEventListener('fullscreenchange',()=>{$('#fs').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+$('#fs').addEventListener('click',()=>{const w=$('#stagewrap');try{if(document.fullscreenElement)document.exitFullscreen();else w.requestFullscreen().catch(()=>{})}catch(e){}});
+const setMode=m=>{mode=m;document.body.dataset.mode=m;$('#mT').setAttribute('aria-pressed',m==='teacher');$('#mS').setAttribute('aria-pressed',m==='student');store.set('ts-mode',m);renderPanel()};
+$('#mT').addEventListener('click',()=>setMode('teacher'));$('#mS').addEventListener('click',()=>setMode('student'));
+panel.addEventListener('input',e=>{const t=e.target;if(t.dataset.ans){ANS[t.dataset.ans]=t.value;store.set('ts-ans',ANS);return}const k=t.dataset.k;if(!k)return;const v=t.type==='checkbox'?t.checked:+t.value;setK(k,v);if(k.startsWith('g.'))st.g.pre='';
+  const o=$('#o-'+k.replace('.','-'));if(o&&fmt[k])o.textContent=fmt[k](v);const s=SEC();s.changed&&s.changed();readout();panel.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pre===st.g.pre))});
+panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=SEC();
+  if(b.dataset.k){const k=b.dataset.k;setK(k,b.dataset.n?+b.dataset.v:b.dataset.v);if(k.startsWith('g.'))st.g.pre='';b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));panel.querySelectorAll('[data-pre]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pre===st.g.pre));s.changed&&s.changed();readout()}
+  else if(b.dataset.pre){Object.assign(st.g,PRE[b.dataset.pre].v,{pre:b.dataset.pre});renderPanel();s.changed()}
+  else if(b.dataset.reveal){const id=b.dataset.reveal;REV[id]=!REV[id];b.setAttribute('aria-expanded',REV[id]);b.textContent=(REV[id]?'Hide':'Show')+' model answer';b.nextElementSibling.hidden=!REV[id]}
+  else if(b.dataset.act==='play'){st.d.play=!st.d.play;if(st.d.play&&!st.d.month)st.d.month=1;renderPanel()}});
+controls.addEventListener('start',()=>{camGoal=null;controls.autoRotate=false});
+
+function resize(){const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(SEC().after)SEC().after()}
+const ro=new ResizeObserver(resize);ro.observe(fig);
+const v3=new THREE.Vector3(),cn=new THREE.Vector3();
+function updLabels(){const w=fig.clientWidth,h=fig.clientHeight;cn.copy(camera.position).normalize();
+  for(const L of LABELS){let vis=L.sec===cur&&(!L.show||L.show());if(vis){const p=typeof L.pos==='function'?L.pos():L.pos;v3.copy(p);if(L.globe&&v3.clone().normalize().dot(cn)<.25)vis=false;
+    if(vis){v3.project(camera);if(v3.z>1||Math.abs(v3.x)>1.05||Math.abs(v3.y)>1.05)vis=false;else{const ow=L.el.offsetWidth||120;const x=clamp((v3.x+1)/2*w,ow/2+4,w-ow/2-4),y=(1-v3.y)/2*h;L.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-115%)`}}}
+    L.el.style.display=vis?'block':'none'}}
+let last=performance.now(),tt=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;const s=SEC();if(s.built)s.tick(dt,tt);
+  if(camGoal){camera.position.lerp(camGoal.p,.06);controls.target.lerp(camGoal.t,.06);if(camera.position.distanceTo(camGoal.p)<.05)camGoal=null}
+  controls.update();updLabels();renderer.render(scene,camera);requestAnimationFrame(loop)}
+const m0=store.get('ts-mode');if(m0==='student'){mode='student';document.body.dataset.mode='student';$('#mT').setAttribute('aria-pressed','false');$('#mS').setAttribute('aria-pressed','true')}
+const hi=SECS.findIndex(s=>'#'+s.id===location.hash);select(hi>0?hi:0);resize();requestAnimationFrame(loop);
+addEventListener('hashchange',()=>{const j=SECS.findIndex(s=>'#'+s.id===location.hash);if(j>=0&&j!==cur)select(j)});
+}
+}
+</script>
+<a href="../#hazards" id="mv16-back" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#355282;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">&larr; MV16 Geography</a>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rare Earth: AQA A-level</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiz show at sea, loud enough to project in a classroom, calm enough to read fast.
+   IDEA: a submersible's depth log; every rarer answer takes you deeper down the real ocean zones.
+   PICTURE: a live depth gauge with the five pelagic zones, the sub sinking as you score.
+   COLOUR and TYPE: sunlit teal to abyssal black, coral for action, sand for the top tier; Sora + Atkinson Hyperlegible.
+   LAYOUT: gauge beside the prompt card; on phones the gauge becomes a strip above it. */
+:root{color-scheme:dark;--bg:#0f5f7a;--ink:#eaf6f7;--mut:#a9c7cd;--card:rgba(3,14,22,.55);--line:rgba(234,246,247,.16);--coral:#ff8a5c;--sand:#f3d9a4}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;transition:background-color 1.2s ease}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:46px;padding:10px 20px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.go{background:var(--coral);color:#1b0d06}
+.ghost{background:transparent;border:1.5px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px) 48px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.01em}
+header p{margin:0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.gauge{position:sticky;top:16px;height:min(76vh,640px);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.gauge svg{width:100%;height:100%;display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3.4vw,40px);backdrop-filter:blur(6px)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mut);font-size:15px;margin-bottom:14px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:3px 12px}
+.q{font-size:clamp(28px,4.4vw,44px);font-weight:800;margin:6px 0 22px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 240px;min-height:58px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.28);padding:10px 18px;font-size:22px}
+.timer{position:relative;width:64px;height:64px;flex:none}
+.timer svg{width:64px;height:64px;transform:rotate(-90deg)}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-family:Sora;font-size:20px}
+.msg{min-height:30px;margin-top:12px;color:var(--mut)}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.result{margin-top:18px;padding:20px;border-radius:16px;background:rgba(0,0,0,.28);border-left:6px solid var(--t,#8fb3bd)}
+.result h3{font-size:26px;color:var(--t)}
+.result p{margin:8px 0 0}
+.deeper{color:var(--mut)}
+.deeper strong{color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:22px 0}
+label span{display:block;font-size:15px;color:var(--mut);margin-bottom:6px}
+label input,label select{width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.3);padding:8px 14px;font-size:17px}
+select option{background:#0b2a36}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.how li{border-top:2px solid var(--line);padding-top:10px;color:var(--mut)}
+.how b{color:var(--ink)}
+.tiers{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tier{border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700;color:#06121a;background:var(--t)}
+.big{font-family:Sora;font-weight:800;font-size:clamp(48px,9vw,92px);line-height:1;color:var(--sand)}
+table{width:100%;border-collapse:collapse;margin-top:22px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:400;font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-family:Sora}
+td small{color:var(--mut)}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--mut);font-size:14px}
+.all{font-size:14px;color:var(--mut);margin:6px 0 0}
+.all span{color:var(--t)}
+.acc{min-height:34px;padding:4px 12px;font-size:14px;margin-top:6px;background:transparent;border:1.5px solid var(--coral);color:var(--coral)}
+.note{font-size:14px;color:var(--mut);margin-top:16px}
+.hide{display:none!important}
+@media(max-width:700px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .gauge{position:static;height:96px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;text-align:left}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><h1>Rare Earth <span style="font-weight:600;color:var(--sand)">A-level</span></h1><p>AQA Geography rare-answer dive, inspired by Krillion</p></header>
+ <div class="grid">
+  <div class="gauge" id="gauge" aria-label="Depth gauge"></div>
+  <main>
+   <section class="card" id="start">
+    <h2 style="font-size:clamp(26px,3.6vw,38px)">Seven prompts. Every right answer counts. The rarer it is, the deeper you dive.</h2>
+    <ul class="how" style="margin-top:20px">
+     <li><b>Type one answer</b> per prompt before the timer runs out. If it isn't recognised, try again.</li>
+     <li><b>Obvious answers sink you slowly.</b> The answer most of the class would say scores 10; the one only a geographer knows scores 100.</li>
+     <li><b>Same class code, same prompts.</b> Put one code on the board so everyone plays the same dive and compares depths.</li>
+    </ul>
+    <div class="tiers" id="tierKey"></div>
+    <form class="form" id="setup">
+     <label><span>Class code (share one to play the same prompts)</span><span class="row" style="flex-wrap:nowrap;margin:0;color:inherit;font-size:inherit"><input id="code" maxlength="20" autocomplete="off" spellcheck="false"><button type="button" class="ghost" id="newCode" style="min-height:50px;padding:8px 14px">New</button></span></label>
+     <label><span>Prompt pack</span><select id="pack">
+      <option value="all">All topics</option><option value="wc">Water and carbon cycles</option><option value="coasts">Coastal systems and landscapes</option>
+      <option value="hazards">Hazards</option><option value="urban">Contemporary urban environments</option><option value="nea">NEA and geographical skills</option></select></label>
+     <label><span>Time per prompt</span><select id="secs">
+      <option value="25">25 seconds</option><option value="40">40 seconds</option><option value="60">60 seconds</option><option value="0">No timer</option></select></label>
+    </form>
+    <button class="go" id="dive" style="font-size:20px;padding:12px 30px">Start the dive</button>
+   </section>
+
+   <section class="card hide" id="play">
+    <div class="meta"><span id="pnum"></span><span class="pill" id="pcat"></span><span id="pscore"></span></div>
+    <h2 class="q" id="ptext"></h2>
+    <form class="row" id="ansForm">
+     <input id="ans" autocomplete="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer">
+     <button class="go" type="submit">Submit</button>
+     <div class="timer" id="timer"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(234,246,247,.15)" stroke-width="6"/><circle id="ring" cx="32" cy="32" r="28" fill="none" stroke="#ff8a5c" stroke-width="6" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="0"/></svg><b id="tleft"></b></div>
+    </form>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="result hide" id="res"></div>
+   </section>
+
+   <section class="card hide" id="end">
+    <p style="margin:0;color:var(--mut)" id="ecode"></p>
+    <div class="big" id="edepth"></div>
+    <h2 style="font-size:clamp(24px,3vw,32px);margin-top:8px" id="ezone"></h2>
+    <p id="epts" style="color:var(--mut)"></p>
+    <div class="row"><button class="go" id="copy">Copy result</button><button class="ghost" id="again">Dive again</button></div>
+    <p class="msg" id="cmsg"></p>
+    <table class="stack"><thead><tr><th>Prompt</th><th>Your answer</th><th style="text-align:right">Points</th></tr></thead><tbody id="ebody"></tbody></table>
+    <p class="note">Answer not in our list but still right? Your teacher can press Accept to award 40 points. Tiers are our estimate of how commonly A-level geographers give each answer.</p>
+   </section>
+  </main>
+ </div>
+</div>
+<script>
+{
+const TIERS=[{n:'Obvious',p:10,c:'#8fb3bd'},{n:'Solid',p:20,c:'#7fd1c7'},{n:'Sharp',p:40,c:'#6fb8ff'},{n:'Rare',p:60,c:'#b59cff'},{n:'Very rare',p:80,c:'#ff8a5c'},{n:'Rare Earth',p:100,c:'#f3d9a4'}];
+const ZONES=[{n:'Sunlight Zone',a:0,b:200,c:'#2f9bb3'},{n:'Twilight Zone',a:200,b:1000,c:'#17627a'},{n:'Midnight Zone',a:1000,b:4000,c:'#0b3346'},{n:'Abyssal Zone',a:4000,b:6000,c:'#06202e'},{n:'Hadal Zone',a:6000,b:10935,c:'#030d14'}];
+const MAXD=10935;
+// Each prompt: category, question, six tiers (most to least common). ';' separates answers, '/' separates accepted spellings.
+const P=[
+['wc','Name a store in the global water cycle',['Oceans/Ocean/Sea;Ice sheets/Ice/Glaciers/Ice caps;Rivers;Lakes','Groundwater/Aquifers/Aquifer;Atmosphere;Soil moisture/Soil water','Cryosphere;Permafrost;Biosphere/Vegetation;Wetlands','Snowpack/Snow cover/Snow;Sea ice;Reservoirs','Interception store;Surface storage/Depression storage','Fossil water/Fossil groundwater;Lithosphere']],
+['wc','Name a flow or process in the drainage basin',['Evaporation;Precipitation/Rain/Rainfall;Condensation','Transpiration;Infiltration;Surface runoff/Runoff/Overland flow','Evapotranspiration;Percolation;Groundwater flow/Baseflow/Base flow;Throughflow;Interception','Channel flow/Streamflow;Snowmelt;Sublimation;Stemflow;Throughfall','Advection;Groundwater recharge/Recharge;Ablation;Capillary action/Capillary rise','Pipeflow/Pipe flow;Saturation-excess overland flow/Saturated overland flow;Hortonian overland flow/Infiltration-excess overland flow;Guttation']],
+['wc','Name a store or flux in the carbon cycle',['Photosynthesis;Respiration;Combustion/Burning','Atmosphere;Oceans/Ocean;Fossil fuels;Decomposition;Biosphere/Trees/Forests/Vegetation','Soil/Soils;Sequestration/Carbon sequestration;Deforestation;Peat/Peatland/Peatlands;Weathering','Lithosphere/Rocks/Sedimentary rocks/Limestone;Permafrost;Biological pump;Diffusion/Ocean uptake;Outgassing/Volcanic outgassing/Volcanoes','Cryosphere;Phytoplankton;Thermohaline circulation;Carbonate pump;Ocean sediments','Methane hydrates/Gas hydrates/Clathrates;Kerogen;Lithification;Subduction;Solubility pump/Physical pump']],
+['wc','Name a factor that affects the shape of a storm hydrograph',['Rainfall intensity/Precipitation intensity/Rainfall/Heavy rain;Urbanisation;Deforestation;Soil type;Rock type/Geology;Slope/Relief/Gradient','Basin size/Drainage basin size;Basin shape;Land use/Vegetation;Antecedent conditions/Antecedent rainfall;Drainage density','Snowmelt/Temperature;Impermeable surfaces/Tarmac/Concrete;Afforestation;Storm drains/Drains/Sewers;Soil saturation/Saturated soil','Permeability;Porosity;Evapotranspiration;Channelisation/Channel management;Farming/Agriculture/Ploughing','Field drainage;Reservoirs/Dams;Frozen ground;Infiltration capacity;Water abstraction/Abstraction','Bifurcation ratio;Stream order;Rain-on-snow;Duration of rainfall/Storm duration']],
+['wc','Name a part of a storm hydrograph',['Peak discharge/Peak flow;Lag time;Rising limb;Falling limb/Recession limb','Baseflow/Base flow;Storm flow/Quickflow;Peak rainfall;Discharge','Bankfull discharge/Bankfull;Approach segment/Approach limb;Total rainfall','Time to peak/Time to rise;Recession curve','Event flow;Through flow contribution/Throughflow contribution','']],
+['wc','Name a strategy to manage the carbon cycle or mitigate climate change',['Renewable energy/Renewables;Afforestation/Planting trees/Reforestation/Tree planting;Carbon capture and storage/CCS/Carbon capture','Electric vehicles/EVs;Paris Agreement;Carbon tax;Recycling','REDD+/REDD;Kyoto Protocol;Emissions trading/Carbon trading/Cap and trade;Peatland restoration;Public transport','Agroforestry;Rewilding;Carbon offsetting/Offsetting;Wetland restoration;Energy efficiency/Insulation','Biochar;Enhanced weathering;Direct air capture/DAC;Blue carbon;Ocean fertilisation/Iron fertilisation;No-till farming/Conservation tillage','BECCS;Solar geoengineering/Stratospheric aerosol injection;Kigali Amendment;Global Methane Pledge/Methane pledge']],
+['wc','Name an effect of Amazon deforestation on the water or carbon cycle',['Less rainfall/Reduced rainfall/Drought;Flooding/More flooding;Soil erosion;More CO2/Carbon emissions/Increased CO2','Less evapotranspiration/Reduced evapotranspiration/Less transpiration;Less interception/Reduced interception;More runoff/Increased runoff/More surface runoff;Loss of biodiversity/Biodiversity loss','Carbon source/Reduced carbon sink/Less carbon sink;Higher temperatures/Local warming;Leaching/Laterisation;Sedimentation/Siltation;Shorter lag time','Flying rivers/Disrupted flying rivers;Forest dieback/Dieback;Tipping point;Longer dry season','Savannisation;Increased albedo/Albedo change;Wildfires/Fire;Less moisture recycling/Moisture recycling','Reduced cloud cover/Fewer clouds;Lower soil carbon/Soil carbon loss']],
+['wc','Name a river in the UK',['Thames;Severn;Trent','Tyne;Mersey;Wye;Tees;Ouse;Derwent;Exe','Pickering Beck;Don;Avon;Tamar;Eden;Clyde;Tay;Dee','Rye;Wear;Swale;Calder;Aire;Ure;Leen;Soar;Erewash','Porter Brook;Sheaf;Rivelin;Loxley;Costa Beck;Day Brook','']],
+
+['coasts','Name a coastal landform',['Cliff;Beach;Cave/Sea cave;Arch/Sea arch;Stack/Sea stack','Stump/Sea stump;Headland;Bay;Spit;Sand dune/Dune/Sand dunes','Wave-cut platform/Wave cut platform/Shore platform;Salt marsh/Saltmarsh;Tombolo;Bar/Offshore bar/Barrier beach;Lagoon','Wave-cut notch/Notch;Geo;Blowhole;Cove;Barrier island;Mudflat/Mudflats;Estuary','Cuspate foreland;Berm;Ria;Fjord/Fiord;Beach cusps/Cusps;Raised beach;Relict cliff/Abandoned cliff','Fjard;Machair;Ridge and runnel;Storm beach/Storm ridge']],
+['coasts','Name a coastal process',['Erosion;Deposition;Longshore drift/Littoral drift;Hydraulic action','Abrasion/Corrasion;Attrition;Solution/Corrosion;Weathering','Mass movement;Wave quarrying/Quarrying;Transportation;Traction;Saltation;Suspension','Cavitation;Wave refraction/Refraction;Swash;Backwash;Flocculation','Wave pounding;Wave reflection/Reflection;Rip currents/Rip current;Aeolian transport/Wind transport;Sub-aerial processes','Wave diffraction/Diffraction;Bioerosion/Biological erosion']],
+['coasts','Name a coastal management strategy',['Sea wall/Seawall;Groynes/Groyne;Rock armour/Riprap/Rip-rap;Beach nourishment/Beach replenishment','Gabions;Revetments/Revetment;Managed retreat/Managed realignment;Hold the line;Breakwater/Offshore breakwater','Do nothing/No active intervention;Dune regeneration/Dune stabilisation;Advance the line;Shoreline Management Plan/SMP;Offshore reef/Artificial reef','ICZM/Integrated coastal zone management;Beach recycling/Beach reprofiling;Cliff regrading;Storm surge barrier/Tidal barrier/Barrage;Mangrove planting','Cliff drainage;Tetrapods;Salt marsh creation/Marsh creation;Sand engine/Sand motor;Setback lines/Setback zones','Cliff pinning/Rock bolts;Dolos/Dolosse;Rolling easements;Littoral cell management']],
+['coasts','Name a wave, tide or coastal energy term',['Constructive wave/Constructive;Destructive wave/Destructive;Tide/Tides;Wind','Fetch;Swell;Spring tide;Neap tide;Storm surge','Tidal range;Wave height;Wave period;Wave frequency;Swash;Backwash','Rip current;Plunging breaker;Spilling breaker;Surging breaker;Wave steepness','Orbital motion/Wave orbit;Wave base;Collapsing breaker;Macrotidal;Microtidal','Seiche;Amphidromic point;Edge waves;Mesotidal']],
+['coasts','Name a factor affecting the rate of coastal erosion',['Rock type/Geology;Wave energy;Fetch;Storms/Weather','Sea level rise;Coastal defences;Rock structure;Beach width/Beach size;Wind direction','Joints/Faults;Dip/Dip of strata;Human activity;Sub-aerial weathering;Lithology;Vegetation','Bathymetry/Offshore bathymetry;Tidal range;Sediment supply;Groundwater/Cliff drainage','Terminal groyne syndrome;Dredging;Isostatic change/Isostatic rebound;Climate change','Wave refraction;Permeability/Rock permeability']],
+['coasts','Name a sea-level change term or landform',['Eustatic;Isostatic;Thermal expansion/Global warming','Raised beach;Ria;Fjord/Fiord;Sea level rise','Relict cliff/Abandoned cliff;Marine terrace;Isostatic rebound/Post-glacial rebound;Dalmatian coast','Tectonic;Fjard;Submerged forest;Emergent coastline/Emergent coast;Submergent coastline/Submergent coast','Glacio-eustatic;Steric change;Isostatic subsidence','']],
+['coasts','Name a coastal ecosystem or succession term',['Sand dunes/Sand dune;Salt marsh/Saltmarsh;Mangroves/Mangrove;Coral reef','Mudflats/Mudflat;Estuary;Lagoon;Succession','Shingle beach;Machair;Kelp forest;Seagrass meadow/Seagrass;Pioneer species','Sabkha;Dune slack;Psammosere;Halosere;Climax community','Embryo dune;Yellow dune;Grey dune;Fore dune;Marram grass','Seral stage/Sere;Spartina;Glasswort/Samphire']],
+['coasts','Name a coastline used as a case study',['Holderness;Minehead;Jurassic Coast/Dorset;Odisha','Spurn Head/Spurn;Durdle Door;Lulworth Cove;Chesil Beach;Happisburgh;Old Harry Rocks;Blackpool','Mappleton;Medmerry;Sundarbans;Bangladesh;Maldives;Seven Sisters;Dawlish;Porlock','Dungeness;Blakeney Point;Studland;Walton-on-the-Naze;Hurst Spit;Flamborough Head;Bude;Zandmotor/Sand engine','Fairbourne;Tywyn;Bridgwater Bay;Steart;Chilika Lake/Chilika','']],
+
+['hazards','Name a volcanic hazard',['Lava flow/Lava;Pyroclastic flow;Ash fall/Ash/Tephra;Lahar','Volcanic gases/Toxic gas/Gas;Volcanic bombs/Bombs;Jökulhlaup;Acid rain','Nuée ardente;Pyroclastic surge;Flank collapse/Landslide;Tsunami;Pumice','Sulphur dioxide/SO2;Carbon dioxide/CO2;Lapilli;Volcanic winter/Climate cooling','Pele’s hair;Lateral blast;Fluorosis/Fluorine poisoning;Debris avalanche','Vog;Laze;Base surge;Limnic eruption']],
+['hazards','Name a seismic hazard',['Ground shaking/Shaking;Tsunami;Liquefaction;Landslides/Landslide','Building collapse;Fires/Fire;Aftershocks/Aftershock;Avalanche','Ground rupture/Surface rupture;Fault displacement;Mudslides/Mudslide','Seiche;Rockfall;Subsidence','Sand boils;Lateral spreading;Ground uplift','']],
+['hazards','Name a hazard scale, model or monitoring tool',['Richter scale/Richter;Moment magnitude scale/Moment magnitude/MMS;Saffir-Simpson scale/Saffir-Simpson;Mercalli/Modified Mercalli','Seismometer/Seismograph;VEI/Volcanic Explosivity Index;Fujita/Enhanced Fujita/EF scale','Park model/Parks model;Hazard management cycle;Hazard profile;Tiltmeter;GPS','Degg’s model/Degg model;Pressure and Release model/PAR model;Risk equation/Disaster risk equation;InSAR/Satellite radar','COSPEC/Gas spectrometer;Shindo scale;Palmer Drought Severity Index;Seismic gap theory/Seismic gap','Lidar;Thermal imaging;Tsunami buoys/DART buoys']],
+['hazards','Name a feature of, or condition needed for, a tropical storm',['Eye;Eyewall/Eye wall;Storm surge;High winds/Wind','Rain bands/Spiral rainbands/Rainbands;Low pressure;Coriolis effect/Coriolis force/Coriolis','Cumulonimbus;Latent heat;Warm sea/Sea temperature above 26 degrees/Warm ocean;Convection;Outflow','Updraughts/Updrafts;Inflow;Wind shear/Low wind shear;Central dense overcast','Eyewall replacement cycle;Rapid intensification;ITCZ/Intertropical Convergence Zone;Easterly wave','Moist mid-troposphere/Humidity;Pre-existing disturbance']],
+['hazards','Name a feature found at or near a plate boundary',['Volcano/Volcanoes;Fold mountains;Ocean trench/Trench','Rift valley;Mid-ocean ridge/Mid-Atlantic Ridge/Ocean ridge;Subduction zone;Fault/Fault line','Island arc;Transform fault;Composite volcano/Stratovolcano;Shield volcano','Graben;Horst;Volcanic arc;Fissure;Benioff zone/Wadati-Benioff zone','Accretionary wedge/Accretionary prism;Pillow lava/Pillow lavas;Black smokers/Hydrothermal vents;Back-arc basin','Ophiolite;Fore-arc basin;Fracture zone;Mélange;Nappe']],
+['hazards','Name a way of managing a hazard',['Evacuation;Earthquake-proof buildings/Aseismic buildings/Earthquake-resistant buildings;Early warning systems/Warning systems;Sea walls/Tsunami walls','Land use zoning/Zoning;Monitoring;Education/Drills/Earthquake drills;Insurance;Aid','Building codes/Building regulations;Lava diversion/Diverting lava;Hazard mapping/Hazard maps;Cross-bracing;Base isolation/Base isolators;Cyclone shelters','Retrofitting;Shock absorbers/Rubber shock absorbers;Mangrove planting;Emergency kits;Sabo dams/Lahar channels','Tuned mass damper/Mass damper;Spraying lava/Cooling lava with water;Community preparedness;Microfinance;Sendai Framework','Hyogo Framework;Vertical evacuation/Tsunami evacuation towers;Catastrophe bonds/Cat bonds']],
+['hazards','Name a hazard event you could use as a case study',['Haiti 2010/Haiti;Tohoku 2011/Japan 2011/Tohoku/Japan tsunami;Nepal 2015/Gorkha/Nepal;Boxing Day tsunami/Indian Ocean tsunami/2004 tsunami','Hurricane Katrina/Katrina;Eyjafjallajökull 2010/Eyjafjallajökull;Myanmar 2025/Myanmar earthquake/Mandalay;Hurricane Irma/Irma;Hurricane Melissa/Melissa;Mount St Helens 1980/St Helens','Montserrat/Soufriere Hills;Christchurch 2011/Christchurch;Turkey-Syria 2023/Turkey 2023/Kahramanmaras;Typhoon Haiyan/Haiyan;Cyclone Nargis/Nargis;Kobe 1995/Kobe','Pinatubo 1991/Pinatubo;L’Aquila 2009/L’Aquila;Sichuan 2008/Wenchuan;Kashmir 2005/Kashmir;Grindavík/Reykjanes eruptions/Fagradalsfjall;Hunga Tonga 2022/Hunga Tonga','Cyclone Idai/Idai;Hurricane Maria/Maria;Nyiragongo 2021/Nyiragongo;Chile 2010/Maule;Armero/Nevado del Ruiz;Bam 2003/Bam','Hurricane Dorian/Dorian;Morocco 2023/Al Haouz;Lake Nyos;Kaikoura 2016/Kaikoura']],
+
+['urban','Name a process of urban change',['Urbanisation;Gentrification;Urban sprawl','Suburbanisation;Counter-urbanisation/Counterurbanisation;Regeneration/Urban regeneration;Re-urbanisation/Reurbanisation','Deindustrialisation;Rebranding;Rural-urban migration;Decentralisation','Studentification;Urban resurgence;Touristification;Redevelopment;Brownfield development','Peri-urbanisation;Social polarisation/Polarisation;Filtering;Post-industrialisation;Financialisation','Super-gentrification;Fortress urbanism;Splintering urbanism']],
+['urban','Name a model or theory of urban form',['Burgess model/Burgess/Concentric zone model;Hoyt model/Hoyt/Sector model;Multiple nuclei model/Harris and Ullman','Bid rent theory/Bid rent;Mann model/Mann;Postmodern city/Postmodern model;Latin American city model/Griffin and Ford','Central place theory/Christaller;Edge city/Edge cities','McGee model/Southeast Asian city model;World city/Global city;Megalopolis','Urban realms model/Vance;Mega-urban region;Ecumenopolis','Los Angeles School/LA School']],
+['urban','Name a feature of urban climate',['Urban heat island/UHI;Smog/Photochemical smog;Air pollution','Urban canyon/Canyon effect/Wind tunnelling;Particulates/PM10/PM2.5;Thunderstorms/Convectional rainfall;Fog','Venturi effect;Temperature inversion/Inversion;Nitrogen dioxide/NO2/NOx;Low albedo;Pollution dome','Urban boundary layer;Urban canopy layer;Anthropogenic heat;Sky view factor;Ozone','Pollution plume;Haze;Lower humidity/Reduced humidity','Park cool island/Urban cool island;Building wake/Eddies;Downwash']],
+['urban','Name a feature of urban drainage or river restoration',['Green roofs/Green roof;Permeable paving/Permeable surfaces;Rain gardens/Rain garden;Storm drains/Drains','SuDS/SUDS;Swales/Swale;Retention pond/Balancing pond;Soakaways/Soakaway;Culverts/Culvert;Channelisation','Detention basin;Infiltration trench;Rainwater harvesting/Water butts;Constructed wetland/Wetlands;Deculverting/Daylighting','Filter strips;Bioswales/Bioswale;Blue-green infrastructure;Tree pits;Two-stage channel','Weir removal/Removing weirs;Fish passes/Fish ladders;Re-meandering;Flood storage area','Sponge city;Woody debris/Large woody debris;Backwater']],
+['urban','Name a way of dealing with urban waste',['Landfill;Recycling;Incineration','Composting;Energy from waste/Waste-to-energy;Reuse;Waste export/Exporting waste','Anaerobic digestion;Fly-tipping;Open dumping/Dumpsite;Circular economy;Waste pickers/Informal recycling','Pyrolysis;Gasification;Mechanical biological treatment/MBT;E-waste recycling','Plasma gasification/Plasma arc;Landfill mining;Zero waste','Landfill tax;Extended producer responsibility']],
+['urban','Name a feature of a sustainable city',['Public transport;Green space/Parks;Renewable energy;Recycling','Cycle lanes/Cycling;Green roofs;Electric buses/Electric vehicles/EVs;Pedestrianisation;Brownfield development','Congestion charge/Congestion charging;ULEZ/Low emission zone/Clean air zone;Mixed-use development;Affordable housing;Urban farming/Urban agriculture','BedZED;Eco-towns/Eco-town;15-minute city;Car-free zones;Smart city;Park and ride','Bus rapid transit/BRT;District heating;Transit-oriented development;Allotments/Community gardens','Sponge city;Vertical forest;Superblocks']],
+['urban','Name a city or district used as an urban case study',['London;Mumbai;Singapore','Sheffield;Lagos;Birmingham;Nottingham;Detroit;Curitiba;Rio de Janeiro/Rio','Freiburg;Masdar City/Masdar;Stratford;Dharavi;Manchester;Liverpool;Bristol;Leicester','Medellín;Copenhagen;Barcelona;Vancouver;Songdo;Bogotá','Makoko;Kibera;Dhaka;Canary Wharf/Docklands;Kowloon','Vauban;Hammarby;Kalundborg']],
+['urban','Name a megacity (over 10 million people)',['Tokyo;New York/New York City/NYC;Delhi/New Delhi;Mumbai/Bombay;Shanghai','Beijing;Mexico City;São Paulo;Cairo;Los Angeles/LA;Lagos','Dhaka;Karachi;Istanbul;Jakarta;Buenos Aires;Rio de Janeiro/Rio;Moscow;Manila;Seoul;Paris','Kolkata/Calcutta;Osaka;Bangkok;Lahore;Kinshasa;Guangzhou;Shenzhen;Lima;Bogotá;Tehran','Chongqing;Tianjin;Chennai/Madras;Bangalore/Bengaluru;Hyderabad;Ho Chi Minh City/Saigon;Chengdu;Luanda','']],
+
+['nea','Name a statistical technique you could use in an NEA',['Mean/Average;Median;Mode;Range','Spearman’s rank/Spearman;Standard deviation;Interquartile range/IQR;Chi-squared/Chi squared/Chi-square','Mann-Whitney U/Mann Whitney;T-test/Student’s t-test;Pearson’s correlation/Pearson;Percentage change','Line of best fit/Regression;Box plot/Box and whisker;Coefficient of variation;Dispersion diagram','Nearest neighbour index/Nearest neighbour analysis;Location quotient;Gini coefficient/Lorenz curve;Kite diagram','Wilcoxon;ANOVA;Kruskal-Wallis;Simpson’s diversity index/Shannon diversity index;Kolmogorov-Smirnov']],
+['nea','Name a piece of fieldwork equipment',['Quadrat;Metre ruler/Ruler;Tape measure;Camera/Photographs','Clinometer;Flow meter/Flowmeter/Impeller;Thermometer;Ranging poles/Ranging pole','Anemometer;Callipers/Calipers;Infiltration ring/Infiltrometer;Rain gauge;Clipboard','Soil auger;Decibel meter/Noise meter/Sound meter;GPS;Compass;Stopwatch','Hygrometer;Light meter;Sieves/Sediment sieve;Abney level/Dumpy level;pH meter/Soil pH kit','Turbidity tube/Secchi disk;Gerlach trough;Erosion pins;Whirling hygrometer/Sling psychrometer']],
+['nea','Name a sampling method',['Random;Systematic;Stratified','Opportunistic/Opportunity;Pragmatic;Convenience','Point sampling;Line sampling/Transect sampling;Area sampling/Quadrat sampling;Snowball','Stratified random;Stratified systematic;Cluster sampling;Quota sampling','Purposive/Judgement sampling;Multistage sampling;Nested sampling','Self-selecting/Volunteer sampling']],
+['nea','Name a way to present geographical data',['Bar chart/Bar graph;Line graph;Pie chart;Scatter graph/Scatter plot','Histogram;Choropleth map/Choropleth;Radar chart/Radar graph;Proportional circles/Proportional symbols;Map','Dispersion diagram;Box plot;Kite diagram;Flow line map/Flow map;Isoline map/Isolines;Triangular graph;Rose diagram/Wind rose','Cross-section/Cross section;Long profile;Logarithmic graph/Log graph;Dot map;Annotated photograph;Sankey diagram','Lorenz curve;Desire line map/Desire lines;Population pyramid;Climate graph;Polar graph','Cumulative frequency graph/Cumulative frequency;Star diagram;Cartogram']],
+['nea','Name a source of secondary data',['Census;Google Earth/Google Maps;Internet','ONS/Office for National Statistics;Environment Agency;Met Office;Ordnance Survey/OS maps;Newspapers','Indices of Deprivation/IMD;Police.uk/Crime data;House prices/Rightmove/Zoopla;Historic maps;Land Registry;GIS;DEFRA','National River Flow Archive/River gauge data/Gauge data;Shoreline Management Plan/SMP;Council reports/Local council;Nomis;Old photographs','Channel Coastal Observatory;British Geological Survey/BGS;MAGIC/Magic map;Digimap;Copernicus/Sentinel','Consumer Data Research Centre/CDRC;Historic England;Geograph']],
+['nea','Name a qualitative data collection method',['Interview/Interviews;Questionnaire;Photographs/Photos','Field sketch;Environmental quality survey/EQS;Bipolar survey/Bi-polar survey;Observation','Focus group;Oral history;Annotated photographs;Coding;Mental maps/Mental map','Social media analysis;Diary;Video recording/Video;Participant observation;Ethnography','Discourse analysis;Content analysis;Photo-elicitation;Sound mapping/Soundscape','Q-methodology;Walking interview/Go-along interview']],
+['nea','Name a source of error or limitation in fieldwork',['Human error;Weather;Sample size/Small sample size;Time/Time constraints','Bias/Sampling bias;Equipment error/Faulty equipment;Access;Subjectivity','Unrepresentative sample;Leading questions;Rounding;Inaccuracy','Parallax error;Observer bias;Response bias;Non-response;Time of day/Temporal variation','Hawthorne effect;Zero error;Systematic error;Random error;Calibration','Ecological fallacy;Modifiable areal unit problem/MAUP']]
+];
+const X={
+'Name a store in the global water cycle':['Seas;Ice','Clouds;Water vapour;Water table;Ponds','Plants/Trees/Biomass;Peat/Peatland/Peat bogs;Swamps/Marshes/Bogs;Glacier ice','Ice shelves;Icebergs;Snowfields;Canopy/Leaves;Hydrosphere;Estuaries','Animals/Living organisms;Saline groundwater;Puddles;Lithosphere water','Mantle;Hydrated minerals;Connate water;Juvenile water'],
+'Name a flow or process in the drainage basin':['Rain;Snow/Snowfall','River flow/Discharge;Run-off;Melting','Freezing;Leaf drip/Drip;Saturation;Groundwater','Seepage;Deep percolation;Return flow;Interflow;Lateral flow','Dew/Dewfall;Frost;Fog drip/Cloud interception;Hail;Abstraction/Water abstraction;Exfiltration','Macropore flow;Translatory flow;Resurgence'],
+'Name a store or flux in the carbon cycle':['Burning fossil fuels/Fossil fuel combustion;Plants','Seas;Rainforest/Amazon;Forest fires/Wildfires','Volcanic eruptions;Coral/Coral reefs;Shells;Animals;Cement production/Cement;Land use change;Agriculture/Farming;Livestock/Cows;Methane','Calcification;Carbonate rocks/Chalk;Coal;Oil;Natural gas;Sedimentation;Deep ocean;Surface ocean;Dissolution;Chemical weathering;Leaf litter/Litter;Humus;Grassland;Wetlands;Mangroves;Seagrass;Salt marsh','Marine snow;Upwelling;Downwelling;Calcium carbonate;Rock cycle;Metamorphism;Zooplankton;Carbon sink;Blue carbon;Detritus','Mantle;Hydrothermal vents;Oceanic crust;Burial'],
+'Name a factor that affects the shape of a storm hydrograph':['Precipitation;Vegetation','Trees/Forest/Woodland;Amount of rain/Rainfall amount;Snow;Buildings/Roads/Housing','Saturation;Season/Seasons;Interception;Flood defences;Bare rock;Steep slopes','Clay soils/Clay;Sandy soils/Sand;Granite;Chalk/Limestone;Gutters;Wetlands;Floodplain;Land drainage','Hard engineering;Soft engineering;SuDS;Green roofs;Moorland burning/Heather burning;Overgrazing/Grazing;Grips/Moorland gripping','Leaf fall;Basin elongation;Channel roughness;Compaction/Soil compaction'],
+'Name a part of a storm hydrograph':['Peak;Lag','Rainfall;Overland flow','Normal flow;Hydrograph peak','Flood stage;Recession','Storm runoff/Direct runoff;Interflow','Inflection point'],
+'Name a strategy to manage the carbon cycle or mitigate climate change':['Solar panels/Solar power/Solar;Wind turbines/Wind power/Wind','Nuclear power/Nuclear;Hydroelectric/HEP;Eating less meat/Reducing meat/Veganism/Plant-based diet;Cycling/Walking;Insulation','Net zero;Carbon budgets;COP/COP summits;Heat pumps;LED lights','Geothermal;Biofuels;Hydrogen;Smart meters;Congestion charge;Petrol car ban/Ban on petrol cars;Stopping deforestation/Reducing deforestation;Protected areas;Sustainable forestry/Selective logging;Soil conservation;Crop rotation','Cover crops;Methane capture;Rice paddy management;Carbon credits;Green bonds;UNFCCC;IPCC','Seaweed farming/Kelp farming;Mangrove restoration;Soil carbon farming'],
+'Name an effect of Amazon deforestation on the water or carbon cycle':['Climate change/Global warming;Habitat loss','Carbon released/Less carbon stored;Less water vapour;Drier climate;Less evaporation','Lower river levels;Reduced infiltration/Less infiltration;Increased flood risk;Soil degradation/Nutrient loss;Less photosynthesis/Decreased photosynthesis','Faster runoff;Drier soils/Less soil moisture;Reduced humidity/Lower humidity;More sediment/Increased sediment load;Less groundwater recharge/Reduced groundwater recharge;Desertification','Reduced latent heat flux;Positive feedback;Weaker South American monsoon/Monsoon changes;Less rainfall in southern Brazil','Soil respiration;Biomass burning emissions;Increased river discharge'],
+'Name a river in the UK':['','Humber;Medway;Spey;Tweed;Forth','Ribble;Lune;Wharfe;Nene;Great Ouse;Usk;Taff;Dart;Test;Itchen;Stour;Lea/Lee;Kennet;Cherwell;Witham;Welland;Dove;Irwell;Weaver;Lagan;Bann;Foyle;Teme;Ness;Nith;Esk;Kent;Camel;Fowey;Frome;Wey;Mole;Arun;Hull;Nidd;Tywi/Towy;Teifi;Conwy;Taw;Torridge;Parrett;Tone','Bure;Yare;Wensum;Waveney;Orwell;Colne;Chelmer;Blackwater;Cuckmere;Rother;Adur;Lugg;Churnet;Manifold;Findhorn;Annan;Earn;Tummel;Coquet;Wansbeck;Lyn;Severn Bore;Idle;Maun;Amber;Idle;Cocker;Greta;Rothay;Brathay','Valency;Hodder;Calder Valley;Holme;Colne Water;Ock;Windrush;Evenlode;Lambourn;Tavy',''],
+
+'Name a coastal landform':['Sea cliff;Sandy beach/Sand beach;Pebble beach/Shingle beach;Dunes','Rock pools/Rockpool;Sea arch;Natural arch;Sandbar/Sand bar','Crack/Cracks;Bayhead beach/Bay head beach;Inlet;Recurved spit/Hooked spit;Salt marshes;Delta','Sandbank/Sand bank;Slump/Rotational slump;Landslip;Coral reef;Shingle ridge;Atoll','Sea loch;Pocket beach;Beach ridge;Embryo dune;Foredune;Undercliff;Dune slack;Tidal inlet;Double spit;Foreshore;Backshore;Nearshore','Ness;Washover fan;Chenier;Cuspate barrier'],
+'Name a coastal process':['Wave action/Waves','Chemical weathering;Mechanical weathering/Physical weathering;Tides;Wind','Freeze-thaw;Rockfall/Rock fall;Slumping/Slump;Landslide/Landslides;Salt weathering/Salt crystallisation;Carbonation;Hydrolysis;Oxidation;Biological weathering;Currents;Cliff collapse','Storm surge;Sea level change;Accretion;Sorting;Settling;Wave breaking/Breaking;Cliff retreat/Cliff recession','Soil creep;Mudflow;Rotational slip;Surface runoff/Runoff;Wetting and drying;Exfoliation;Onshore transport;Offshore transport;Overtopping;Colonisation;Succession','Sediment bypassing'],
+'Name a coastal management strategy':['','Hard engineering;Soft engineering;Sea defences','Rock groynes;Wooden groynes/Timber groynes;Flood barrier/Flood barriers;Sand fences/Sand fencing;Marram grass planting/Marram grass/Dune planting;Embankments/Dykes/Levees;Flood walls/Flood wall;Vegetation planting;Relocation/Rollback','Strategic realignment;Boardwalks/Walkways;Sandbags;Stilts/Raising buildings;Coastal zoning/Land use planning;Coastal change management areas;Compensation;Insurance;Cliff stabilisation;Wave return wall;Nature-based solutions;Cyclone shelters;Early warning systems','Thatching;Sand bypassing;Polders;Coastal monitoring','Soil nailing;Brushwood fencing'],
+'Name a wave, tide or coastal energy term':['High tide;Low tide;Waves','Wavelength;Crest;Trough;Breaker/Breaking wave;Wave energy;Prevailing wind','Wave speed/Wave velocity;Longshore current;Tidal current/Tidal currents;Moon/Gravitational pull/Gravity;Ocean currents;High energy coast;Low energy coast','Tidal bore/Bore;Tsunami;Sea waves/Local waves;Ebb tide/Ebb;Flood tide;Wave refraction/Refraction;Kinetic energy;Wave reflection/Reflection','Wave diffraction/Diffraction;Beaufort scale;Potential energy;Wave fronts','Significant wave height;Fully developed sea;Tidal prism'],
+'Name a factor affecting the rate of coastal erosion':['Waves/Wave strength/Wave size','Rock hardness/Hardness/Resistance;Destructive waves','Tides;Beach;Rainfall;Longshore drift;Mass movement','Cliff height;Cliff angle/Slope angle;Freeze-thaw;Development/Building on cliffs/Land use;Saturation;Exposure;Concordant coastline;Discordant coastline;Boulder clay/Till/Clay','Orientation/Aspect;Coastline shape','Sea ice;Biological activity/Burrowing'],
+'Name a sea-level change term or landform':['Melting ice/Ice melt/Melting glaciers','Climate change;Ice ages/Glacial periods/Glaciation','Interglacial;Drowned river valley;Coastal flooding;Raised shoreline;Uplift/Tectonic uplift','Estuaries/Estuary;Storm surge;Subsidence;Local sea level change','Tectonic subsidence;Delta subsidence;Groundwater extraction','Doggerland;Flandrian transgression/Holocene transgression;Marine transgression/Transgression;Regression'],
+'Name a coastal ecosystem or succession term':['','Rock pools/Rockpool;Beach','Cliffs;Coastal wetlands/Wetland;Seagrass beds','Reed beds/Reedbed;Atoll;Barrier reef;Intertidal zone;Mangrove forest','Low marsh/Lower marsh;High marsh/Upper marsh;Creeks;Salt pans/Salt pan;Lithosere;Mature dune;Dune heath;Strandline;Fixed dune','Sea lavender;Sea purslane;Sea couch;Lyme grass;Sea buckthorn;Sand couch;Cord grass'],
+'Name a coastline used as a case study':['','Isle of Wight/The Needles;Swanage;Norfolk;Suffolk;Cornwall;Devon;Somerset;Yorkshire;Netherlands;Florida;New Orleans','Dunwich;Covehithe;Whitby;Scarborough;Bridlington;Hornsea;Withernsea;Skegness;Mablethorpe;Brighton;Bournemouth;Weymouth;Portland;Morecambe Bay;Barton on Sea;Kiribati;Tuvalu;Great Barrier Reef;Jakarta;Mekong Delta;Nile Delta;Puri;Kerala','Severn Estuary;Thames Estuary;Humber Estuary;Exe Estuary;Pevensey;Selsey;Fairlight;Hallsands;Slapton Sands/Slapton Ley;Orford Ness;Hengistbury Head;Gopalpur;Bhitarkanika','Mandarmani;Paradip;Watchet;Blue Anchor;Hinkley Point',''],
+
+'Name a volcanic hazard':['Ash cloud/Ash clouds','Earthquakes;Floods/Flooding;Fires/Wildfires;Mudflows/Mudflow;Flight disruption/Aviation disruption','Hydrogen sulphide/H2S;Steam explosions/Phreatic eruption;Ground deformation/Bulging;Ballistics/Ballistic projectiles;Ground cracking/Fissures','Famine/Crop failure;Disease;Roof collapse;Lava dome collapse/Dome collapse;Lava fountains','Hydrochloric acid/HCl;Hydrogen fluoride/HF;Ignimbrite;Blocks','Phreatomagmatic eruption;Crater lake breakout;Block and ash flow'],
+'Name a seismic hazard':['Earthquakes/Earthquake','Seismic waves;Ground cracking/Cracks;Gas leaks;Infrastructure damage/Bridge collapse','Disease/Cholera/Water contamination;Power cuts/Power outages;Dam failure;Rockslides/Rock slide;Nuclear disaster/Fukushima;Homelessness;Ground deformation','P waves;S waves;Surface waves;Love waves;Rayleigh waves;Fault scarp;Amplification;Sinkholes;Peak ground acceleration/PGA','Resonance;Landslide dam;Coseismic uplift/Coastal uplift',''],
+'Name a hazard scale, model or monitoring tool':['','Satellites/Satellite monitoring;Hazard map/Hazard maps;Risk assessment;Gas monitoring','Drones;Doppler radar/Radar;Weather satellites;Beaufort scale;Volcano alert levels/Alert levels;Earthquake early warning/ShakeAlert;Magnitude-frequency graph;Hazard perception','Strainmeter/Creepmeter;Laser ranging;Gravimeter;Hurricane hunters/Reconnaissance aircraft;Acoustic flow monitors/Lahar detectors;Tsunami warning centre/PTWC;Traffic light system;Sendai Framework','Hydrophones;Gutenberg-Richter law;Torino scale',''],
+'Name a feature of, or condition needed for, a tropical storm':['Heavy rain/Heavy rainfall','Flooding;Rising air','Distance from equator/Latitude/5 degrees from equator;Rotation/Spin;Clouds;Thunderstorms;Evaporation;Condensation','Saffir-Simpson scale;Landslides;Lightning;Track/Path;Trade winds;Pressure gradient;Deep warm water/Ocean depth','Tornadoes;Upper-level divergence/Divergence','Hot towers;Stadium effect'],
+'Name a feature found at or near a plate boundary':['Earthquakes;Mountains','Continental crust;Oceanic crust;Faults/Normal fault/Reverse fault;Hotspot/Hot spot','Seamount;Lithosphere;Asthenosphere;Strike-slip fault;Thrust fault;Geysers/Hot springs/Fumaroles;Calderas/Caldera;Collision zone;Island chain','Guyot;Magnetic striping/Palaeomagnetism;Abyssal plain;Batholith;Lava plateau/Flood basalts;Ocean basin;Slab;Mantle plume;Rift lake/Rift lakes;Escarpment;Dyke;Sill','Pull-apart basin;Volcanic plug',''],
+'Name a way of managing a hazard':['Prediction;Preparation/Preparedness','Emergency services;Search and rescue/Rescue;Emergency shelters/Shelters;Sandbags;Rebuilding/Reconstruction;Recovery;Mitigation;Adaptation;Response;Forecasting','Fatalism;Levees;Seismometers;Evacuation routes;Exclusion zone;Steel frames;International aid/NGOs;Relocation/Resettlement','Fire breaks/Firebreaks;Controlled burning/Prescribed burning;Bunds/Embankments;Planting trees;Tsunami warning signs;Bombing lava/Explosives;Deep foundations;Storm shutters/Hurricane shutters;Stilts/Elevated houses;Phone alerts/SMS alerts;Red Cross;Military/Army;Field hospitals;Drop cover hold on','Automatic gas shut-off;Hurricane straps;Self-help;Debt relief;Cash transfers','Defensible space'],
+'Name a hazard event you could use as a case study':['','Hurricane Harvey/Harvey;Hurricane Sandy/Sandy;Kilauea 2018/Kilauea;Pompeii/Vesuvius 79;La Palma 2021/Cumbre Vieja','Hurricane Milton/Milton;Hurricane Helene/Helene;Hurricane Beryl/Beryl;Mexico City 1985/Mexico City 2017;San Francisco 1906;Krakatoa 1883;Tambora 1815;Hurricane Mitch/Mitch;Hurricane Andrew/Andrew;Black Summer/Australian bushfires;Pakistan floods 2022','Cyclone Fani/Fani;Odisha 1999/Odisha super cyclone;Cyclone Phailin/Phailin;Camp Fire/Paradise;Los Angeles fires 2025/Eaton fire/Palisades fire','Bhola cyclone 1970/Bhola;Afghanistan 2023/Herat;Taiwan 2024/Hualien;Noto 2024/Noto;Ecuador 2016;Loma Prieta 1989;Northridge 1994;Lisbon 1755;Mount Pelee 1902;Merapi 2010;Fuego 2018/Volcan de Fuego;Whakaari 2019/White Island;Cyclone Amphan/Amphan;Maui 2023/Lahaina;Valencia floods 2024;Derna 2023/Libya floods;Storm Desmond;Storm Babet','Ontake 2014;Agung 2017;Typhoon Hagibis/Hagibis;Mati 2018'],
+
+'Name a process of urban change':['','Urban decline/Inner city decline;Migration;Industrialisation;Urban growth','Natural increase;Globalisation;Urban renewal/Renewal;Squatter settlements/Informal settlements/Slums','Slum clearance;Edge cities;Out-of-town retail/Retail parks;Commuting/Commuter belt;Greenfield development;New towns;Segregation/Residential segregation/Ghettoisation;Displacement;Densification/Infill','Retail-led regeneration;Culture-led regeneration;Sport-led regeneration;Housing-led regeneration;Clone towns;Privatisation of public space;Hyper-urbanisation;Shrinking cities/Urban shrinkage;Coalescence/Conurbation growth','Disneyfication;Airbnbification;Planetary urbanisation;Exurbanisation'],
+'Name a model or theory of urban form':['Concentric rings','','Push-pull theory/Push and pull factors','Rank-size rule/Zipf;Primate city;Compact city/Rogers model;Garden city/Ebenezer Howard;Chicago School;Urban hierarchy/Settlement hierarchy','Smart growth;New urbanism;Kearsley model;African city model/De Blij;Fragmented city;Fortress city;Dual city/Divided city;Urban ecology;Lee migration model;Ravenstein;Sphere of influence;Threshold and range','Islamic city model;Doxiadis'],
+'Name a feature of urban climate':['Pollution;Heat island','Higher temperatures/Warmer temperatures;Vehicle emissions/Car exhaust;More rainfall/Increased rainfall;Tall buildings/High-rise','Acid rain;Lower wind speeds/Reduced wind speed;Flash flooding;More clouds/Cloud cover;Heatwaves;Dust dome/Dust','Gusts/Gustiness;Less snow;Fewer frosts/Less frost;Carbon monoxide;Sulphur dioxide/SO2;Asthma;Night-time heat;Clean Air Act;Low emission zone/ULEZ;Green walls/Living walls;Street trees;Lower evaporation;Air conditioning','VOCs;Lead;Country breeze/Urban breeze;Thermal admittance/Heat storage;Cool roofs','Hydroxyl radicals'],
+'Name a feature of urban drainage or river restoration':['','Flood defences;Sewers/Pipes;Gutters/Drainpipes;Concrete channels/Concrete channel','Flood walls;Levees/Embankments;Dams/Reservoirs;Flood relief channel/Relief channel;Dredging;Straightening','Attenuation tanks/Storage tanks;Combined sewer overflow/CSO;Floodplain reconnection/Floodplain restoration;Riparian planting/Riparian buffer;Bank stabilisation;Natural flood management/NFM;Leaky dams;Blue corridors/Green corridors;Blue Loop;Flood gates;Pumping stations;Thames Barrier','Trash screens;Beaver dams/Beavers;Super sewer/Thames Tideway Tunnel;Rain planters;Green streets;Pocket parks;Renaturalisation;Riffles/Gravel bars','Goits/Mill races'],
+'Name a way of dealing with urban waste':['','Reduce;Kerbside collection/Bin collection/Waste collection','Waste hierarchy','Ocean dumping/Dumping at sea;Food waste collection;Plastic bag charge;Deposit return scheme/Bottle deposit;Upcycling/Repair;Sewage treatment/Wastewater treatment;Single-use plastic ban','Methane capture;Sanitary landfill;Material recovery facility/MRF;Biodegradable packaging','Refuse-derived fuel/RDF;Pay as you throw;Leachate treatment;Freecycle'],
+'Name a feature of a sustainable city':['Solar panels','Trams/Light rail/Metro;Low carbon/Net zero','Wind turbines;Bike hire/Cycle hire;Walkability/Walking;Energy efficient buildings/Energy efficiency','Insulation;Water conservation/Rainwater harvesting;SuDS;Green belt;Car sharing/Car clubs;Community engagement/Participation;Social housing;Living walls/Green walls;Street trees/Urban forest;Green corridors/Wildlife corridors;Waste reduction;Jobs/Employment;Compact city;High density housing;EV charging points;Ecological footprint;Circular economy','Local food;Zero-carbon homes/Passivhaus;Hydrogen buses;Safety/Low crime;Social equity/Inclusion;Wellbeing;Accessible services','Workplace parking levy;Biodiversity net gain'],
+'Name a city or district used as an urban case study':['','Leeds;Glasgow;Newcastle;Cardiff;Edinburgh;New York;Paris;Tokyo','Salford/MediaCityUK;Hulme;Toxteth;Brixton;Hackney;Shoreditch;Tower Hamlets;Newham;Olympic Park/Queen Elizabeth Olympic Park;Kings Cross;Battersea;Liverpool One;Milton Keynes;Coventry;Derby;Shanghai;Beijing;Shenzhen;Delhi;Kolkata;Nairobi;Cairo;Johannesburg;Cape Town;São Paulo;Mexico City;Rotterdam;Amsterdam;Stockholm;Hong Kong;Dubai','Ancoats;Kelham Island;Sharrow;Lace Market;Sneinton;The Meadows;Peckham;Southall;Malmo;Oslo;Helsinki;Seoul;Abu Dhabi;Portland;Chicago;Baltimore;Pittsburgh;Porto Alegre','Neepsend;Broad Marsh/Broadmarsh;Clifton;Elephant and Castle;Nine Elms',''],
+'Name a megacity (over 10 million people)':['','','','','','London;Nagoya;Wuhan;Xi’an;Hangzhou;Dongguan;Foshan'],
+
+'Name a statistical technique you could use in an NEA':['','Correlation','Quartiles/Upper quartile/Lower quartile;Frequency;Significance testing/Significance level/Critical values;Null hypothesis;Hypothesis testing','Variance;Percentiles;Ratio;Moving average/Running mean;Normal distribution;Cumulative frequency;Cross-sectional area;Discharge;Gradient;Density','Mean deviation;Confidence limits/Confidence intervals;Standard error;Z-score/Z-test;R squared/Coefficient of determination;Residuals;Skewness;Paired t-test;Sinuosity index;Hydraulic radius;Wetted perimeter','Kendall’s tau;Fisher’s exact test;Index of dispersion'],
+'Name a piece of fieldwork equipment':['Float','Trundle wheel;Smartphone/Phone/App;Recording sheet/Data recording sheet;Wellies/Waders;Spirit level;Tally counter/Clicker;Map/OS map','Laser rangefinder/Rangefinder;Pencil;Protractor;Infrared thermometer;Data logger;Air quality monitor/Diffusion tubes;Kick net/Net;Wind vane;Barometer;Drone','Plumb line;Lichen key;Sediment trap;Hand lens;Soil thermometer','Densiometer',''],
+'Name a sampling method':['','Interval sampling/Every nth','Grid sampling;Random numbers/Random number generator;Probability sampling','Systematic random;Pilot study;Census;Non-probability sampling;Haphazard;Spatial sampling;Temporal sampling/Time sampling','Accidental sampling',''],
+'Name a way to present geographical data':['Table/Tables;Photographs','Field sketch;Sketch map;GIS map;Heat map;Stacked bar chart/Divided bar chart/Compound bar chart;Pictogram','Flow diagram;Overlay map/Overlay;Bubble chart;Dot plot;Line of best fit;Annotated map;Located graphs/Located bar charts;Time series;Contour map/Contours;Hydrograph;Word cloud','Stem and leaf;Isochrone map/Isochrones;Venn diagram;Coding table;Timeline;Proportional arrows','',''],
+'Name a source of secondary data':['Books/Textbooks','Wikipedia;Academic journals/Journals/Research papers;Google Street View/Street View;Government reports;Social media;BBC','Flood maps/Flood risk maps;YouTube;Previous NEAs/Past students data;Estate agents;Planning applications;Tide tables','Data.gov.uk;Fingertips/Public Health England;UK-AIR/Defra air quality;Transport for London/TfL;Road traffic statistics/DfT traffic counts;OpenStreetMap;Archives/Local history society;Google Scholar','Edina;UK Data Service;Strava heatmap;Domesday Book'],
+'Name a qualitative data collection method':['','Surveys/Survey;Open questions/Open-ended questionnaire','Semi-structured interview;Sketch maps;Perception survey','Audio recording/Voice recording;Photo analysis/Image analysis;Media analysis/Newspaper analysis;Blogs;Online survey','Creative writing/Poetry;Graffiti analysis;Vox pops;Rephotography;Placecheck;Sensory walk/Sensory mapping;Personal accounts/Testimonies','Story maps;Shadowing'],
+'Name a source of error or limitation in fieldwork':['','Measurement error;Outliers/Anomalies','Health and safety/Safety;Missing data/Lack of data;Reliability;Validity;Precision;Sampling error;Inconsistency/Different people measuring','Data entry errors/Transcription error;Season/Seasonality;Tides;Outdated data/Old data;Ethics/Ethical issues;Cost;Small study area;Snapshot/Single day;Lack of experience;Equipment availability','Social desirability bias;Confounding variables','Battery failure']
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function norm(s){
+ let t=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’`]/g,'').replace(/ization/g,'isation').replace(/izer/g,'iser').replace(/[^a-z0-9]+/g,' ').trim();
+ const o=t;
+ t=t.replace(/^(the|a|an|mount|mt|river|sea of the|sea of) /,'').replace(/ (sea|river|ocean|mountains|range|national park|volcano|effect|sampling|model|theory|scale|method|test)$/,'').trim();
+ return (t||o).replace(/ /g,'');
+}
+const canon=k=>k.length>4?k.replace(/ies$/,'y').replace(/(es|s)$/,''):k;
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+P.forEach(p=>{const x=X[p[1]];if(x)p[2]=p[2].map((t,i)=>[t,x[i]].filter(Boolean).join(';'))});
+const BANK=P.map(([cat,q,t])=>{const ans=[],seen=new Set();t.forEach((s,ti)=>s.split(';').filter(Boolean).forEach(a=>{const al=a.split('/').filter(v=>{const k=norm(v);if(seen.has(k))return false;seen.add(k);return true});if(al.length)ans.push({name:al[0],tier:ti,keys:al.map(norm)})}));ans.forEach(a=>a.ck=a.keys.map(canon));return{cat,q,ans}});
+function match(p,input){
+ const k=norm(input);if(!k)return null;
+ for(const a of p.ans)if(a.keys.includes(k))return a;
+ const c=canon(k);
+ for(const a of p.ans)if(a.ck.includes(c))return a;
+ if(k.length>=6){let best=null,bl=0;for(const a of p.ans)for(const key of a.keys)if(key.length>=5&&k.includes(key)&&key.length>bl){bl=key.length;best=a}
+  if(best)return best;}
+ if(k.length<5)return null;const lim=k.length>=8?2:1;let best=null,bd=9;
+ for(const a of p.ans)for(const key of a.keys){if(key.length<4)continue;const d=lev(k,key);if(d<bd){bd=d;best=a}}
+ return bd<=lim?best:null;
+}
+function rng(seed){let h=1779033703^seed.length;for(const ch of seed){h=Math.imul(h^ch.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const zoneOf=d=>ZONES.find(z=>d<ZONES.at(-1).b?d<z.b:true)||ZONES.at(-1);
+const depthOf=pts=>Math.round(pts/700*MAXD);
+// gauge
+function drawGauge(d){
+ const g=$('gauge'),W=g.clientWidth,H=g.clientHeight,hor=W>H;const L=hor?W:H;
+ const pos=m=>m/MAXD*L;let s='';
+ ZONES.forEach(z=>{const a=pos(z.a),b=pos(z.b);s+=hor?`<rect x="${a}" y="0" width="${b-a}" height="${H}" fill="${z.c}"/>`:`<rect x="0" y="${a}" width="${W}" height="${b-a}" fill="${z.c}"/>`;
+  const lab=z.n.replace(' Zone','');
+  if(!hor&&b-a>30)s+=`<text x="10" y="${a+20}" fill="#eaf6f7" opacity=".75" font-size="13" font-family="Atkinson Hyperlegible">${lab}</text><text x="10" y="${a+36}" fill="#eaf6f7" opacity=".45" font-size="12" font-family="Atkinson Hyperlegible">${z.a.toLocaleString()} m</text>`;
+  if(hor&&b-a>70)s+=`<text x="${a+8}" y="${H-12}" fill="#eaf6f7" opacity=".7" font-size="12" font-family="Atkinson Hyperlegible">${lab}</text>`;});
+ const m=Math.max(pos(d),hor?14:14);
+ const sub=`<g><ellipse cx="0" cy="0" rx="17" ry="9" fill="#f3d9a4"/><rect x="-5" y="-15" width="10" height="8" rx="2" fill="#f3d9a4"/><circle cx="6" cy="0" r="3.5" fill="#0b3346"/><path d="M-17 0 l-7 -5 v10z" fill="#ff8a5c"/></g>`;
+ s+=hor?`<line x1="${m}" y1="0" x2="${m}" y2="${H}" stroke="#ff8a5c" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(${Math.min(m,W-20)},${H/2-10})">${sub}</g><text x="${Math.min(m+24,W-90)}" y="22" fill="#fff" font-family="Sora" font-weight="800" font-size="15">${d.toLocaleString()} m</text>`
+  :`<line x1="0" y1="${m}" x2="${W}" y2="${m}" stroke="#ff8a5c" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(${W-38},${Math.min(m,H-14)})">${sub}</g><text x="${W-10}" y="${Math.min(m,H-20)+(m>H-40?-16:28)}" text-anchor="end" fill="#fff" font-family="Sora" font-weight="800" font-size="15">${d.toLocaleString()} m</text>`;
+ s+=hor?'':`<text x="10" y="${H-10}" fill="#eaf6f7" opacity=".55" font-size="12" font-family="Atkinson Hyperlegible">Challenger Deep 10,935 m</text>`;
+ g.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${s}</svg>`;
+ document.body.style.backgroundColor=zoneOf(d).c;
+}
+let S={pts:0,depth:0};
+const gaugeRO=new ResizeObserver(()=>drawGauge(S.depth));gaugeRO.observe($('gauge'));
+$('tierKey').innerHTML=TIERS.map(t=>`<span class="tier" style="--t:${t.c}">${t.n} · ${t.p}</span>`).join('');
+const WORDS=['DELTA','FJORD','ESKER','MAGMA','TUNDRA','ATOLL','CORRIE','GEYSER','LAHAR','MONSOON','STEPPE','TOMBOLO','DRUMLIN','CALDERA','SPIT','STACK','ARETE','BAYOU','MESA','SAVANNA'];
+function randomCode(){const a=new Uint32Array(2);crypto.getRandomValues(a);return WORDS[a[0]%WORDS.length]+'-'+(10+a[1]%90)}
+$('code').value=randomCode();
+$('newCode').addEventListener('click',()=>{$('code').value=randomCode()});
+try{const v=localStorage.getItem('re-secs');if(v)$('secs').value=v;const pk=localStorage.getItem('rea-pack');if(pk)$('pack').value=pk}catch(e){}
+function show(id){['start','play','end'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
+let timerId=null;
+function start(){
+ const code=($('code').value.trim()||'GEO').toUpperCase(),pack=$('pack').value,secs=+$('secs').value;
+ try{localStorage.setItem('re-secs',secs);localStorage.setItem('rea-pack',pack)}catch(e){}
+ const pool=BANK.filter(p=>pack==='all'||p.cat===pack),r=rng(code+'|'+pack);
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ S={code,pack,secs,list:pool.slice(0,7),i:0,pts:0,depth:0,log:[]};
+ drawGauge(0);show('play');ask();
+}
+function ask(){
+ const p=S.list[S.i];S.done=false;S.last='';
+ $('pnum').textContent=`Prompt ${S.i+1} of 7`;$('pcat').textContent={wc:'Water and carbon',coasts:'Coasts',hazards:'Hazards',urban:'Urban environments',nea:'NEA and skills'}[p.cat];
+ $('pscore').textContent=`${S.pts} points`;$('ptext').textContent=p.q;
+ $('ans').value='';$('ans').disabled=false;$('msg').textContent='';$('res').classList.add('hide');
+ $('ansForm').querySelector('button').disabled=false;$('ans').focus();
+ clearInterval(timerId);$('timer').classList.toggle('hide',!S.secs);
+ if(S.secs){S.left=S.secs;tick();timerId=setInterval(()=>{S.left--;tick();if(S.left<=0)finish(null)},1000)}
+}
+function tick(){$('tleft').textContent=S.left;$('ring').style.strokeDashoffset=175.9*(1-S.left/S.secs);$('ring').style.stroke=S.left<=5?'#ff5c5c':'#ff8a5c'}
+$('ansForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(S.done){next();return}
+ const v=$('ans').value.trim();if(!v)return;
+ const p=S.list[S.i],m=match(p,v);
+ if(m)finish(m,v);
+ else{S.last=v;$('msg').textContent=`"${v}" isn't in our atlas. Try another answer.`;$('ans').classList.remove('shake');void $('ans').offsetWidth;$('ans').classList.add('shake');$('ans').select()}
+});
+function finish(m,typed){
+ if(S.done)return;S.done=true;clearInterval(timerId);
+ const p=S.list[S.i],pts=m?TIERS[m.tier].p:0;S.pts+=pts;S.depth=depthOf(S.pts);
+ S.log.push({p,m,typed:m?typed:S.last,pts,acc:false});
+ drawGauge(S.depth);$('pscore').textContent=`${S.pts} points`;
+ $('ans').disabled=true;$('msg').textContent='';
+ const top=p.ans.filter(a=>a.tier>=3&&a!==m).sort((a,b)=>b.tier-a.tier).slice(0,4).map(a=>a.name);
+ const t=m?TIERS[m.tier]:{n:"Time's up",c:'#ff5c5c'};
+ const res=$('res');res.style.setProperty('--t',t.c);res.classList.remove('hide');
+ res.innerHTML=`<h3>${m?esc(m.name)+' · '+t.n:t.n}</h3><p>${m?`+${pts} points, now ${S.depth.toLocaleString()} m down in the ${zoneOf(S.depth).n}.`:(S.last?`Your last try, "${esc(S.last)}", wasn't recognised. Your teacher can accept it at the end.`:'No answer this time.')}</p>${top.length?`<p class="deeper">Deeper answers: <strong>${top.map(esc).join(', ')}</strong></p>`:''}<p style="margin-top:14px"><button class="go" id="nextBtn">${S.i<6?'Next prompt':'See my dive'}</button></p>`;
+ $('nextBtn').addEventListener('click',next);$('nextBtn').focus();
+}
+function next(){S.i++;if(S.i<7)ask();else end()}
+function end(){
+ clearInterval(timerId);show('end');
+ const z=zoneOf(S.depth);
+ $('ecode').textContent=`Class code ${S.code}`;$('edepth').textContent=`${S.depth.toLocaleString()} m`;
+ $('ezone').textContent=S.depth>=MAXD?'You reached the Challenger Deep':`You reached the ${z.n}`;
+ $('epts').textContent=`${S.pts} of 700 points`;
+ $('ebody').innerHTML=S.log.map((l,i)=>{
+  const t=l.m?TIERS[l.m.tier]:null;
+  const all=TIERS.map((tt,ti)=>{const names=l.p.ans.filter(a=>a.tier===ti).map(a=>esc(a.name));return names.length?`<p class="all"><span style="--t:${tt.c}">${tt.n}:</span> ${names.join(', ')}</p>`:''}).join('');
+  return `<tr><td><b>${esc(l.p.q)}</b><details><summary>All answers we accept</summary>${all}</details></td>
+  <td>${l.m?`${esc(l.m.name)} <small>· ${t.n}</small>`:l.acc?`${esc(l.typed)} <small>· accepted by teacher</small>`:l.typed?`<s>${esc(l.typed)}</s> <small>· not recognised</small><br><button class="acc" data-i="${i}">Accept</button>`:'<small>No answer</small>'}</td>
+  <td class="n">${l.pts}</td></tr>`}).join('');
+ document.querySelectorAll('.acc').forEach(b=>b.addEventListener('click',()=>{const l=S.log[+b.dataset.i];l.acc=true;l.pts=40;S.pts+=40;S.depth=depthOf(S.pts);drawGauge(S.depth);end()}));
+ drawGauge(S.depth);
+}
+$('copy').addEventListener('click',async()=>{
+ const bars=['▁','▂','▃','▅','▆','█'];
+ const line=S.log.map(l=>l.m?bars[l.m.tier]:l.acc?'▃':'·').join('');
+ const txt=`Rare Earth A-level · code ${S.code}\n${line}\n${S.depth.toLocaleString()} m · ${S.pts}/700 · ${zoneOf(S.depth).n}`;
+ try{await navigator.clipboard.writeText(txt);$('cmsg').textContent='Copied. Paste it into Teams or the class chat.'}catch(e){$('cmsg').textContent=txt}
+});
+$('dive').addEventListener('click',start);
+$('setup').addEventListener('submit',e=>{e.preventDefault();start()});
+$('again').addEventListener('click',()=>{$('code').value=randomCode();show('start');S={pts:0,depth:0};drawGauge(0);$('code').focus()});
+drawGauge(0);
+}
+</script>
+<a href="../#georealms" id="mv16-back" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#355282;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">&larr; MV16 Geography</a>
+</body>
+</html>

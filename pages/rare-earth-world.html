@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rare Earth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiz show at sea, loud enough to project in a classroom, calm enough to read fast.
+   IDEA: a submersible's depth log; every rarer answer takes you deeper down the real ocean zones.
+   PICTURE: a live depth gauge with the five pelagic zones, the sub sinking as you score.
+   COLOUR and TYPE: sunlit teal to abyssal black, coral for action, sand for the top tier; Sora + Atkinson Hyperlegible.
+   LAYOUT: gauge beside the prompt card; on phones the gauge becomes a strip above it. */
+:root{color-scheme:dark;--bg:#0f5f7a;--ink:#eaf6f7;--mut:#a9c7cd;--card:rgba(3,14,22,.55);--line:rgba(234,246,247,.16);--coral:#ff8a5c;--sand:#f3d9a4}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;transition:background-color 1.2s ease}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:46px;padding:10px 20px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.go{background:var(--coral);color:#1b0d06}
+.ghost{background:transparent;border:1.5px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px) 48px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.01em}
+header p{margin:0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.gauge{position:sticky;top:16px;height:min(76vh,640px);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.gauge svg{width:100%;height:100%;display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3.4vw,40px);backdrop-filter:blur(6px)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mut);font-size:15px;margin-bottom:14px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:3px 12px}
+.q{font-size:clamp(28px,4.4vw,44px);font-weight:800;margin:6px 0 22px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 240px;min-height:58px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.28);padding:10px 18px;font-size:22px}
+.timer{position:relative;width:64px;height:64px;flex:none}
+.timer svg{width:64px;height:64px;transform:rotate(-90deg)}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-family:Sora;font-size:20px}
+.msg{min-height:30px;margin-top:12px;color:var(--mut)}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.result{margin-top:18px;padding:20px;border-radius:16px;background:rgba(0,0,0,.28);border-left:6px solid var(--t,#8fb3bd)}
+.result h3{font-size:26px;color:var(--t)}
+.result p{margin:8px 0 0}
+.deeper{color:var(--mut)}
+.deeper strong{color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:22px 0}
+label span{display:block;font-size:15px;color:var(--mut);margin-bottom:6px}
+label input,label select{width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.3);padding:8px 14px;font-size:17px}
+select option{background:#0b2a36}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.how li{border-top:2px solid var(--line);padding-top:10px;color:var(--mut)}
+.how b{color:var(--ink)}
+.tiers{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tier{border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700;color:#06121a;background:var(--t)}
+.big{font-family:Sora;font-weight:800;font-size:clamp(48px,9vw,92px);line-height:1;color:var(--sand)}
+table{width:100%;border-collapse:collapse;margin-top:22px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:400;font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-family:Sora}
+td small{color:var(--mut)}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--mut);font-size:14px}
+.all{font-size:14px;color:var(--mut);margin:6px 0 0}
+.all span{color:var(--t)}
+.acc{min-height:34px;padding:4px 12px;font-size:14px;margin-top:6px;background:transparent;border:1.5px solid var(--coral);color:var(--coral)}
+.note{font-size:14px;color:var(--mut);margin-top:16px}
+.hide{display:none!important}
+@media(max-width:700px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .gauge{position:static;height:96px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;text-align:left}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><h1>Rare Earth</h1><p>A world geography rare-answer dive, inspired by Krillion</p></header>
+ <div class="grid">
+  <div class="gauge" id="gauge" aria-label="Depth gauge"></div>
+  <main>
+   <section class="card" id="start">
+    <h2 style="font-size:clamp(26px,3.6vw,38px)">Seven prompts. Every right answer counts. The rarer it is, the deeper you dive.</h2>
+    <ul class="how" style="margin-top:20px">
+     <li><b>Type one answer</b> per prompt before the timer runs out. If it isn't recognised, try again.</li>
+     <li><b>Obvious answers sink you slowly.</b> The answer most of the class would say scores 10; the one only a geographer knows scores 100.</li>
+     <li><b>Same class code, same prompts.</b> Put one code on the board so everyone plays the same dive and compares depths.</li>
+    </ul>
+    <div class="tiers" id="tierKey"></div>
+    <form class="form" id="setup">
+     <label><span>Class code (share one to play the same prompts)</span><span class="row" style="flex-wrap:nowrap;margin:0;color:inherit;font-size:inherit"><input id="code" maxlength="20" autocomplete="off" spellcheck="false"><button type="button" class="ghost" id="newCode" style="min-height:50px;padding:8px 14px">New</button></span></label>
+     <label><span>Prompt pack</span><select id="pack">
+      <option value="all">Everything</option><option value="countries">Countries</option><option value="cities">Capitals, cities and states</option>
+      <option value="water">Rivers, lakes and seas</option><option value="land">Mountains, islands and land</option></select></label>
+     <label><span>Time per prompt</span><select id="secs">
+      <option value="25">25 seconds</option><option value="40">40 seconds</option><option value="60">60 seconds</option><option value="0">No timer</option></select></label>
+    </form>
+    <button class="go" id="dive" style="font-size:20px;padding:12px 30px">Start the dive</button>
+   </section>
+
+   <section class="card hide" id="play">
+    <div class="meta"><span id="pnum"></span><span class="pill" id="pcat"></span><span id="pscore"></span></div>
+    <h2 class="q" id="ptext"></h2>
+    <form class="row" id="ansForm">
+     <input id="ans" autocomplete="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer">
+     <button class="go" type="submit">Submit</button>
+     <div class="timer" id="timer"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(234,246,247,.15)" stroke-width="6"/><circle id="ring" cx="32" cy="32" r="28" fill="none" stroke="#ff8a5c" stroke-width="6" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="0"/></svg><b id="tleft"></b></div>
+    </form>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="result hide" id="res"></div>
+   </section>
+
+   <section class="card hide" id="end">
+    <p style="margin:0;color:var(--mut)" id="ecode"></p>
+    <div class="big" id="edepth"></div>
+    <h2 style="font-size:clamp(24px,3vw,32px);margin-top:8px" id="ezone"></h2>
+    <p id="epts" style="color:var(--mut)"></p>
+    <div class="row"><button class="go" id="copy">Copy result</button><button class="ghost" id="again">Dive again</button></div>
+    <p class="msg" id="cmsg"></p>
+    <table class="stack"><thead><tr><th>Prompt</th><th>Your answer</th><th style="text-align:right">Points</th></tr></thead><tbody id="ebody"></tbody></table>
+    <p class="note">Answer not in our list but still right? Your teacher can press Accept to award 40 points. Tiers are our estimate of how commonly people give each answer.</p>
+   </section>
+  </main>
+ </div>
+</div>
+<script>
+{
+const TIERS=[{n:'Obvious',p:10,c:'#8fb3bd'},{n:'Solid',p:20,c:'#7fd1c7'},{n:'Sharp',p:40,c:'#6fb8ff'},{n:'Rare',p:60,c:'#b59cff'},{n:'Very rare',p:80,c:'#ff8a5c'},{n:'Rare Earth',p:100,c:'#f3d9a4'}];
+const ZONES=[{n:'Sunlight Zone',a:0,b:200,c:'#2f9bb3'},{n:'Twilight Zone',a:200,b:1000,c:'#17627a'},{n:'Midnight Zone',a:1000,b:4000,c:'#0b3346'},{n:'Abyssal Zone',a:4000,b:6000,c:'#06202e'},{n:'Hadal Zone',a:6000,b:10935,c:'#030d14'}];
+const MAXD=10935;
+// Each prompt: category, question, six tiers (most to least common). ';' separates answers, '/' separates accepted spellings.
+const P=[
+['countries','Name a country in Africa',['Egypt;South Africa;Nigeria;Kenya;Morocco','Ghana;Ethiopia;Tanzania;Uganda;Zimbabwe;Algeria;Libya;Sudan;Somalia;Madagascar;Tunisia','DR Congo/Democratic Republic of the Congo/DRC;Senegal;Rwanda;Cameroon;Mali;Angola;Mozambique;Namibia;Botswana;Zambia;Ivory Coast/Côte d’Ivoire/Cote dIvoire;Sierra Leone;Liberia;Niger;Chad;Malawi;South Sudan','Burkina Faso;Gambia/The Gambia;Guinea;Benin;Togo;Gabon;Eritrea;Mauritania;Lesotho;Eswatini/Swaziland;Burundi;Djibouti;Mauritius;Cape Verde/Cabo Verde;Seychelles;Central African Republic/CAR;Republic of the Congo/Congo/Congo-Brazzaville','Equatorial Guinea;Guinea-Bissau;Comoros;São Tomé and Príncipe/Sao Tome','']],
+['countries','Name a country in Europe',['France;Germany;Spain;Italy;United Kingdom/UK/Britain/Great Britain;England','Ireland/Republic of Ireland;Portugal;Netherlands/Holland;Belgium;Switzerland;Greece;Poland;Sweden;Norway;Scotland;Wales;Russia','Austria;Denmark;Finland;Iceland;Ukraine;Czechia/Czech Republic;Hungary;Croatia;Romania;Northern Ireland','Luxembourg;Slovakia;Slovenia;Bulgaria;Serbia;Albania;Malta;Cyprus;Monaco;Belarus;Lithuania;Latvia;Estonia;Bosnia and Herzegovina/Bosnia','Montenegro;North Macedonia/Macedonia;Kosovo;Moldova;Liechtenstein;Andorra;San Marino;Vatican City/Vatican/Holy See','Georgia;Armenia;Azerbaijan;Turkey/Türkiye;Kazakhstan;Faroe Islands']],
+['countries','Name a country in Asia',['China;India;Japan;Thailand','Pakistan;Indonesia;Vietnam;Philippines;South Korea;North Korea;Bangladesh;Malaysia;Singapore;Nepal;Afghanistan;Iran;Iraq;Saudi Arabia','Israel;Sri Lanka;Myanmar/Burma;Mongolia;Kazakhstan;Syria;Jordan;Lebanon;Qatar;United Arab Emirates/UAE;Kuwait;Cambodia;Turkey/Türkiye;Russia','Laos;Bhutan;Maldives;Oman;Yemen;Bahrain;Taiwan;Uzbekistan;Palestine','Turkmenistan;Kyrgyzstan;Tajikistan;Brunei;East Timor/Timor-Leste;Georgia;Armenia;Azerbaijan','Cyprus']],
+['countries','Name a country in North America, Central America or the Caribbean',['United States/USA/US/America;Canada;Mexico','Cuba;Jamaica;Bahamas/The Bahamas;Barbados','Haiti;Dominican Republic;Costa Rica;Panama;Guatemala;Trinidad and Tobago/Trinidad','Honduras;Nicaragua;El Salvador;Belize;Saint Lucia/St Lucia;Grenada','Antigua and Barbuda/Antigua;Dominica;Saint Kitts and Nevis/St Kitts;Saint Vincent and the Grenadines/St Vincent','Greenland;Puerto Rico;Bermuda;Cayman Islands']],
+['countries','Name a country in South America',['Brazil;Argentina;Chile;Peru','Colombia;Venezuela;Ecuador;Bolivia;Uruguay','Paraguay','Guyana','Suriname;French Guiana','Falkland Islands']],
+['countries','Name a country in Oceania',['Australia;New Zealand','Fiji;Papua New Guinea','Samoa;Tonga','Solomon Islands;Vanuatu;Kiribati;Tuvalu','Nauru;Palau;Marshall Islands;Micronesia','']],
+['countries','Name a landlocked country',['Switzerland;Austria;Afghanistan;Nepal','Bolivia;Paraguay;Hungary;Czechia/Czech Republic;Mongolia;Kazakhstan;Ethiopia;Uganda;Zambia;Zimbabwe;Luxembourg','Slovakia;Serbia;Belarus;Botswana;Mali;Niger;Chad;Rwanda;Malawi;Laos;Bhutan;Uzbekistan;Liechtenstein;Vatican City/Vatican/Holy See;Andorra;San Marino','Armenia;Moldova;North Macedonia/Macedonia;Kosovo;Burundi;South Sudan;Burkina Faso;Central African Republic/CAR;Lesotho;Kyrgyzstan;Tajikistan;Turkmenistan','Eswatini/Swaziland;Azerbaijan','']],
+['countries','Name a country the Equator passes through',['Ecuador;Brazil','Kenya;Indonesia','Colombia;Uganda;DR Congo/Democratic Republic of the Congo/DRC','','Gabon;Somalia;Maldives;Republic of the Congo/Congo/Congo-Brazzaville','São Tomé and Príncipe/Sao Tome;Kiribati']],
+['countries','Name a country that borders China',['Russia;India;Mongolia','North Korea;Vietnam;Pakistan;Nepal;Kazakhstan','Afghanistan;Myanmar/Burma;Laos;Bhutan','Kyrgyzstan;Tajikistan','','']],
+['countries','Name a country with a Mediterranean coastline',['Spain;Italy;France;Greece','Turkey/Türkiye;Egypt;Croatia;Cyprus;Malta;Morocco','Tunisia;Libya;Israel;Lebanon;Algeria;Monaco','Syria;Albania;Montenegro;Slovenia','Bosnia and Herzegovina/Bosnia;Palestine/Gaza','']],
+['countries','Name a member state of the EU',['France;Germany;Spain;Italy','Ireland;Netherlands/Holland;Belgium;Portugal;Poland;Greece;Sweden','Austria;Denmark;Finland;Czechia/Czech Republic;Hungary;Croatia;Romania','Luxembourg;Slovakia;Slovenia;Bulgaria;Malta;Cyprus','Estonia;Latvia;Lithuania','']],
+['countries','Name a country with over 100 million people',['China;India;United States/USA/US/America','Brazil;Nigeria;Indonesia;Pakistan;Russia;Japan','Bangladesh;Mexico;Egypt','Ethiopia;Philippines','DR Congo/Democratic Republic of the Congo/DRC;Vietnam','']],
+['countries','Name a country where they drive on the left',['United Kingdom/UK/Britain/England;Australia;Japan;India','Ireland;New Zealand;South Africa;Jamaica;Thailand','Malaysia;Singapore;Indonesia;Kenya;Pakistan;Bangladesh;Sri Lanka;Cyprus;Malta;Hong Kong','Nepal;Bhutan;Zimbabwe;Zambia;Botswana;Namibia;Mozambique;Tanzania;Uganda;Barbados;Bahamas;Trinidad and Tobago;Fiji;Mauritius;Maldives','Malawi;Lesotho;Eswatini/Swaziland;Seychelles;Guyana;Suriname;Brunei;East Timor;Papua New Guinea;Samoa;Tonga;Macau;Saint Lucia;Grenada;Dominica;Antigua and Barbuda;Saint Kitts and Nevis;Saint Vincent and the Grenadines','Solomon Islands;Kiribati;Tuvalu;Nauru']],
+['countries','Name a country that was part of the USSR',['Russia;Ukraine','Belarus;Kazakhstan;Georgia','Estonia;Latvia;Lithuania;Armenia;Azerbaijan;Uzbekistan','Moldova;Turkmenistan;Kyrgyzstan;Tajikistan','','']],
+['countries','Name a member of the G20',['United States/USA/US/America;United Kingdom/UK/Britain;China;Japan;Germany;France','India;Russia;Canada;Italy;Brazil;Australia','South Africa;Mexico;Saudi Arabia;South Korea/Korea;Argentina','Turkey/Türkiye;Indonesia;European Union/EU','African Union/AU','']],
+
+['cities','Name a capital city in Europe',['London;Paris;Berlin;Madrid;Rome','Dublin;Lisbon;Amsterdam;Brussels;Vienna;Athens;Moscow;Edinburgh;Cardiff','Oslo;Stockholm;Copenhagen;Helsinki;Warsaw;Prague;Budapest;Bern;Kyiv/Kiev;Belfast;Reykjavík','Bucharest;Sofia;Belgrade;Zagreb;Bratislava;Ljubljana;Vilnius;Riga;Tallinn;Minsk;Valletta;Luxembourg;Monaco;Tirana','Sarajevo;Podgorica;Skopje;Chișinău/Chisinau;Pristina;Vaduz;Andorra la Vella;San Marino;Vatican City;Nicosia','Tbilisi;Yerevan;Baku;Ankara;Tórshavn']],
+['cities','Name a capital city in Asia',['Tokyo;Beijing;New Delhi/Delhi','Seoul;Bangkok;Jakarta;Manila;Kuala Lumpur;Singapore;Islamabad;Kabul;Tehran;Baghdad','Hanoi;Dhaka;Kathmandu;Riyadh;Abu Dhabi;Doha;Jerusalem;Damascus;Beirut;Amman;Ankara;Pyongyang;Taipei;Colombo','Kuwait City;Muscat;Manama;Sana’a/Sanaa;Ulaanbaatar/Ulan Bator;Phnom Penh;Vientiane;Thimphu;Malé/Male;Astana;Tashkent;Naypyidaw/Naypyitaw','Bishkek;Dushanbe;Ashgabat;Bandar Seri Begawan;Dili;Tbilisi;Yerevan;Baku;Tel Aviv','Sri Jayawardenepura Kotte/Kotte;Nicosia']],
+['cities','Name a capital city in Africa',['Cairo;Nairobi','Pretoria;Cape Town;Abuja;Accra;Addis Ababa;Rabat;Kampala','Algiers;Tunis;Tripoli;Khartoum;Kigali;Kinshasa;Dakar;Harare;Lusaka;Mogadishu;Dodoma','Luanda;Windhoek;Gaborone;Maputo;Lilongwe;Antananarivo;Freetown;Monrovia;Bamako;Juba;Yaoundé;Asmara;Djibouti;Bloemfontein','Brazzaville;Niamey;N’Djamena/Ndjamena;Ouagadougou;Yamoussoukro;Conakry;Banjul;Nouakchott;Lomé/Lome;Porto-Novo;Libreville;Bangui;Maseru;Mbabane;Port Louis;Victoria;Gitega','Bissau;Malabo;São Tomé/Sao Tome;Praia;Moroni;Lobamba']],
+['cities','Name a capital city in the Americas',['Washington DC/Washington;Ottawa;Mexico City','Buenos Aires;Lima;Santiago;Bogotá;Havana;Brasília;Caracas;Kingston','Quito;Montevideo;La Paz;Panama City;San José;Nassau;Bridgetown','Asunción/Asuncion;Sucre;Guatemala City;Port-au-Prince;Santo Domingo;Port of Spain;Managua;Tegucigalpa;San Salvador;Belmopan','Georgetown;Paramaribo;Castries;St George’s/St Georges;Roseau;Kingstown;Basseterre;St John’s/St Johns','Cayenne;Nuuk;San Juan']],
+['cities','Name a US state',['California;Texas;Florida;New York','Washington;Hawaii;Alaska;Nevada;Arizona;Colorado;Illinois;Georgia;Louisiana;Massachusetts;Michigan;Ohio;Pennsylvania;Tennessee;Virginia;New Jersey','Oregon;Utah;New Mexico;Kansas;Kentucky;Alabama;Mississippi;Missouri;Minnesota;Wisconsin;Indiana;North Carolina;South Carolina;Maryland;Oklahoma;Arkansas;Iowa;Nebraska;Montana;Idaho;Wyoming;Connecticut;Maine;Vermont','North Dakota;South Dakota;West Virginia;New Hampshire;Rhode Island;Delaware','','']],
+['cities','Name a Canadian province or territory',['Ontario;Quebec;British Columbia','Alberta;Nova Scotia;Manitoba;Newfoundland and Labrador/Newfoundland;Yukon','Saskatchewan;New Brunswick;Prince Edward Island/PEI;Nunavut','Northwest Territories','','']],
+['cities','Name a city in the UK',['London;Manchester;Birmingham;Liverpool;Leeds;Nottingham','Sheffield;Bristol;Newcastle upon Tyne/Newcastle;Leicester;Glasgow;Edinburgh;Cardiff;Belfast;York;Oxford;Cambridge','Bradford;Coventry;Derby;Southampton;Portsmouth;Plymouth;Brighton and Hove/Brighton;Kingston upon Hull/Hull;Stoke-on-Trent/Stoke;Sunderland;Wolverhampton;Aberdeen;Dundee;Swansea;Bath;Norwich;Exeter;Lincoln;Durham;Canterbury','Preston;Salford;Wakefield;Lancaster;Carlisle;Chester;Worcester;Gloucester;Hereford;Winchester;Salisbury;Peterborough;Milton Keynes;Inverness;Stirling;Perth;Newport;Londonderry/Derry;Lichfield;Doncaster;Chelmsford;Colchester;Southend-on-Sea/Southend;Westminster;Truro','Ely;Ripon;Wells;Chichester;St Albans;Dunfermline;Armagh;Lisburn;Newry;Bangor;Wrexham','St Asaph;St Davids']],
+
+['water','Name a river in Europe',['Thames;Danube;Rhine;Seine','Volga;Loire;Rhône/Rhone;Severn;Shannon;Tiber;Po','Elbe;Oder;Vistula;Ebro;Tagus/Tejo;Douro;Garonne;Dnieper;Don;Meuse/Maas;Moselle;Arno;Liffey;Trent;Tyne','Ural;Dniester;Main;Weser;Inn;Guadalquivir;Neva;Daugava;Drava;Sava;Tisza;Vltava;Dordogne;Somme;Scheldt;Saône/Saone;Neckar;Ruhr','Prut;Morava;Glomma;Pechora;Kama;Northern Dvina;Mureș/Mures;Olt;Maritsa/Evros;Vardar;Adige;Piave;Guadiana;Minho;Júcar/Jucar;Segura','Kemijoki;Tornio;Isère;Durance']],
+['water','Name a river in Africa',['Nile','Congo;Niger;Zambezi','Limpopo;Orange;Blue Nile;White Nile;Senegal;Volta','Okavango;Gambia;Ubangi;Kasai;Benue;Vaal;Lualaba;Juba;Shebelle','Atbara;Cuanza/Kwanza;Rufiji;Tana;Sobat;Sanaga;Ogooué/Ogooue;Cunene/Kunene','Moulouya;Draa;Medjerda;Chelif']],
+['water','Name a river in Asia',['Ganges/Ganga;Yangtze','Mekong;Indus;Yellow River/Huang He;Euphrates;Tigris;Brahmaputra','Jordan;Irrawaddy/Ayeyarwady;Ob;Yenisei;Lena;Amur;Pearl River/Zhujiang;Yamuna','Salween;Amu Darya;Syr Darya;Chao Phraya;Red River;Godavari;Krishna;Narmada;Kaveri;Hooghly;Irtysh;Sutlej','Mahanadi;Ishim;Kolyma;Tarim;Han;Chenab;Jhelum;Ravi;Kura;Helmand;Shinano','Aras;Mahakam;Kapuas;Tone;Hari Rud']],
+['water','Name a river in the Americas',['Amazon;Mississippi','Missouri;Colorado;Rio Grande;St Lawrence;Hudson;Orinoco','Yukon;Mackenzie;Columbia;Ohio;Paraná/Parana;Río de la Plata/River Plate;Potomac;Niagara','Paraguay;Uruguay;São Francisco/Sao Francisco;Madeira;Rio Negro/Negro;Magdalena;Snake;Arkansas;Tennessee;Fraser;Delaware;Sacramento','Red;Nelson;Churchill;Platte;Xingu;Tapajós/Tapajos;Purus;Tocantins;Araguaia;Usumacinta;Essequibo;Marañón/Maranon;Ucayali;Susquehanna;Connecticut;Hudson','Pilcomayo;Bermejo;Japurá/Japura;Napo;Biobío/Biobio']],
+['water','Name a river in the UK',['Thames;Severn;Trent','Tyne;Mersey;Wye;Tees;Ouse;Clyde;Avon;Humber','Derwent;Exe;Dee;Tay;Eden;Tamar;Don;Medway;Spey;Tweed;Forth;Wear;Soar','Ribble;Lune;Wharfe;Nene;Great Ouse;Usk;Taff;Dart;Test;Itchen;Stour;Lea/Lee;Kennet;Cherwell;Aire;Calder;Swale;Ure;Dove;Irwell;Lagan;Bann;Foyle;Ness;Teme;Erewash;Leen','Witham;Welland;Weaver;Nith;Esk;Kent;Camel;Fowey;Frome;Wey;Mole;Arun;Hull;Nidd;Tywi/Towy;Teifi;Conwy;Taw;Torridge;Parrett;Tone;Bure;Yare;Wensum;Waveney;Orwell;Colne;Chelmer;Blackwater;Cuckmere;Rother;Adur;Lugg;Coquet;Annan;Earn;Findhorn;Idle;Maun;Amber;Rye','Valency;Lyn;Windrush;Evenlode;Lambourn;Tavy;Wansbeck;Tummel']],
+['water','Name a lake (or loch)',['Loch Ness;Windermere;Lake Victoria;Lake Superior','Lake Michigan;Lake Ontario;Lake Erie;Lake Huron;Lake Geneva/Léman;Lake Como;Lake Garda;Loch Lomond;Lake Baikal;Lake Titicaca;Lake Tahoe','Lake Tanganyika;Lake Malawi/Lake Nyasa;Caspian Sea/Caspian;Great Salt Lake;Lake Constance/Bodensee;Lake Maggiore;Lough Neagh;Ullswater;Coniston Water/Coniston;Derwentwater;Lake Chad;Lake Nasser;Dead Sea','Lake Kariba;Lake Volta;Lake Turkana;Lake Albert;Lake Kivu;Lake Balaton;Lake Ladoga;Lake Lucerne;Lake Zurich;Lake Annecy;Lake Bled;Lake Winnipeg;Great Bear Lake;Great Slave Lake;Lake Nicaragua;Lake Eyre;Lake Taupō/Taupo;Lake Powell;Lake Mead;Aral Sea/Aral;Bala Lake/Llyn Tegid;Buttermere;Grasmere;Wastwater;Loch Lomond','Lake Onega;Vänern/Vanern;Lake Maracaibo;Lake Wakatipu;Tonlé Sap/Tonle Sap;Inle Lake;Lake Toba;Qinghai Lake;Issyk-Kul;Lake Balkhash;Lake Van;Lake Urmia;Lake Tana;Lake Ohrid;Lake Prespa;Hallstatt;Lake Okeechobee;Lake Champlain;Crater Lake;Lake Atitlán/Atitlan;Lake Edward;Lake Lugano;Rutland Water;Kielder Water;Loch Awe;Loch Tay;Loch Morar','Lake Vostok;Lake Nyos;Lake Natron;Lake Hillier;Lough Corrib;Lough Erne']],
+['water','Name a sea (not an ocean)',['Mediterranean;North Sea;Caribbean;Red Sea;Dead Sea','Baltic;Black Sea;Caspian;Irish Sea;Arabian','South China Sea;Aegean;Adriatic;Coral;Bering;Celtic;Sargasso;Tasman;Aral','Norwegian;Barents;Sea of Japan/East Sea;Yellow;East China Sea;Ionian;Tyrrhenian;Andaman;Labrador;Greenland;Weddell;Ross;Philippine;Java;Okhotsk','Kara;Laptev;Beaufort;Chukchi;Banda;Arafura;Timor;Sulu;Celebes;Ligurian;Marmara;Azov;Scotia;Amundsen;Bismarck;Solomon','Alboran;Balearic;Wadden;Sea of the Hebrides/Hebrides;Bellingshausen;Lincoln;Sibuyan;Molucca;Flores;Savu;Halmahera;Seram;Bohol']],
+['water','Name an ocean, sea, gulf or bay',['Atlantic;Pacific;Indian;Arctic;Southern','Gulf of Mexico;Bay of Bengal;Bay of Biscay;Persian Gulf/Gulf;Hudson Bay','English Channel/Channel;Gulf of Aden;Gulf of Thailand;Bristol Channel;Morecambe Bay;Cardigan Bay;Moray Firth;Firth of Forth;The Wash/Wash','Gulf of Bothnia;Gulf of Finland;Gulf of California;Gulf of Guinea;Gulf of Oman;Gulf of Carpentaria;Great Australian Bight;Bay of Fundy;Chesapeake Bay;San Francisco Bay;Botany Bay;Tokyo Bay;Halong Bay/Ha Long Bay','Gulf of Riga;Gulf of Saint Lawrence;Gulf of Alaska;Gulf of Tonkin;Gulf of Aqaba;Gulf of Suez;Bay of Naples;Bay of Plenty;Baffin Bay;James Bay;Gulf of Lion/Gulf of Lions;Swansea Bay;Solway Firth','Gulf of Sidra;Gulf of Kutch;Gulf of Paria;Bight of Benin;Bight of Biafra']],
+
+['land','Name a mountain range',['Himalayas;Alps;Andes;Rockies/Rocky Mountains','Pyrenees;Pennines;Atlas;Appalachians;Urals','Carpathians;Caucasus;Apennines;Cairngorms;Grampians;Sierra Nevada;Karakoram;Hindu Kush','Drakensberg;Great Dividing Range;Zagros;Tian Shan;Altai;Dolomites;Cascades/Cascade;Southern Alps;Cambrian','Pamirs/Pamir;Kunlun;Taurus;Dinaric Alps;Balkan;Sierra Madre;Western Ghats;Eastern Ghats;Brooks;Rwenzori/Ruwenzori;Scandinavian;Jura;Vosges;Black Forest','Transantarctic;Alborz/Elburz;Verkhoyansk;Hengduan;Annamite/Truong Son;Ellsworth;Hijaz/Sarawat']],
+['land','Name a mountain over 8,000 metres',['Everest/Mount Everest/Sagarmatha/Chomolungma','K2','Kangchenjunga/Kanchenjunga;Annapurna;Lhotse','Makalu;Cho Oyu;Nanga Parbat;Manaslu','Dhaulagiri;Broad Peak;Gasherbrum I/Gasherbrum 1/Hidden Peak','Gasherbrum II/Gasherbrum 2;Shishapangma/Xixabangma']],
+['land','Name a mountain in the UK',['Ben Nevis;Snowdon/Yr Wyddfa;Scafell Pike','Helvellyn;Pen y Fan;Skiddaw;Kinder Scout;Cairn Gorm;Ben Macdui','Pen-y-ghent;Ingleborough;Whernside;Cadair Idris;Tryfan;Slieve Donard;Ben Lomond;Mam Tor;Great Gable;Blencathra;Old Man of Coniston;Arthur’s Seat','Schiehallion;Cross Fell;Crib Goch;Glyder Fawr;Carnedd Llewelyn;Buachaille Etive Mòr/Buachaille Etive Mor;Ben More;Lochnagar;The Cheviot/Cheviot;Roseberry Topping;Pendle Hill;Bleaklow;The Wrekin;Worcestershire Beacon;Ben Lawers','Sgùrr Alasdair/Sgurr Alasdair;High Willhays;Yes Tor;Dunkery Beacon;Brown Willy;Leith Hill;An Teallach;Suilven;Stac Pollaidh;Liathach;Fan Brycheiniog;Black Mountain','Ben Hope;Sgurr Dearg/Inaccessible Pinnacle;Slieve Gullion;Kit Hill']],
+['land','Name a volcano',['Vesuvius;Etna;Fuji/Fujiyama','St Helens/Saint Helens;Kīlauea/Kilauea;Eyjafjallajökull/Eyjafjallajokull;Krakatoa/Krakatau;Mauna Loa;Kilimanjaro;Stromboli','Pinatubo;Soufrière Hills/Soufriere Hills/Montserrat;Mauna Kea;Nyiragongo;Yellowstone;Tambora;Popocatépetl/Popocatepetl','Merapi;Hekla;Pelée/Mont Pelee/Mount Pelee;Nevado del Ruiz/Ruiz;Teide;Hunga Tonga/Hunga Tonga-Hunga Haʻapai;Cotopaxi;Taal;Sakurajima;Mayon;Arthur’s Seat','Unzen;Erebus;Ruapehu;Chimborazo;Laki;Ol Doinyo Lengai;Fagradalsfjall;Sinabung;Agung;Cumbre Vieja;Rainier;Elbrus;Ararat;Damavand;Mount Cameroon;Vulcano;Santorini/Thera;Campi Flegrei','Paricutín/Paricutin;Surtsey;Erta Ale;Lamington;Chaitén/Chaiten;El Chichón/El Chichon;Novarupta;Grímsvötn/Grimsvotn;Bárðarbunga/Bardarbunga;Ojos del Salado;Taupō/Taupo;Tristan da Cunha']],
+['land','Name a desert',['Sahara;Gobi;Kalahari;Atacama;Antarctic/Antarctica','Arabian;Namib;Mojave;Sonoran;Thar;Arctic;Great Victoria','Taklamakan;Great Sandy;Simpson;Patagonian;Syrian;Chihuahuan;Great Basin;Negev;Sinai;Death Valley','Gibson;Tanami;Karakum;Kyzylkum;Danakil;Rub’ al Khali/Rub al Khali/Empty Quarter;Libyan/Western Desert;Nubian;Painted Desert;Colorado','Dasht-e Kavir;Dasht-e Lut/Lut;Black Rock;Strzelecki;Little Sandy;Badain Jaran;Ordos;Monte;Sechura;Ogaden;Wahiba Sands','Tabernas;Bardenas Reales;Accona;Owyhee']],
+['land','Name an island in the British Isles',['Isle of Wight;Isle of Man;Anglesey/Ynys Môn;Skye/Isle of Skye;Ireland;Great Britain','Jersey;Guernsey;Isles of Scilly/Scilly;Orkney;Shetland;Arran;Mull;Lindisfarne/Holy Island;Lundy','Islay;Jura;Lewis;Harris;Iona;Staffa;St Kilda;Sark;Alderney;Herm;Brownsea;Bute;Canvey;Sheppey;St Michael’s Mount','Barra;North Uist;South Uist;Benbecula;Eigg;Rum/Rhum;Muck;Canna;Raasay;Tiree;Coll;Colonsay;Gigha;Hayling;Mersea;Walney;Caldey;Bardsey;Ramsey;Skomer;Farne Islands;Rathlin;Achill;Aran Islands','Skokholm;Coquet;Foulness;Fair Isle;Foula;Unst;Yell;Hoy;Stroma;Ailsa Craig;Bass Rock;Puffin Island;Steep Holm;Flat Holm;Burgh Island;Tresco;St Mary’s','Rockall;North Rona;Sula Sgeir;Cramond Island;Inchcolm']],
+['land','Name one of the world’s largest islands',['Greenland;Australia','Borneo;Madagascar;Great Britain;Iceland;New Zealand','New Guinea;Sumatra;Honshu;Java;Cuba;Ireland;Sri Lanka;Tasmania;Sicily;Hawaii','Baffin Island;Ellesmere Island;Victoria Island;South Island;North Island;Sulawesi;Luzon;Mindanao;Newfoundland;Hispaniola;Sakhalin;Hokkaido;Taiwan;Vancouver Island','Banks Island;Devon Island;Novaya Zemlya;Spitsbergen;Kyushu;Hainan;Timor;Halmahera;Sardinia;Cyprus;Corsica;Crete','Severny Island;Southampton Island;Axel Heiberg;Melville Island;Tierra del Fuego/Isla Grande']],
+['land','Name a county in England',['Yorkshire/Yorks;Kent;Cornwall;Devon;Nottinghamshire/Notts','Derbyshire/Derbys;Lancashire/Lancs;Essex;Norfolk;Suffolk;Surrey;Sussex;Cumbria;Leicestershire/Leics;Lincolnshire/Lincs;Greater Manchester;Hampshire/Hants;Dorset;Somerset','Cheshire;Staffordshire/Staffs;Shropshire;Warwickshire;Worcestershire/Worcs;Herefordshire;Gloucestershire/Glos;Oxfordshire/Oxon;Berkshire;Buckinghamshire/Bucks;Bedfordshire/Beds;Hertfordshire/Herts;Cambridgeshire/Cambs;Northamptonshire/Northants;Northumberland;Durham/County Durham;Wiltshire/Wilts;West Midlands;Merseyside;North Yorkshire;South Yorkshire;West Yorkshire;East Sussex;West Sussex;Greater London','Rutland;Isle of Wight;Tyne and Wear;East Riding of Yorkshire/East Yorkshire;Bristol;Middlesex;Cumberland;Westmorland','Huntingdonshire;City of London;Avon;Humberside;Cleveland;Hereford and Worcester','']],
+['land','Name a UK national park',['Peak District;Lake District','Snowdonia/Eryri;Yorkshire Dales;Dartmoor;New Forest','Brecon Beacons/Bannau Brycheiniog;North York Moors;Cairngorms;Exmoor;South Downs','Northumberland;Pembrokeshire Coast/Pembrokeshire;Loch Lomond and the Trossachs/Loch Lomond','The Broads/Broads/Norfolk Broads','']]
+];
+const X={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function norm(s){
+ let t=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’`]/g,'').replace(/ization/g,'isation').replace(/izer/g,'iser').replace(/[^a-z0-9]+/g,' ').trim();
+ const o=t;
+ t=t.replace(/^(the|a|an|mount|mt|river|lake|loch|lough|isle of|island of|sea of the|sea of) /,'').replace(/ (sea|river|ocean|mountains|range|national park|volcano|effect|sampling|model|theory|scale|method|test|lake|desert|island|islands|water)$/,'').trim();
+ return (t||o).replace(/ /g,'');
+}
+const canon=k=>k.length>4?k.replace(/ies$/,'y').replace(/(es|s)$/,''):k;
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+P.forEach(p=>{const x=X[p[1]];if(x)p[2]=p[2].map((t,i)=>[t,x[i]].filter(Boolean).join(';'))});
+const BANK=P.map(([cat,q,t])=>{const ans=[],seen=new Set();t.forEach((s,ti)=>s.split(';').filter(Boolean).forEach(a=>{const al=a.split('/').filter(v=>{const k=norm(v);if(seen.has(k))return false;seen.add(k);return true});if(al.length)ans.push({name:al[0],tier:ti,keys:al.map(norm)})}));ans.forEach(a=>a.ck=a.keys.map(canon));return{cat,q,ans}});
+function match(p,input){
+ const k=norm(input);if(!k)return null;
+ for(const a of p.ans)if(a.keys.includes(k))return a;
+ const c=canon(k);
+ for(const a of p.ans)if(a.ck.includes(c))return a;
+ if(k.length>=6){let best=null,bl=0;for(const a of p.ans)for(const key of a.keys)if(key.length>=5&&k.includes(key)&&key.length>bl){bl=key.length;best=a}
+  if(best)return best;}
+ if(k.length<5)return null;const lim=k.length>=8?2:1;let best=null,bd=9;
+ for(const a of p.ans)for(const key of a.keys){if(key.length<4)continue;const d=lev(k,key);if(d<bd){bd=d;best=a}}
+ return bd<=lim?best:null;
+}
+function rng(seed){let h=1779033703^seed.length;for(const ch of seed){h=Math.imul(h^ch.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const zoneOf=d=>ZONES.find(z=>d<ZONES.at(-1).b?d<z.b:true)||ZONES.at(-1);
+const depthOf=pts=>Math.round(pts/700*MAXD);
+// gauge
+function drawGauge(d){
+ const g=$('gauge'),W=g.clientWidth,H=g.clientHeight,hor=W>H;const L=hor?W:H;
+ const pos=m=>m/MAXD*L;let s='';
+ ZONES.forEach(z=>{const a=pos(z.a),b=pos(z.b);s+=hor?`<rect x="${a}" y="0" width="${b-a}" height="${H}" fill="${z.c}"/>`:`<rect x="0" y="${a}" width="${W}" height="${b-a}" fill="${z.c}"/>`;
+  const lab=z.n.replace(' Zone','');
+  if(!hor&&b-a>30)s+=`<text x="10" y="${a+20}" fill="#eaf6f7" opacity=".75" font-size="13" font-family="Atkinson Hyperlegible">${lab}</text><text x="10" y="${a+36}" fill="#eaf6f7" opacity=".45" font-size="12" font-family="Atkinson Hyperlegible">${z.a.toLocaleString()} m</text>`;
+  if(hor&&b-a>70)s+=`<text x="${a+8}" y="${H-12}" fill="#eaf6f7" opacity=".7" font-size="12" font-family="Atkinson Hyperlegible">${lab}</text>`;});
+ const m=Math.max(pos(d),hor?14:14);
+ const sub=`<g><ellipse cx="0" cy="0" rx="17" ry="9" fill="#f3d9a4"/><rect x="-5" y="-15" width="10" height="8" rx="2" fill="#f3d9a4"/><circle cx="6" cy="0" r="3.5" fill="#0b3346"/><path d="M-17 0 l-7 -5 v10z" fill="#ff8a5c"/></g>`;
+ s+=hor?`<line x1="${m}" y1="0" x2="${m}" y2="${H}" stroke="#ff8a5c" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(${Math.min(m,W-20)},${H/2-10})">${sub}</g><text x="${Math.min(m+24,W-90)}" y="22" fill="#fff" font-family="Sora" font-weight="800" font-size="15">${d.toLocaleString()} m</text>`
+  :`<line x1="0" y1="${m}" x2="${W}" y2="${m}" stroke="#ff8a5c" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(${W-38},${Math.min(m,H-14)})">${sub}</g><text x="${W-10}" y="${Math.min(m,H-20)+(m>H-40?-16:28)}" text-anchor="end" fill="#fff" font-family="Sora" font-weight="800" font-size="15">${d.toLocaleString()} m</text>`;
+ s+=hor?'':`<text x="10" y="${H-10}" fill="#eaf6f7" opacity=".55" font-size="12" font-family="Atkinson Hyperlegible">Challenger Deep 10,935 m</text>`;
+ g.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${s}</svg>`;
+ document.body.style.backgroundColor=zoneOf(d).c;
+}
+let S={pts:0,depth:0};
+const gaugeRO=new ResizeObserver(()=>drawGauge(S.depth));gaugeRO.observe($('gauge'));
+$('tierKey').innerHTML=TIERS.map(t=>`<span class="tier" style="--t:${t.c}">${t.n} · ${t.p}</span>`).join('');
+const WORDS=['DELTA','FJORD','ESKER','MAGMA','TUNDRA','ATOLL','CORRIE','GEYSER','LAHAR','MONSOON','STEPPE','TOMBOLO','DRUMLIN','CALDERA','SPIT','STACK','ARETE','BAYOU','MESA','SAVANNA'];
+function randomCode(){const a=new Uint32Array(2);crypto.getRandomValues(a);return WORDS[a[0]%WORDS.length]+'-'+(10+a[1]%90)}
+$('code').value=randomCode();
+$('newCode').addEventListener('click',()=>{$('code').value=randomCode()});
+try{const v=localStorage.getItem('re-secs');if(v)$('secs').value=v;const pk=localStorage.getItem('re-gk-pack');if(pk)$('pack').value=pk}catch(e){}
+function show(id){['start','play','end'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
+let timerId=null;
+function start(){
+ const code=($('code').value.trim()||'GEO').toUpperCase(),pack=$('pack').value,secs=+$('secs').value;
+ try{localStorage.setItem('re-secs',secs);localStorage.setItem('re-gk-pack',pack)}catch(e){}
+ const pool=BANK.filter(p=>pack==='all'||p.cat===pack),r=rng(code+'|'+pack);
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ S={code,pack,secs,list:pool.slice(0,7),i:0,pts:0,depth:0,log:[]};
+ drawGauge(0);show('play');ask();
+}
+function ask(){
+ const p=S.list[S.i];S.done=false;S.last='';
+ $('pnum').textContent=`Prompt ${S.i+1} of 7`;$('pcat').textContent={countries:'Countries',cities:'Capitals and cities',water:'Rivers, lakes and seas',land:'Mountains, islands and land'}[p.cat];
+ $('pscore').textContent=`${S.pts} points`;$('ptext').textContent=p.q;
+ $('ans').value='';$('ans').disabled=false;$('msg').textContent='';$('res').classList.add('hide');
+ $('ansForm').querySelector('button').disabled=false;$('ans').focus();
+ clearInterval(timerId);$('timer').classList.toggle('hide',!S.secs);
+ if(S.secs){S.left=S.secs;tick();timerId=setInterval(()=>{S.left--;tick();if(S.left<=0)finish(null)},1000)}
+}
+function tick(){$('tleft').textContent=S.left;$('ring').style.strokeDashoffset=175.9*(1-S.left/S.secs);$('ring').style.stroke=S.left<=5?'#ff5c5c':'#ff8a5c'}
+$('ansForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(S.done){next();return}
+ const v=$('ans').value.trim();if(!v)return;
+ const p=S.list[S.i],m=match(p,v);
+ if(m)finish(m,v);
+ else{S.last=v;$('msg').textContent=`"${v}" isn't in our atlas. Try another answer.`;$('ans').classList.remove('shake');void $('ans').offsetWidth;$('ans').classList.add('shake');$('ans').select()}
+});
+function finish(m,typed){
+ if(S.done)return;S.done=true;clearInterval(timerId);
+ const p=S.list[S.i],pts=m?TIERS[m.tier].p:0;S.pts+=pts;S.depth=depthOf(S.pts);
+ S.log.push({p,m,typed:m?typed:S.last,pts,acc:false});
+ drawGauge(S.depth);$('pscore').textContent=`${S.pts} points`;
+ $('ans').disabled=true;$('msg').textContent='';
+ const top=p.ans.filter(a=>a.tier>=3&&a!==m).sort((a,b)=>b.tier-a.tier).slice(0,4).map(a=>a.name);
+ const t=m?TIERS[m.tier]:{n:"Time's up",c:'#ff5c5c'};
+ const res=$('res');res.style.setProperty('--t',t.c);res.classList.remove('hide');
+ res.innerHTML=`<h3>${m?esc(m.name)+' · '+t.n:t.n}</h3><p>${m?`+${pts} points, now ${S.depth.toLocaleString()} m down in the ${zoneOf(S.depth).n}.`:(S.last?`Your last try, "${esc(S.last)}", wasn't recognised. Your teacher can accept it at the end.`:'No answer this time.')}</p>${top.length?`<p class="deeper">Deeper answers: <strong>${top.map(esc).join(', ')}</strong></p>`:''}<p style="margin-top:14px"><button class="go" id="nextBtn">${S.i<6?'Next prompt':'See my dive'}</button></p>`;
+ $('nextBtn').addEventListener('click',next);$('nextBtn').focus();
+}
+function next(){S.i++;if(S.i<7)ask();else end()}
+function end(){
+ clearInterval(timerId);show('end');
+ const z=zoneOf(S.depth);
+ $('ecode').textContent=`Class code ${S.code}`;$('edepth').textContent=`${S.depth.toLocaleString()} m`;
+ $('ezone').textContent=S.depth>=MAXD?'You reached the Challenger Deep':`You reached the ${z.n}`;
+ $('epts').textContent=`${S.pts} of 700 points`;
+ $('ebody').innerHTML=S.log.map((l,i)=>{
+  const t=l.m?TIERS[l.m.tier]:null;
+  const all=TIERS.map((tt,ti)=>{const names=l.p.ans.filter(a=>a.tier===ti).map(a=>esc(a.name));return names.length?`<p class="all"><span style="--t:${tt.c}">${tt.n}:</span> ${names.join(', ')}</p>`:''}).join('');
+  return `<tr><td><b>${esc(l.p.q)}</b><details><summary>All answers we accept</summary>${all}</details></td>
+  <td>${l.m?`${esc(l.m.name)} <small>· ${t.n}</small>`:l.acc?`${esc(l.typed)} <small>· accepted by teacher</small>`:l.typed?`<s>${esc(l.typed)}</s> <small>· not recognised</small><br><button class="acc" data-i="${i}">Accept</button>`:'<small>No answer</small>'}</td>
+  <td class="n">${l.pts}</td></tr>`}).join('');
+ document.querySelectorAll('.acc').forEach(b=>b.addEventListener('click',()=>{const l=S.log[+b.dataset.i];l.acc=true;l.pts=40;S.pts+=40;S.depth=depthOf(S.pts);drawGauge(S.depth);end()}));
+ drawGauge(S.depth);
+}
+$('copy').addEventListener('click',async()=>{
+ const bars=['▁','▂','▃','▅','▆','█'];
+ const line=S.log.map(l=>l.m?bars[l.m.tier]:l.acc?'▃':'·').join('');
+ const txt=`Rare Earth · code ${S.code}\n${line}\n${S.depth.toLocaleString()} m · ${S.pts}/700 · ${zoneOf(S.depth).n}`;
+ try{await navigator.clipboard.writeText(txt);$('cmsg').textContent='Copied. Paste it into Teams or the class chat.'}catch(e){$('cmsg').textContent=txt}
+});
+$('dive').addEventListener('click',start);
+$('setup').addEventListener('submit',e=>{e.preventDefault();start()});
+$('again').addEventListener('click',()=>{$('code').value=randomCode();show('start');S={pts:0,depth:0};drawGauge(0);$('code').focus()});
+drawGauge(0);
+}
+</script>
+<a href="../#georealms" id="mv16-back" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#355282;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">&larr; MV16 Geography</a>
+</body>
+</html>

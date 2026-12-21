@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melton Mowbray local place study: story map</title>
+<meta name="claude:search" content="A scrolling story map for an A-level geography local place study of a market town, with chapters on its character, migration, global connections, branding and lived experience. Readers scroll text on the left while a map on the right moves to each location, with pop-up key terms, charts and reveal-answer questions. Similar to an ArcGIS StoryMap.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --green:#1f6b4a; --green-2:#2f8a62; --green-soft:#e8f3ec; --ink:#1c2321; --ink-2:#4a5552;
+  --line:#d9e2dd; --paper:#ffffff; --bg:#f6f8f7; --amber:#b5651d; --amber-soft:#fbf0e4;
+  --blue:#1f5a8a; --blue-soft:#e7f0f8; --fs:17px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:var(--fs);line-height:1.6;color:var(--ink);background:var(--bg)}
+body.board{--fs:22px}
+a{color:var(--green)}
+/* header */
+.top{position:sticky;top:0;z-index:1000;background:var(--green);color:#fff;display:flex;align-items:center;gap:14px;padding:8px 16px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.top .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.dots{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.dots button{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:transparent;padding:0;cursor:pointer}
+.dots button.on{background:#fff}
+.top .btn{background:#fff;color:var(--green);border:0;border-radius:6px;padding:6px 10px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+/* layout */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.story{padding:0 28px 40vh 28px;max-width:760px;margin-left:auto;width:100%}
+.mapcol{position:sticky;top:46px;height:calc(100vh - 46px)}
+#map{position:absolute;inset:0}
+.maplabel{position:absolute;left:12px;bottom:22px;z-index:500;background:rgba(255,255,255,.95);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;max-width:70%;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+@media (max-width:900px){
+  .wrap{display:flex;flex-direction:column}
+  .mapcol{order:-1;top:46px;height:38vh;z-index:600;border-bottom:3px solid var(--green)}
+  .dots{display:none}
+  .top{justify-content:space-between}
+  .story{padding:0 16px 30vh}
+}
+/* hero */
+.hero{padding:36px 0 10px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:700;color:var(--green)}
+.hero h1{font-size:2.1em;line-height:1.15;margin:.2em 0 .3em}
+.hero p.lede{font-size:1.1em;color:var(--ink-2)}
+.specbox{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--green);border-radius:10px;padding:14px 18px;margin:18px 0}
+.specbox h3{margin:0 0 6px;font-size:1em}
+.specbox blockquote{margin:0 0 10px;font-style:italic;color:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+/* chapters */
+.chapter{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:26px 0;opacity:.55;transition:opacity .3s,box-shadow .3s;scroll-margin-top:60px}
+.chapter.active{opacity:1;box-shadow:0 4px 18px rgba(31,107,74,.12)}
+.chapter .num{font-size:13px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+.chapter h2{margin:.15em 0 .4em;font-size:1.45em;line-height:1.2}
+.chapter h3{font-size:1.08em;margin:1.1em 0 .3em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--green-soft);color:var(--green);border:1px solid #bcd9c8;white-space:nowrap}
+.tag.t2{background:var(--blue-soft);color:var(--blue);border-color:#bcd2e6}
+.tag.t3{background:var(--amber-soft);color:var(--amber);border-color:#ecd0b3}
+dfn{font-style:normal;border-bottom:2px dotted var(--green);cursor:help;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--green-soft);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:1.5em;line-height:1.1;color:var(--green)}
+.stat span{font-size:.82em;color:var(--ink-2)}
+.think{background:var(--amber-soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:1px solid #ecd0b3}
+.think summary{cursor:pointer;font-weight:700}
+.think summary::before{content:"Stop and think: ";color:var(--amber)}
+.think div{margin-top:8px}
+.note{background:var(--blue-soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:1px solid #bcd2e6}
+.note b.h{color:var(--blue)}
+figure.wiki{margin:14px 0}
+figure.wiki img{width:100%;max-height:320px;object-fit:cover;border-radius:10px;display:block;background:#eef}
+figure.wiki figcaption{font-size:.8em;color:var(--ink-2);margin-top:4px}
+figure.wiki.empty{display:none}
+.video{margin:14px 0}
+.video .frame{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .card{border:2px dashed var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center;background:#fafcfb}
+.video .card .play{width:42px;height:42px;border-radius:50%;background:#c4302b;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
+.video .cap{font-size:.85em;color:var(--ink-2);margin-top:4px}
+table.d{border-collapse:collapse;width:100%;font-size:.9em;margin:10px 0}
+table.d th,table.d td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.d th{background:var(--green-soft)}
+table.d td.n,table.d th.n{white-space:nowrap}
+table.d td.n{text-align:right;font-variant-numeric:tabular-nums}
+.chart{margin:12px 0;position:relative}
+.chart .ct{font-weight:700;font-size:.92em;margin-bottom:2px}
+.chart .cs{font-size:.8em;color:var(--ink-2);margin-bottom:6px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:#1c2321;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;opacity:0;transition:opacity .1s;white-space:nowrap}
+.chart details{font-size:.8em;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.box h4{margin:0 0 4px}
+.rate{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:.92em}
+.checklist li{margin:4px 0}
+.checklist input{transform:scale(1.2);margin-right:8px}
+.gloss{columns:2;column-gap:24px;font-size:.9em}
+.gloss p{break-inside:avoid;margin:0 0 8px}
+@media (max-width:600px){.gloss{columns:1}}
+/* popover */
+#pop{position:fixed;z-index:2000;max-width:320px;background:#1c2321;color:#fff;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.45;display:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#pop b{color:#9fe0bd}
+/* board nav */
+.boardnav{position:fixed;right:18px;bottom:18px;z-index:1500;display:none;gap:8px}
+body.board .boardnav{display:flex}
+.boardnav button{font-size:18px;font-weight:700;padding:10px 16px;border-radius:10px;border:0;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.pin{background:var(--green);color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pin.dim{background:#7d8a85;opacity:.7}
+.leaflet-tooltip.lab{font-weight:700;font-size:12px;padding:2px 6px}
+footer{font-size:.8em;color:var(--ink-2);padding:10px 0 30px}
+@media print{.mapcol,.top,.boardnav{display:none}.wrap{display:block}.chapter{opacity:1;break-inside:avoid}}
+.srcbox{font-size:.85em;background:#f3f6f4;border:1px dashed #b9cbbf;border-radius:10px;padding:8px 12px;margin:12px 0}
+.srcbox b{color:var(--green)}
+.tag.t4{background:#f1ebf8;color:#5b3a8a;border-color:#d6c7ea}
+.quote{border-left:4px solid var(--green-2);padding:4px 12px;margin:12px 0;color:var(--ink-2);font-style:italic}
+.timeline{list-style:none;padding:0;margin:10px 0;border-left:3px solid var(--green-soft)}
+.timeline li{position:relative;padding:4px 0 8px 18px}
+.timeline li::before{content:"";position:absolute;left:-8px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid #fff}
+.timeline b.y{color:var(--green);margin-right:6px}
+.flowkey{display:flex;flex-wrap:wrap;gap:10px;font-size:.85em;margin:6px 0}
+.flowkey span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--c)}
+
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="t">Melton Mowbray · Changing places local place study</div>
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="boardBtn" title="Bigger text, arrow keys move between chapters">Board mode</button>
+</div>
+<div class="wrap">
+  <main class="story" id="story">
+<header class="hero">
+  <div class="kicker">AQA A-level Geography · 3.2.2 Changing places · Local place study</div>
+  <h1>Melton Mowbray, Leicestershire</h1>
+  <div class="specbox">
+    <h3>The specification</h3>
+    <blockquote>Local place study exploring the developing character of a place local to the home or study centre. Both place studies must focus equally on: people's lived experience of the place in the past and at present, and changing demographic and cultural characteristics.</blockquote>
+    <div class="legend">
+      <span class="tag">1 Character of place</span>
+      <span class="tag t2">2 Relationships and connections</span>
+      <span class="tag t3">3 Meaning and representation</span>
+      <span class="tag t4">4 Lived experience</span>
+    </div>
+    <p style="margin:10px 0 0;font-size:.9em">Our contrasting place is Brick Lane, London. Scroll and the map follows. Tap a <dfn data-t="dotted">dotted word</dfn> for its meaning. <b>Board mode</b> (top right) gives big text and arrow keys.</p>
+  </div>
+</header>
+
+<section class="chapter" data-pins="market,church,station" data-view="52.766,-0.888,12" data-label="Melton Mowbray: our local place">
+  <div class="num">Introduction</div>
+  <h2>Our place: insider or outsider?</h2>
+  <div class="tags"><span class="tag">Character of place</span></div>
+  <p>Melton Mowbray is a <dfn data-t="market town">market town</dfn> of about 27,700 people (2021 census) in north-east Leicestershire, 25 km from Leicester. For us it is a <dfn data-t="near place">near place</dfn> and an <dfn data-t="experienced place">experienced place</dfn>: we know it from the <dfn data-t="insider">inside</dfn>.</p>
+  <p>Most <dfn data-t="outsider">outsiders</dfn> know Melton for one thing: the pork pie. A place is more than its label, so this study asks how Melton's character has developed, and how it is changing.</p>
+  <figure class="wiki" data-wiki="Melton_Mowbray" data-cap="Melton Mowbray town centre."></figure>
+  <details class="think"><summary>Write three words that sum up Melton for you. Would a visitor choose the same three?</summary><div>Insiders often choose words about people, routines and memories (friendly, quiet, home). Outsiders tend to choose words from the media or branding (pork pies, cheese, old-fashioned). The gap between the two is the difference between insider and outsider perspectives.</div></details>
+</section>
+
+<section class="chapter" data-pins="market,church,river,cattle" data-view="52.766,-0.886,15" data-label="1. Endogenous factors">
+  <div class="num">Part 1</div>
+  <h2>What gives Melton its character?</h2>
+  <div class="tags"><span class="tag">Character of place</span><span class="tag">Endogenous</span></div>
+  <p><dfn data-t="endogenous">Endogenous factors</dfn> come from inside the place:</p>
+  <ul>
+    <li><b>Location and physical geography:</b> a bridging point on the River Eye (called the Wreake below the town), surrounded by rich farmland and pasture.</li>
+    <li><b>Built environment:</b> a medieval street plan around the Market Place, and St Mary's, one of the finest parish churches in Leicestershire.</li>
+    <li><b>Economy:</b> farming, food and manufacturing. The livestock market and food firms still dominate.</li>
+    <li><b>Demographics:</b> the borough is 92.9% White British, and its population is ageing fast (see Part 2).</li>
+  </ul>
+  <figure class="wiki" data-wiki="St_Mary's_Church,_Melton_Mowbray" data-cap="St Mary's Church, Melton Mowbray."></figure>
+</section>
+
+<section class="chapter" data-pins="market,cattle,pieshop,stilton" data-view="52.766,-0.884,14" data-label="2a. Past connections">
+  <div class="num">Part 2a</div>
+  <h2>Past connections: market, hunting and food</h2>
+  <div class="tags"><span class="tag t2">Relationships and connections</span></div>
+  <ul class="timeline">
+    <li><b class="y">1086</b>Melton is Leicestershire's only market in the Domesday Book. It drew farmers from a wide <dfn data-t="hinterland">hinterland</dfn>.</li>
+    <li><b class="y">1324</b>Tuesday becomes market day. It still is.</li>
+    <li><b class="y">1800s</b>Melton becomes the fox-hunting capital of England. Wealthy outsiders arrive each winter for the Quorn, Cottesmore and Belvoir hunts. In 1837 the Marquess of Waterford's hunting party damaged the town, and local tradition says this is where "painting the town red" comes from.</li>
+    <li><b class="y">1800s</b>Hunters and farm workers want portable food, so pork pies and Stilton cheese are sold through Melton's market to the rest of the country by rail.</li>
+  </ul>
+  <p>These <dfn data-t="flows">flows</dfn> of people, money and goods linked a small town to national markets and to the elite of London society. Their legacy is still in today's food economy.</p>
+  <details class="think"><summary>Is the pork pie an endogenous or exogenous factor?</summary><div>Both. Local farmland and the market are endogenous. But the demand came from outside: visiting hunters, then railway links to national markets. Most real place characteristics mix the two.</div></details>
+</section>
+
+<section class="chapter" data-pins="market,camp,mars,poland" data-lines="polish" data-view="52.5,9,4" data-label="2b. Flows of people">
+  <div class="num">Part 2b</div>
+  <h2>Changing demographic and cultural characteristics</h2>
+  <div class="tags"><span class="tag t2">Relationships and connections</span><span class="tag t4">Lived experience</span></div>
+  <h3>Flows of people</h3>
+  <ul>
+    <li><b>Polish <dfn data-t="refugee">refugees</dfn>, 1946–1960:</b> the old RAF airfield south of town became a resettlement camp for Polish soldiers and families who could not go home after the Second World War. In 1951 it housed 838 people.</li>
+    <li><b>EU migrants after 2004:</b> workers from Poland and other new EU countries came to fill jobs in Melton's food factories. In 2021, 3.4% of the borough was "Other White", the census group that includes most of them.</li>
+    <li><b>Older in-migrants:</b> retirees and commuters move in from cities (<dfn data-t="counter-urbanisation">counter-urbanisation</dfn>), while many young people leave for university and jobs.</li>
+  </ul>
+  <div class="chart" data-chart="age"></div>
+  <p>The result is an <dfn data-t="ageing population">ageing population</dfn>: between 2011 and 2021 the over-65s grew by almost 30%, while the number of children and working-age people fell.</p>
+  <details class="think"><summary>How might the camp have been seen differently by insiders and outsiders?</summary><div>A 1951 government report (outsiders) criticised residents' "untidy" home-made sheds and hen coops. A former resident (insider) remembered damp, poor housing but clean homes and furniture people made themselves. Each source is partial, so geographers compare several.</div></details>
+</section>
+
+<section class="chapter" data-pins="mars,stilton,brussels,aarhus" data-lines="arla,eu" data-view="53.3,3,5" data-label="2c. External forces">
+  <div class="num">Part 2c</div>
+  <h2>External forces: global players in a small town</h2>
+  <div class="tags"><span class="tag t2">Relationships and connections</span></div>
+  <p>Decisions made far away now shape Melton's jobs and identity:</p>
+  <ul>
+    <li><b>Mars (a US <dfn data-t="tnc">TNC</dfn>):</b> its pet food factory grew from Chappie Ltd (1951) and now makes about 4 million items a day. Its UK pet care headquarters is at nearby Waltham-on-the-Wolds.</li>
+    <li><b>The European Union:</b> in 2008 the Melton Mowbray pork pie won <dfn data-t="pgi">PGI</dfn> status, so only pies made in the area by the traditional method can use the name. Stilton already had <dfn data-t="pdo">PDO</dfn> status.</li>
+    <li><b>Arla (a Danish-Swedish cooperative):</b> in 2024 it closed the Tuxford &amp; Tebbutt creamery, which had made cheese since 1780, with the loss of 60 jobs.</li>
+  </ul>
+  <details class="think"><summary>Is Melton's food identity safe in the hands of global players?</summary><div><b>Protected:</b> PGI and PDO rules tie the products to the place, and Mars has kept a large factory in the town for over 70 years.<br><b>Vulnerable:</b> a board in Denmark closed a 244-year-old creamery because of falling UK demand for speciality cheese. Local people had no say.</div></details>
+</section>
+
+<section class="chapter" data-pins="market,pieshop,cattle" data-lines="ppw" data-view="52.768,-0.875,13" data-label="3. Meaning and representation">
+  <div class="num">Part 3</div>
+  <h2>Meaning and representation</h2>
+  <div class="tags"><span class="tag t3">Meaning and representation</span></div>
+  <p><dfn data-t="external agencies">External agencies</dfn> work hard to shape what Melton means:</p>
+  <ul>
+    <li><b>Branding:</b> the town promotes itself as the <b>"Rural Capital of Food"</b>, with food festivals, cheese fairs and pork pie shops for visitors. This is <dfn data-t="place marketing">place marketing</dfn>.</li>
+    <li><b>Naming:</b> the new £131m relief road round the east of the town opened in May 2026. After a public vote it was named <b>Pork Pie Way</b>.</li>
+    <li><b>Heritage:</b> Ye Olde Pork Pie Shoppe and the hunting stories are told again and again in tourist leaflets.</li>
+  </ul>
+  <p>Compare this with how formal sources <dfn data-t="representation">represent</dfn> Melton. The <dfn data-t="census">census</dfn> shows an ageing population and factory work, not pies and hunting. Tourism material is selective: it leaves out low wages, migrant workers and young people leaving.</p>
+  <figure class="wiki" data-wiki="Melton_Mowbray_pork_pie" data-cap="The Melton Mowbray pork pie: the town's best-known representation."></figure>
+  <div class="video" data-key="melton_food" data-title="Melton Mowbray: the Rural Capital of Food" data-search="Melton Mowbray pork pie history"></div>
+  <details class="think"><summary>Who gains from the "Rural Capital of Food" image, and who is left out?</summary><div>Food producers, shops and tourism gain. The brand says little about the Polish community, the many people who commute out, or young people who want different jobs and leisure. A single brand can hide many meanings.</div></details>
+</section>
+
+<section class="chapter" data-pins="market,north,south" data-lines="ppw" data-view="52.765,-0.88,13" data-label="4. Lived experience: continuity and change">
+  <div class="num">Part 4</div>
+  <h2>Lived experience: continuity and change</h2>
+  <div class="tags"><span class="tag t4">Lived experience</span></div>
+  <div class="grid2">
+    <div class="box"><h4><dfn data-t="continuity">Continuity</dfn></h4>Tuesday market since 1324. The livestock market. The medieval street plan and St Mary's. Food still at the heart of the economy.</div>
+    <div class="box"><h4>Change</h4>More than 6,000 new homes planned by 2036, mainly in large new neighbourhoods north and south of the town. Pork Pie Way. An older, more diverse population. The creamery closed.</div>
+  </div>
+  <p>How people feel about these changes depends on who they are. A farmer, a Polish factory worker, a retired newcomer and a 17-year-old will each have a different <dfn data-t="lived experience">lived experience</dfn> of the same town.</p>
+  <div class="srcbox"><b>Sources to use:</b> <dfn data-t="quantitative">quantitative</dfn> data such as census statistics on age and country of birth; <dfn data-t="qualitative">qualitative</dfn> data such as <dfn data-t="oral history">oral histories</dfn> with grandparents and neighbours, old photographs, local newspaper archives and the town's tourist marketing.</div>
+  <details class="think"><summary>How has Melton changed in the lifetime of someone you know?</summary><div>Ask an older relative or neighbour. Compare their memories (what has stayed the same, what has gone, what is new) with the census data. This is how you link lived experience to demographic change.</div></details>
+</section>
+
+<section class="chapter" data-pins="market" data-view="52.766,-0.888,12" data-label="Checklist">
+  <div class="num">Review</div>
+  <h2>Can you…?</h2>
+  <ul class="checklist" style="list-style:none;padding:0">
+    <li><label><input type="checkbox">Explain Melton's character using endogenous and exogenous factors</label></li>
+    <li><label><input type="checkbox">Explain how past and present flows of people changed Melton's demographic and cultural characteristics</label></li>
+    <li><label><input type="checkbox">Name two external players and the impact they have had</label></li>
+    <li><label><input type="checkbox">Compare how Melton is represented by marketing and by the census</label></li>
+    <li><label><input type="checkbox">Describe continuity and change in people's lived experience of Melton</label></li>
+  </ul>
+  <h3>Key terms</h3>
+  <div class="gloss" id="glossary"></div>
+</section>
+
+<footer>Sources: ONS Census 2021; Melton Borough Council, State of Melton (2025); Leicestershire County Council (Pork Pie Way, 2026); Leicestershire Archaeological and Historical Society (Polish resettlement camp); Arla Foods (2024); UK protected food names register. Maps © Esri and contributors; imagery © Esri. Photos via Wikipedia/Wikimedia Commons. Pin positions and the road line are approximate.</footer>
+
+  </main>
+  <div class="mapcol"><div id="map"></div><div class="maplabel" id="maplabel"></div></div>
+</div>
+<div class="boardnav"><button id="prev">&#8592; Back</button><button id="next">Next &#8594;</button></div>
+<div id="pop"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const START={c:[52.766,-0.888],z:12,base:'osm'};
+const PINS=[
+ {id:'market',name:'Market Place',lat:52.7656,lng:-0.8878,note:'Heart of the medieval town. Tuesday has been market day since 1324.'},
+ {id:'church',name:'St Mary\'s Church',lat:52.7638,lng:-0.8872,note:'Mainly 13th to 15th century; one of the finest parish churches in Leicestershire.'},
+ {id:'river',name:'River Eye',lat:52.7622,lng:-0.8850,note:'Melton grew at a crossing of the River Eye, which becomes the Wreake below the town.'},
+ {id:'cattle',name:'Melton livestock market',lat:52.7742,lng:-0.8885,note:'Livestock and farmers\' market, continuing the town\'s role as a market for its farming hinterland.'},
+ {id:'pieshop',name:'Ye Olde Pork Pie Shoppe',lat:52.7662,lng:-0.8892,note:'Dickinson & Morris pork pie shop, a fixture of tourist leaflets.'},
+ {id:'stilton',name:'Former Tuxford & Tebbutt creamery',lat:52.7628,lng:-0.8790,note:'Made cheese, including Stilton, from 1780. Closed by Arla Foods in 2024 (60 jobs). Approximate position.'},
+ {id:'station',name:'Melton Mowbray station',lat:52.7609,lng:-0.8862,note:'On the Birmingham to Stansted line; the railway carried pies and cheese to national markets.'},
+ {id:'mars',name:'Mars pet food factory',lat:52.7590,lng:-0.9010,note:'Grew from Chappie Ltd (1951). Makes about 4 million items a day. Approximate position.'},
+ {id:'camp',name:'Former Polish resettlement camp',lat:52.7360,lng:-0.8950,note:'Old RAF airfield used to house Polish refugees, 1946–1960. Approximate position.'},
+ {id:'north',name:'Melton North new neighbourhood',lat:52.7850,lng:-0.8800,note:'Large planned housing area in the Local Plan. Approximate position.'},
+ {id:'south',name:'Melton South new neighbourhood',lat:52.7490,lng:-0.8900,note:'Large planned housing area in the Local Plan. Approximate position.'},
+ {id:'poland',name:'Poland',lat:52.23,lng:21.01,note:'Source of refugees after 1945 and of many EU migrant workers after 2004.'},
+ {id:'brussels',name:'Brussels (European Union)',lat:50.85,lng:4.35,note:'The EU granted the pork pie PGI status in 2008. The UK kept the protection in its own scheme after Brexit.'},
+ {id:'aarhus',name:'Arla Foods, Denmark',lat:56.15,lng:10.20,note:'Danish-Swedish dairy cooperative that closed the Melton creamery in 2024.'}
+];
+const LINES=[
+ {id:'polish',name:'Migration from Poland to Melton',color:'#1f5a8a',dash:'8 6',coords:[[52.23,21.01],[52.766,-0.888]]},
+ {id:'arla',name:'Decision from Arla, Denmark',color:'#b5651d',dash:'8 6',coords:[[56.15,10.20],[52.763,-0.879]]},
+ {id:'eu',name:'PGI protection from the EU',color:'#5b3a8a',dash:'8 6',coords:[[50.85,4.35],[52.766,-0.888]]},
+ {id:'ppw',name:'Pork Pie Way (opened May 2026), approximate route',color:'#b5651d',weight:5,coords:[[52.7865,-0.9010],[52.7905,-0.8850],[52.7870,-0.8640],[52.7740,-0.8480],[52.7590,-0.8470],[52.7465,-0.8560]]}
+];
+const CHARTS={
+ age:{title:'Population change by age group, 2011 to 2021',sub:'Melton borough compared with England. Source: ONS Census 2021.',cat:'Age group',val:'Change',unit:'%',signed:true,min:-10,max:35,ticks:[-10,0,10,20,30],padL:170,highlight:['Melton: 65 and over','Melton: 15 to 64','Melton: under 15'],
+  data:[['Melton: 65 and over',29.6],['England: 65 and over',20.1],['Melton: 15 to 64',-4.0],['England: 15 to 64',3.6],['Melton: under 15',-3.6],['England: under 15',5.0]]}
+};
+const VIDEOS={
+ melton_food:''   // paste a YouTube video ID here, e.g. 'dQw4w9WgXcQ'
+};
+
+const GLOSSARY={
+ 'dotted':['Dotted word','Like this one! Tap or hover for a definition.'],
+ 'place':['Place','A location that has been given meaning by people. Space becomes place when people attach feelings, memories and identity to it.'],
+ 'insider':['Insider perspective','How a place is seen by people who live there or know it well. They feel they belong and understand it from the inside.'],
+ 'outsider':['Outsider perspective','How a place is seen by people who do not belong there, such as visitors, newcomers or people who only know it through the media.'],
+ 'near place':['Near place','A place that is close to us, physically or emotionally. It feels familiar.'],
+ 'far place':['Far place','A place that is distant from us, physically or emotionally. It feels unfamiliar.'],
+ 'experienced place':['Experienced place','A place we know from visiting or living there ourselves.'],
+ 'media place':['Media place','A place we know only through the media: TV, film, novels, news, social media or adverts.'],
+ 'endogenous':['Endogenous factors','Factors from inside a place that shape its character: location, topography, physical geography, land use, built environment, infrastructure, and demographic and economic characteristics.'],
+ 'exogenous':['Exogenous factors','Factors from outside a place that shape its character: its relationships with other places, through flows of people, resources, money and investment, and ideas.'],
+ 'flows':['Flows','Movements between places of people, resources, money and investment, and ideas. Flows connect places at scales from local to global.'],
+ 'continuity':['Continuity','The parts of a place that stay the same over time, such as street layouts, buildings, traditions or a market day.'],
+ 'demographic':['Demographic characteristics','The make-up of a population: its size, age structure, ethnicity, birth and death rates and migration.'],
+ 'cultural':['Cultural characteristics','The way of life of people in a place: language, religion, food, festivals, customs and values.'],
+ 'place identity':['Place identity','The character and meaning of a place as understood by people. It also means the sense of self people get from belonging to a place.'],
+ 'sense of place':['Sense of place','The feelings, attachments and meanings people have for a place.'],
+ 'placelessness':['Placelessness','When places lose their distinctive identity and look and feel the same as everywhere else, for example identical chain shops.'],
+ 'place marketing':['Place marketing (rebranding)','Promoting a place to change how people see it, to attract visitors, residents or investment. Often uses slogans, logos and festivals.'],
+ 'representation':['Representation','How a place is shown to others, for example in adverts, novels, films, photos, statistics or maps. Every representation is selective.'],
+ 'external agencies':['External agencies','Organisations from outside a person\'s own life that try to shape a place and its meaning: governments, councils, businesses (corporate bodies) and community groups.'],
+ 'global player':['Players (local and global)','People and organisations whose decisions shape change in a place, from local councils and residents\' groups to TNCs and international bodies like the EU.'],
+ 'tnc':['Transnational corporation (TNC)','A company that operates in more than one country.'],
+ 'pgi':['Protected Geographical Indication (PGI)','A legal status that protects a product\'s name, so only food made in a set area by set methods can use it. Melton Mowbray pork pies gained PGI status in 2008.'],
+ 'pdo':['Protected Designation of Origin (PDO)','Like PGI but stricter: the whole product must be made in the named region. Stilton has PDO status.'],
+ 'lived experience':['Lived experience','What it is actually like to live in a place, as told by the people who live there, both now and in the past.'],
+ 'counter-urbanisation':['Counter-urbanisation','The movement of people from large cities to smaller towns and the countryside.'],
+ 'ageing population':['Ageing population','When the share of older people in a population rises, because of longer life expectancy, lower birth rates and the migration of young and old.'],
+ 'chain migration':['Chain migration','When migrants follow family members and people from the same home area who have already moved, creating clusters.'],
+ 'gentrification':['Gentrification','When wealthier people move into a poorer area, renovating property. Prices and rents rise, the shops change, and poorer residents and businesses can be pushed out.'],
+ 'sweatshop':['Sweatshop','A workshop where people work long hours for low pay in poor conditions.'],
+ 'refugee':['Refugee','A person forced to leave their country because of persecution, war or violence.'],
+ 'pogrom':['Pogrom','An organised, violent attack on a community, especially against Jews in Russia and Eastern Europe in the late 1800s and early 1900s.'],
+ 'diaspora':['Diaspora','A community of people living away from their country or region of origin, who keep links with it.'],
+ 'census':['Census','A count of the whole population every ten years, the latest in 2021. Gives quantitative data on age, ethnicity, country of birth, jobs and housing down to small areas.'],
+ 'oral history':['Oral history','Recorded interviews with people about their memories of a place. A qualitative source of lived experience.'],
+ 'qualitative':['Qualitative data','Non-numerical data such as interviews, photographs, novels, film, art and social media posts.'],
+ 'quantitative':['Quantitative data','Numerical data such as census statistics, surveys and counts.'],
+ 'regeneration':['Regeneration','Investment to improve a run-down area: its buildings, economy and services.'],
+ 'deindustrialisation':['Deindustrialisation','The decline of manufacturing industry in a place.'],
+ 'market town':['Market town','A town that grew up around a regular market, serving the farming area around it.'],
+ 'hinterland':['Hinterland','The surrounding area served by a town and its market.'],
+ 'social exclusion':['Social exclusion','When people cannot take part fully in society because of poverty, discrimination or poor access to services.']
+};
+
+</script>
+<script>
+(function(){
+  /* ---------- glossary popovers ---------- */
+  const pop=document.getElementById('pop');
+  function showPop(el){
+    const k=el.dataset.t||el.textContent.toLowerCase();
+    const g=GLOSSARY[k]; if(!g) return;
+    pop.innerHTML='<b>'+g[0]+'</b><br>'+g[1];
+    pop.style.display='block';
+    const r=el.getBoundingClientRect();
+    pop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-330))+'px';
+    pop.style.top=(r.bottom+8)+'px';
+    const pr=pop.getBoundingClientRect();
+    if(pr.bottom>window.innerHeight-8) pop.style.top=(r.top-pr.height-8)+'px';
+  }
+  document.querySelectorAll('dfn').forEach(d=>{
+    d.tabIndex=0;
+    d.addEventListener('mouseenter',()=>showPop(d));
+    d.addEventListener('focus',()=>showPop(d));
+    d.addEventListener('click',e=>{e.stopPropagation();showPop(d)});
+    d.addEventListener('mouseleave',()=>pop.style.display='none');
+    d.addEventListener('blur',()=>pop.style.display='none');
+  });
+  document.addEventListener('click',()=>pop.style.display='none');
+  window.addEventListener('scroll',()=>pop.style.display='none',{passive:true});
+
+  /* ---------- glossary list ---------- */
+  const gl=document.getElementById('glossary');
+  if(gl){
+    [...new Set([...document.querySelectorAll('dfn')].map(d=>d.dataset.t))].filter(k=>k!=='dotted'&&GLOSSARY[k]).map(k=>GLOSSARY[k]).sort((a,b)=>a[0].localeCompare(b[0])).forEach(g=>{
+      const p=document.createElement('p'); p.innerHTML='<b>'+g[0]+'</b>: '+g[1]; gl.appendChild(p);
+    });
+  }
+
+  /* ---------- Wikipedia photos ---------- */
+  document.querySelectorAll('figure.wiki').forEach(f=>{
+    const t=f.dataset.wiki;
+    fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t))
+      .then(r=>r.ok?r.json():Promise.reject())
+      .then(d=>{
+        const src=(d.originalimage&&d.originalimage.source)||(d.thumbnail&&d.thumbnail.source);
+        if(!src){f.classList.add('empty');return;}
+        const img=new Image(); img.alt=f.dataset.cap||d.title; img.loading='lazy'; img.src=src;
+        img.onerror=()=>f.classList.add('empty');
+        const fc=document.createElement('figcaption');
+        fc.innerHTML=(f.dataset.cap?f.dataset.cap+' ':'')+'<span>Photo: via <a href="'+(d.content_urls?d.content_urls.desktop.page:'#')+'" target="_blank" rel="noopener">Wikipedia, '+d.title+'</a> (Wikimedia Commons licence).</span>';
+        f.appendChild(img); f.appendChild(fc);
+      }).catch(()=>f.classList.add('empty'));
+  });
+
+  /* ---------- videos ---------- */
+  document.querySelectorAll('.video').forEach(v=>{
+    const id=(typeof VIDEOS!=='undefined'&&VIDEOS[v.dataset.key])||v.dataset.yt||'';
+    const title=v.dataset.title||'Video';
+    if(id){
+      v.innerHTML='<div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="'+title+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><div class="cap">'+title+'</div>';
+    } else {
+      const q=encodeURIComponent(v.dataset.search||title);
+      v.innerHTML='<div class="card"><div class="play">&#9654;</div><div><b>'+title+'</b><br><a href="https://www.youtube.com/results?search_query='+q+'" target="_blank" rel="noopener">Find a clip on YouTube</a> <span style="color:#4a5552;font-size:.85em">(teachers: add a video ID for <code>'+v.dataset.key+'</code> in the VIDEOS list at the bottom of this file to embed one here)</span></div></div>';
+    }
+  });
+
+  /* ---------- bar charts (handle negative values) ---------- */
+  function fmt(v){return (Math.round(v*10)/10).toLocaleString('en-GB');}
+  document.querySelectorAll('.chart[data-chart]').forEach(c=>{
+    const cfg=CHARTS[c.dataset.chart]; if(!cfg) return;
+    const W=560,rowH=34,padL=cfg.padL||150,padR=70,top=6;
+    const H=top+cfg.data.length*rowH+22;
+    const max=cfg.max||Math.max(...cfg.data.map(d=>d[1]));
+    const min=cfg.min!==undefined?cfg.min:Math.min(0,...cfg.data.map(d=>d[1]));
+    const sx=v=>padL+(W-padL-padR)*(v-min)/(max-min);
+    const x0=sx(0);
+    const sign=v=>(cfg.signed&&v>0?'+':'');
+    let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cfg.title+'">';
+    (cfg.ticks||[min,0,max]).forEach(t=>{const x=sx(t);s+='<line x1="'+x+'" x2="'+x+'" y1="'+top+'" y2="'+(H-20)+'" stroke="#e3e9e6"/><text x="'+x+'" y="'+(H-4)+'" font-size="11" fill="#4a5552" text-anchor="middle">'+sign(t)+fmt(t)+(cfg.unit||'')+'</text>';});
+    cfg.data.forEach((d,i)=>{
+      const y=top+i*rowH+6,h=rowH-12,v=d[1];
+      const xa=Math.min(sx(v),x0), w=Math.max(2,Math.abs(sx(v)-x0));
+      const hl=cfg.highlight?cfg.highlight.includes(d[0]):true;
+      const col=v<0?(hl?'#b5651d':'#e2b48a'):(hl?'#1f6b4a':'#9cc7b0');
+      s+='<text x="'+(padL-8)+'" y="'+(y+h/2+4)+'" font-size="13" fill="#1c2321" text-anchor="end">'+d[0]+'</text>';
+      s+='<rect class="bar" data-i="'+i+'" x="'+xa+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+col+'"/>';
+      s+='<rect class="hit" data-i="'+i+'" x="'+padL+'" y="'+(y-5)+'" width="'+(W-padL)+'" height="'+(h+10)+'" fill="transparent"/>';
+      const lx=v<0?xa-6:xa+w+6;
+      s+='<text x="'+lx+'" y="'+(y+h/2+4)+'" font-size="12" fill="#1c2321" font-weight="600" text-anchor="'+(v<0?'end':'start')+'">'+sign(v)+fmt(v)+(cfg.unit||'')+'</text>';
+    });
+    s+='<line x1="'+x0+'" x2="'+x0+'" y1="'+top+'" y2="'+(H-20)+'" stroke="#9aa6a1"/></svg>';
+    const tbl='<details><summary>Show as a table</summary><table class="d"><tr><th>'+(cfg.cat||'Category')+'</th><th class="n">'+(cfg.val||'Value')+'</th></tr>'+cfg.data.map(d=>'<tr><td>'+d[0]+'</td><td class="n">'+sign(d[1])+fmt(d[1])+(cfg.unit||'')+'</td></tr>').join('')+'</table></details>';
+    c.innerHTML='<div class="ct">'+cfg.title+'</div>'+(cfg.sub?'<div class="cs">'+cfg.sub+'</div>':'')+s+'<div class="tip"></div>'+tbl;
+    const tip=c.querySelector('.tip');
+    c.querySelectorAll('.hit').forEach(hh=>{
+      hh.addEventListener('mousemove',e=>{
+        const d=cfg.data[hh.dataset.i],r=c.getBoundingClientRect();
+        tip.innerHTML='<b>'+d[0]+'</b>: '+sign(d[1])+fmt(d[1])+(cfg.unit||'')+(d[2]?'<br>'+d[2]:'');
+        tip.style.left=(e.clientX-r.left+12)+'px'; tip.style.top=(e.clientY-r.top-10)+'px'; tip.style.opacity=1;
+        c.querySelectorAll('.bar').forEach(b=>b.style.opacity=(b.dataset.i===hh.dataset.i?1:.45));
+      });
+      hh.addEventListener('mouseleave',()=>{tip.style.opacity=0;c.querySelectorAll('.bar').forEach(b=>b.style.opacity=1);});
+    });
+  });
+
+  /* ---------- map ---------- */
+  const map=L.map('map',{zoomControl:true,scrollWheelZoom:false,worldCopyJump:true});
+  const osm=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Map &copy; Esri and contributors'});
+  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'});
+  (START.base==='sat'?sat:osm).addTo(map);
+  L.control.layers({'Map':osm,'Satellite':sat},null,{position:'topright'}).addTo(map);
+  L.control.scale({imperial:false}).addTo(map);
+  map.setView(START.c,START.z);
+  const markers={};
+  PINS.forEach((p,i)=>{
+    const icon=L.divIcon({className:'',html:'<div class="pin dim">'+(i+1)+'</div>',iconSize:[26,26],iconAnchor:[13,13]});
+    const m=L.marker([p.lat,p.lng],{icon}).bindPopup('<b>'+p.name+'</b><br>'+p.note).bindTooltip(p.name,{className:'lab',direction:'right',offset:[12,0]});
+    m.addTo(map); markers[p.id]={m,i,p};
+  });
+  /* flow lines and routes: shown only in chapters that list them in data-lines */
+  const lines={};
+  (typeof LINES!=='undefined'?LINES:[]).forEach(l=>{
+    const pl=L.polyline(l.coords,{color:l.color||'#1f6b4a',weight:l.weight||4,opacity:.9,dashArray:l.dash||null}).bindTooltip(l.name,{sticky:true});
+    lines[l.id]=pl;
+  });
+  const label=document.getElementById('maplabel');
+  function setPins(ids){
+    Object.values(markers).forEach(o=>{
+      const on=ids.includes(o.p.id);
+      o.m.setIcon(L.divIcon({className:'',html:'<div class="pin '+(on?'':'dim')+'">'+(o.i+1)+'</div>',iconSize:on?[30,30]:[22,22],iconAnchor:on?[15,15]:[11,11]}));
+      o.m.setZIndexOffset(on?1000:0);
+      if(on) o.m.openTooltip(); else o.m.closeTooltip();
+    });
+  }
+  function setLines(ids){
+    Object.entries(lines).forEach(([id,pl])=>{
+      if(ids.includes(id)){ if(!map.hasLayer(pl)) pl.addTo(map); }
+      else if(map.hasLayer(pl)) map.removeLayer(pl);
+    });
+  }
+
+  /* ---------- chapters ---------- */
+  const chapters=[...document.querySelectorAll('.chapter')];
+  const dots=document.getElementById('dots');
+  chapters.forEach((ch,i)=>{
+    const b=document.createElement('button'); b.title=ch.querySelector('h2').textContent;
+    b.onclick=()=>go(i); dots.appendChild(b);
+  });
+  let current=-1;
+  function activate(i){
+    if(i===current) return; current=i;
+    chapters.forEach((c,j)=>c.classList.toggle('active',j===i));
+    [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));
+    const ch=chapters[i];
+    const ids=(ch.dataset.pins||'').split(',').filter(Boolean);
+    setPins(ids);
+    setLines((ch.dataset.lines||'').split(',').filter(Boolean));
+    label.textContent=ch.dataset.label||ch.querySelector('h2').textContent;
+    map.invalidateSize(false);
+    if(ch.dataset.view){
+      const v=ch.dataset.view.split(',').map(Number);
+      map.flyTo([v[0],v[1]],v[2],{duration:1.2});
+    } else if(ids.length>1){
+      map.flyToBounds(ids.map(id=>[markers[id].p.lat,markers[id].p.lng]),{padding:[50,50],maxZoom:16,duration:1.2});
+    } else if(ids.length===1){
+      map.flyTo([markers[ids[0]].p.lat,markers[ids[0]].p.lng],16,{duration:1.2});
+    }
+    const want=ch.dataset.base==='sat'?sat:osm, other=want===sat?osm:sat;
+    if(!map.hasLayer(want)){map.removeLayer(other);want.addTo(map);}
+  }
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting) activate(chapters.indexOf(e.target)); });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  chapters.forEach(c=>io.observe(c));
+  activate(0);
+  function go(i){ i=Math.max(0,Math.min(chapters.length-1,i)); chapters[i].scrollIntoView({behavior:'smooth',block:'start'}); activate(i); }
+
+  /* ---------- board mode ---------- */
+  const bb=document.getElementById('boardBtn');
+  bb.onclick=()=>{document.body.classList.toggle('board');bb.textContent=document.body.classList.contains('board')?'Exit board mode':'Board mode';setTimeout(()=>map.invalidateSize(),200);};
+  document.getElementById('next').onclick=()=>go(current+1);
+  document.getElementById('prev').onclick=()=>go(current-1);
+  document.addEventListener('keydown',e=>{
+    if(!document.body.classList.contains('board')) return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(current+1);}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(current-1);}
+  });
+})();
+
+</script>
+<a href="../#places" id="mv16-back" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#355282;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">&larr; MV16 Geography</a>
+</body>
+</html>

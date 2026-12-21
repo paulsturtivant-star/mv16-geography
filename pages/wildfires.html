@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildfire Run: LA 2025</title>
+<meta name="claude:search" content="A level-based geography revision game on wildfires for AQA A-level Hazards, using the 2025 Los Angeles fires as the case study. Players build the conditions for a fire, sort causes, and make response decisions on a timeline, losing fire crews for wrong answers. Dark ember-and-ash styling with an illustrated burning hillside; similar to a quiz-based escape game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: urgent but clear, a field-briefing for a sixth-form class
+   IDEA: an incident command console during a red-flag night
+   PICTURE: a Santa Monica Mountains hillside with homes in the wildland-urban interface and a fire front
+   COLOUR and TYPE: charcoal ground, ember orange, ash white, ochre; Big Shoulders Display + Atkinson Hyperlegible
+   LAYOUT: picture band with title, then one game console column; level map, task card, feedback */
+:root{color-scheme:dark;--bg:#1a1210;--panel:#271b17;--line:#4a342c;--ink:#f6ece2;--mute:#c9b3a3;--ember:#ff6a2b;--ochre:#ffb347;--ok:#7fd08a;--bad:#ff5d5d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;min-height:300px;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .t{position:relative;padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:640px}
+.hero h1{font-size:clamp(40px,7vw,64px);font-weight:900;letter-spacing:.01em}
+.hero p{margin:.6em 0 0;color:var(--mute);max-width:46ch}
+.flick{animation:fl 1.6s ease-in-out infinite alternate}
+@keyframes fl{from{opacity:.75}to{opacity:1}}
+</style>
+<header class="hero">
+<svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1210"/><stop offset=".55" stop-color="#4b1d12"/><stop offset="1" stop-color="#b8431b"/></linearGradient>
+<radialGradient id="glow" cx=".72" cy=".75" r=".45"><stop offset="0" stop-color="#ffb347" stop-opacity=".8"/><stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/></radialGradient>
+<g id="tree"><path d="M0 0 l-9 22 h18z M0 10 l-11 24 h22z" fill="#140c0a"/><rect x="-1.5" y="32" width="3" height="8" fill="#140c0a"/></g>
+<g id="house"><path d="M0 0 l14 -10 l14 10 v14 h-28z" fill="#140c0a"/><rect x="10" y="5" width="6" height="5" fill="#ffb347" opacity=".85"/></g>
+</defs>
+<rect width="1200" height="300" fill="url(#sky)"/>
+<rect width="1200" height="300" fill="url(#glow)" class="flick"/>
+<path d="M0 230 C200 170 330 200 470 150 C600 105 720 120 860 90 C980 65 1100 100 1200 80 V300 H0z" fill="#2a1612"/>
+<path d="M0 270 C180 240 360 250 520 215 C700 180 860 200 1020 165 C1100 150 1160 160 1200 150 V300 H0z" fill="#1d100d"/>
+<g class="flick">
+<path d="M700 125 q10 -40 22 -10 q8 -30 18 0 q12 -45 24 -5 q10 -30 20 2 q14 -38 26 -4 q10 -26 22 0 v20 h-132z" fill="#ff6a2b"/>
+<path d="M712 130 q8 -22 16 -4 q8 -18 16 0 q10 -26 20 -2 q8 -16 16 2 q10 -20 20 -2 v12 h-88z" fill="#ffb347"/>
+</g>
+<g opacity=".55" fill="#ffb347"><circle cx="640" cy="90" r="2.5"/><circle cx="610" cy="70" r="2"/><circle cx="590" cy="110" r="1.6"/><circle cx="560" cy="85" r="2"/></g>
+<use href="#tree" x="660" y="100"/><use href="#tree" x="850" y="62"/><use href="#tree" x="880" y="70"/><use href="#tree" x="940" y="58"/><use href="#tree" x="1010" y="62"/><use href="#tree" x="1080" y="70"/>
+<use href="#house" x="560" y="200"/><use href="#house" x="610" y="192"/><use href="#house" x="665" y="186"/><use href="#house" x="720" y="182"/><use href="#house" x="890" y="178"/><use href="#house" x="960" y="168"/>
+<path d="M0 300 V280 C300 265 700 275 1200 255 V300z" fill="#1a1210"/>
+</svg>
+<div class="t">
+<h1>Wildfire Run: LA 2025</h1>
+<p>AQA A-level Hazards 3.1.5.6. Master the science of wildfires, then take on the LA story. Wrong answers cost you a fire crew. Lose all five and the fire gets away.</p>
+</div>
+</header>
+
+<style>
+main{max-width:860px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,14px) 60px}
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.lv{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;min-height:96px}
+.lv b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:24px;line-height:1.05}
+.lv span{font-size:14px;color:var(--mute)}
+.lv.on{border-color:var(--ember);box-shadow:0 0 0 1px var(--ember) inset}
+.lv.done span::after{content:" · cleared";color:var(--ok)}
+.lv[disabled]{opacity:.45;cursor:not-allowed}
+.soon{font-size:14px;color:var(--mute);margin:-12px 0 22px}
+@media(max-width:860px){.map{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.map{grid-template-columns:1fr}.lv{min-height:0}}
+.lv.film{background:#14100e;border-color:var(--ochre)}.lv.film b{color:var(--ochre)}
+</style>
+<main>
+<nav class="map" id="map" aria-label="Levels"></nav>
+<p class="soon">Levels 1 to 4 teach the general content. Level 5 is the Los Angeles case study: play it after the case study lesson.</p>
+
+<style>
+.hud{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:14px;font-size:15px;color:var(--mute)}
+.crews{display:flex;gap:4px}
+.crews i{width:22px;height:22px;border-radius:50%;background:var(--ochre);display:inline-block;position:relative}
+.crews i::after{content:"";position:absolute;inset:6px 6px 4px;background:var(--bg);border-radius:4px 4px 2px 2px}
+.crews i.lost{background:var(--line)}
+.bar{flex:1 1 180px;height:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--ochre),var(--ember));transition:width .4s}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px)}
+.tag{font-size:14px;color:var(--ochre);font-weight:700;margin-bottom:6px}
+.card h2{font-size:clamp(28px,4vw,38px);margin-bottom:14px}
+.q{font-size:19px;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{background:#1f1512;border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;min-height:52px;transition:border-color .15s}
+.opt:hover:not([disabled]){border-color:var(--ochre)}
+.opt.right{border-color:var(--ok);background:#1f2a1f}
+.opt.wrong{border-color:var(--bad);background:#2f1717}
+.opt[disabled]{cursor:default}
+.two .opt{min-height:110px;font-size:18px}
+.fb{margin-top:16px;padding:14px 16px;border-radius:10px;border-left:4px solid var(--ok);background:#1f1512;display:none}
+.fb.bad{border-left-color:var(--bad)}
+.fb.show{display:block}
+.fb strong{display:block;margin-bottom:4px}
+.go{margin-top:16px;background:var(--ember);color:#1a1210;border:0;border-radius:10px;padding:12px 22px;font-weight:700;min-height:48px}
+.go[hidden]{display:none}
+.bins{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bin{flex:1 1 150px;font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.bin b{color:var(--ink);display:block}
+.chip{display:inline-block;font-size:13px;background:#1f1512;border-radius:6px;padding:2px 6px;margin:3px 3px 0 0}
+.card.film{border-top:14px solid transparent;border-image:repeating-linear-gradient(135deg,#f6ece2 0 18px,#1a1210 18px 36px) 14 0 0 0;background:#14100e}
+.card.film .tag{color:var(--ochre);font-family:"Big Shoulders Display",sans-serif;font-size:18px}
+.strats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.st{background:#1f1512;border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left;display:grid;gap:4px}
+.st[aria-pressed=true]{border-color:var(--ochre);background:#33231a}
+.st small{color:var(--mute);font-size:14px}
+.st .k{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
+.k .c0{color:#8fc7ff}.k .c1{color:var(--ochre)}.k .c2{color:var(--ok)}.k .c3{color:#e7a6ff}
+.money{display:flex;gap:12px;align-items:center;margin:0 0 14px;font-weight:700}
+.money .bar{max-width:320px}
+.over{color:var(--bad)}
+.st.own{opacity:.6;border-style:dashed}
+.evs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 14px}
+.ev{background:#1f1512;border:1px solid var(--ochre);border-radius:10px;padding:12px 14px;font-size:15px}
+.ev b{display:block;color:var(--ochre);font-family:"Big Shoulders Display",sans-serif;font-size:20px}
+.ev.bad{border-color:var(--bad)}.ev.bad b{color:var(--bad)}
+.out{display:grid;gap:10px;margin-top:6px}
+.out>div{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
+.out .bar div{background:linear-gradient(90deg,var(--ochre),var(--bad))}
+@media(max-width:600px){.strats{grid-template-columns:1fr}.out>div{grid-template-columns:7em minmax(0,1fr) 3em}}
+.seq{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px;counter-reset:s}
+.seq li{counter-increment:s;display:grid;grid-template-columns:2em minmax(0,1fr);align-items:center;gap:8px}
+.seq li::before{content:counter(s);font-family:"Big Shoulders Display",sans-serif;font-size:24px;color:var(--ochre);text-align:center}
+.seq li.empty{color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:12px 14px 12px 0;font-size:15px}
+.seq .opt{width:100%;display:block}
+.opt.picked{border-color:var(--ochre)}
+.opts.strip,.bins.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.opts.strip .opt{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);padding:14px 22px 14px 26px;text-align:center;font-weight:700;border:0;background:#3a2820}
+.opts.strip .opt:first-child{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)}
+.opts.strip .opt.right{background:#2c4a2f}.opts.strip .opt.wrong{background:#5a2222}
+.bins.strip .bin{flex:none}
+.teach{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;padding:10px 12px;border:1px dashed var(--ochre);border-radius:10px;font-size:15px}
+.teach[hidden]{display:none}
+.teach button,.tm{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px}
+.teach span{flex:1 1 160px;color:var(--mute);text-align:center}
+.tm{margin-top:28px;color:var(--mute);font-size:15px}
+.evidence{font-size:15px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){.opts.two{grid-template-columns:1fr}.two .opt{min-height:64px}}
+</style>
+<section class="hud" id="hud" hidden>
+<span>Fire crews</span><span class="crews" id="crews"></span>
+<span id="lbl">Progress</span><div class="bar"><div id="fill"></div></div>
+<span id="score">0 pts</span>
+</section>
+<div class="teach" id="teach" hidden><button id="tprev">‹ Previous section</button><span id="where"></span><button id="tnext">Skip section ›</button></div>
+<section class="card" id="stage" aria-live="polite"></section>
+<button class="tm" id="tmode" aria-pressed="false">Teacher mode: off</button>
+</main>
+
+<script>
+{
+const L=[
+{title:"Spark Detective",sub:"Nature and causes",meter:"Cases solved",
+intro:"Every fire needs an ignition. Read each case file and decide whether the cause was natural, accidental human or deliberate human. Then name the types of wildfire.",
+tasks:[
+{t:"sort",bins:["Natural","Accidental human","Deliberate human"],cards:[
+["Lightning strikes a ridge after a dry summer.",0,"Lightning is the main natural cause of ignition."],
+["A cigarette is thrown from a car window onto dry verge grass.",1,"Carelessness, not intent, so it is an accidental human cause."],
+["A disposable barbecue is left on a heathland picnic site.",1,"Barbecues and campfires are common accidental causes. This is why many places ban them in dry conditions."],
+["Lava from a volcanic eruption reaches a forest.",0,"Volcanic activity is a natural cause, alongside lightning."],
+["Someone deliberately sets fire to scrubland.",2,"Arson is a deliberate human cause."],
+["Sparks fly from farm machinery in a dry field.",1,"Sparks from machinery or vehicles are an accidental human cause."],
+["A fault on a power line sends sparks into dry grass below.",1,"Faulty power infrastructure is an accidental human cause, and an important one in places like California."],
+["A campfire is put out badly and reignites overnight.",1,"Fires that seem out can smoulder underground and rekindle later, especially in wind."]
+]},
+{t:"mcq",tag:"Where?",q:"Which areas are most prone to wildfires?",o:["Woodland areas used for recreation","Farmland far from roads","City centres"],c:0,why:"Recreational woodland combines lots of fuel with lots of people, and so lots of chances for accidental ignition from cigarettes, sparks and disposable barbecues."},
+{t:"mcq",tag:"Myth or fact?",q:"\"Most wildfires in the USA are started naturally, by lightning.\"",o:["Fact","Myth"],c:1,why:"Most US wildfires are started by people, through accidents, power lines and arson. Lightning matters most in remote areas during summer storms."},
+{t:"mcq",tag:"Types of fire",q:"Fire smoulders in the organic layer beneath the surface. What type is it?",o:["Ground fire","Surface fire","Crown fire"],c:0,why:"Ground fires burn slowly in peat and leaf litter below the surface. They can smoulder for weeks."},
+{t:"mcq",tag:"Types of fire",q:"Fire burns along the forest floor, consuming dry vegetation. What type is it?",o:["Crown fire","Surface fire","Ground fire"],c:1,why:"Surface fires burn leaf litter, grasses and low shrubs. They can climb into the canopy if there are ladder fuels."},
+{t:"mcq",tag:"Types of fire",q:"Fire spreads rapidly through the canopy of the trees. What type is it?",o:["Surface fire","Crown fire","Ground fire"],c:1,why:"Crown fires are the most intense and the hardest to control."},
+{t:"mcq",tag:"Types of fire",q:"What is the 'ladder effect'?",o:["Fire jumping between hilltops","Fire climbing from the ground to the crowns via low branches and shrubs","Firefighters working uphill in stages"],c:1,why:"Shrubs and low branches act as ladder fuels. They carry a surface fire up into the canopy, where it becomes a crown fire."}
+]},
+{title:"Build-a-Fire",sub:"Conditions favouring wildfires",meter:"Fire danger",
+intro:"Now learn what makes a wildfire intense. For each pair, pick the condition that raises the fire danger.",
+tasks:[
+{t:"pair",tag:"Vegetation type",q:"Which vegetation makes a fire more intense?",o:["Dry, dead grasses and scrub","Green, moist new growth"],c:0,why:"Dry, dead vegetation has a low moisture content, so it ignites easily and burns hot. The greener the vegetation, the slower the spread."},
+{t:"pair",tag:"Vegetation type",q:"Which vegetation type promotes fire?",o:["Native broadleaf woodland","Eucalyptus, which is rich in flammable oils"],c:1,why:"Some species are fire-promoting. Eucalyptus from Australia is the classic example. Invasive species can be more flammable than native ones."},
+{t:"pair",tag:"Fuel supply",q:"Which provides the greater fuel supply?",o:["Grassland","Forest"],c:1,why:"Forests provide a far greater amount of fuel than grassland, especially where the undergrowth has not been cleared."},
+{t:"pair",tag:"Climate and recent weather",q:"Which weather favours a wildfire?",o:["A cool, humid week with showers","Drought, high temperatures, low humidity"],c:1,why:"Drought lowers the moisture content of the vegetation, and high temperatures help combustion. Most wildfires happen during or after long dry periods."},
+{t:"pair",tag:"Topography",q:"Where will the fire spread faster?",o:["Up a steep slope","Across a flat valley floor"],c:0,why:"Heat rises and preheats the vegetation above, so flames reach it more quickly. Steep slopes speed up the spread."},
+{t:"pair",tag:"Human activity",q:"Which forest carries more fuel?",o:["Undergrowth cleared by managers","Logged, with dead branches left behind"],c:1,why:"Logging leaves debris, which adds to the quantity of dead fuel. Where undergrowth has not been cleared, there is more fuel."},
+{t:"pair",tag:"Fire behaviour",q:"Which wind makes the fire harder to control?",o:["Strong, dry wind","Calm air"],c:0,why:"Winds carry flames and embers, helping fires spread quickly."}
+]},
+{title:"Impacts and Responses",sub:"Impacts and the four strategies",meter:"Response score",
+intro:"Wildfires set off chains of impacts that affect different people in different ways. Trace the ripple effects, work out who is hit hardest, check your preparedness, place responses on a timeline, sort the four strategies, and finish with a twist: is fire always bad?",
+tasks:[
+{t:"order",tag:"Ripple chain 1 · Primary to secondary",q:"Tap the steps in order, starting with the fire.",items:["Wildfire burns the vegetation off a steep slope","Bare soil is left with no canopy and no roots","Heavy winter rain falls on the burned slope","With no interception, runoff increases and soil is washed away","Flash floods and mudslides hit homes below"],why:"Only the first step is a primary impact. Everything after it is secondary, because it follows on from the fire rather than being caused by the flames. It also links to the water cycle: less interception and infiltration means more overland flow."},
+{t:"order",tag:"Ripple chain 2 · The economic aftershock",q:"Tap the steps in order, starting with the fire.",items:["Fire destroys thousands of insured homes","Insurers pay out huge claims","Insurers raise premiums or stop renewing policies in fire-prone areas","Homeowners cannot get cover, so they struggle to rebuild or sell","Property values fall and some residents leave for good"],why:"A secondary economic impact that can last for decades. It shows how one event reshapes a whole community, long after the flames are out."},
+{t:"mcq",tag:"Who's affected? · Rosa, a homeowner on the wooded edge of town",q:"Which impact hits Rosa hardest, and what type is it?",o:["Her home and belongings burn, and the family is made homeless and traumatised: social and economic","Loss of woodland habitats: environmental","Public anger at the council: political"],c:0,why:"Losing a home is social (displacement, trauma) and economic (the cost of rebuilding). Many impacts fit more than one category."},
+{t:"mcq",tag:"Who's affected? · Dev, who runs a vineyard below the hills",q:"Which impact hits Dev hardest, and what type is it?",o:["He loses his crops and livestock, and his income: environmental","He loses his crops and livestock, and his income: economic","His vines regrow stronger after the fire: social"],c:1,why:"Lost crops and livestock are an economic impact. The smoke is environmental, but what hurts Dev is the lost income."},
+{t:"mcq",tag:"Who's affected? · Dr Okafor, an ecologist studying the woodland",q:"Which impact concerns Dr Okafor most, and what type is it?",o:["Higher insurance premiums: economic","Loss of habitats and biomass, plus carbon released: environmental","Evacuation traffic jams: social"],c:1,why:"Burning releases stored carbon and destroys habitats. This is an environmental impact, and it links to the carbon cycle."},
+{t:"mcq",tag:"Who's affected? · Councillor James, chair of emergency planning",q:"Which impact lands on Councillor James, and what type is it?",o:["Pressure on the emergency services and a review of mitigation and preparedness strategies: political","Ash pollution in the reservoir: environmental","Lost tourism income: economic"],c:0,why:"Political impacts include pressure on emergency services and a review of mitigation and preparedness strategies."},
+{t:"mcq",tag:"Who's affected? · Priya, who runs a café on the high street",q:"Which impact hits Priya hardest, and what type is it?",o:["Customers stay away and staff lose shifts: disruption to business and unemployment, economic","Customers stay away and staff lose shifts: political","Smoke harms birds in the woodland: environmental"],c:0,why:"Disruption to businesses and unemployment are economic impacts, and they can last long after the fire."},
+{t:"mcq",tag:"Who's affected? · Tom, an engineer at the local reservoir",q:"Which impact concerns Tom most, and what type is it?",o:["Ash deposits pollute the water supply: political","Ash deposits pollute the water supply: environmental","Insurance premiums rise: social"],c:1,why:"Air and water pollution, including ash deposits, are environmental impacts."},
+{t:"mcq",tag:"Who's affected? · Aisha, a nurse trying to reach the hospital",q:"Which impact hits Aisha, and what type is it?",o:["Roads closed and power and phone lines down: damage to infrastructure, social","Loss of biomass: environmental","A review of fire plans: political"],c:0,why:"Destruction of infrastructure (communications, transport, power) is a social impact: it cuts people off from services."},
+{t:"mcq",tag:"Impacts · Time",q:"Which statement about wildfire impacts is true?",o:["Social impacts are always short-term","Every type of impact can be short-term or long-term","Environmental impacts are always long-term"],c:1,why:"For example, trauma (social) and lost income (economic) can last years, while smoke pollution may clear in days."},
+{t:"mcq",tag:"Preparedness",q:"What does being prepared for a wildfire mean?",o:["Taking precautionary measures before a fire, such as evacuation planning, to reduce its impacts","Putting the fire out quickly","Rebuilding homes after a fire"],c:0,why:"Preparedness lets authorities and communities act before the fire arrives."},
+{t:"mcq",tag:"Preparedness · Odd one out",q:"Three of these are prediction methods. Which is not?",o:["Weather monitoring of temperature, humidity and wind","Fuel monitoring of how dry and abundant the vegetation is","Satellite and drone surveillance of hot spots","Controlled burning of dead vegetation"],c:3,why:"Controlled burning is mitigation: it reduces the fuel. The other three predict where and when fires are likely."},
+{t:"sort",strip:true,q2:"Place each response on the timeline.",bins:["Before","During","After"],cards:[
+["Weather monitoring of temperature, humidity and wind",0,"Prediction happens before a fire, as part of preparedness."],
+["Fuel monitoring: how dry and abundant is the vegetation?",0,"Prediction. Dry, abundant vegetation means a high wildfire potential."],
+["Evacuation plans practised with the community",0,"Preparedness: people know what to do before the fire comes."],
+["Firefighters attack the fire front",1,"A short-term response to control and extinguish the fire."],
+["People evacuated from danger zones",1,"A short-term response. Lives come first."],
+["Evacuation zones redrawn as the wind changes direction",1,"Danger zones can change quickly if the wind changes, so evacuations must adapt in real time."],
+["Emergency shelters open with basic supplies",1,"A short-term response in the first days."],
+["Replanting where fires are frequent and vegetation cannot recover naturally",2,"In some ecosystems vegetation regrows on its own. Where fires are frequent, replanting programmes may be needed."],
+["Support given to local businesses to help them recover",2,"A long-term economic response."],
+["Community education on the importance of fire safety",2,"A long-term response that also prevents future fires."],
+["Homes and infrastructure repaired",2,"A long-term response. Recovery can take years."],
+["Fire management plans updated to stop future fires spreading",2,"Long-term, and it feeds back into preparedness for the next fire."]
+]},
+{t:"sort",bins:["Preparedness","Mitigation","Prevention","Adaptation"],cards:[
+["Satellite and drone surveillance spots hot spots early",0,"Monitoring and prediction help authorities prepare. This is preparedness."],
+["Community evacuation plans practised in advance",0,"Planning so people know what to do before a fire starts."],
+["Controlled burning and clearing dead vegetation reduce the fuel supply",1,"Done before or during an event, it reduces how intense a fire will be, so it is mitigation."],
+["Rivers used as natural firebreaks alongside cleared ones",1,"Natural firebreaks such as rivers stop the fire front where there is no fuel to cross."],
+["Homeowners clear vegetation around their houses",1,"Defensible space reduces the damage when a fire arrives."],
+["Firebreaks cleared ahead of an advancing fire",1,"Removing fuel in the fire's path limits its spread."],
+["Campfires and barbecues banned in dry conditions",2,"It stops ignitions happening at all, so it is prevention."],
+["Bans on recreational outdoor fires strictly enforced, with fines",2,"A ban only prevents fires if it is enforced."],
+["Homes rebuilt with fire-resistant materials",3,"People change how they live so they can stay in a fire-prone area. This is adaptation."]
+]},
+{t:"mcq",tag:"Twist · Is fire always bad?",q:"Which of these is a benefit of wildfire?",o:["Ash returns nutrients to the soil and opens space for new growth","Carbon stored in trees is released","Bare slopes are more likely to flood"],c:0,why:"In some ecosystems, wildfire plays an important role in the nutrient cycle and gives opportunities for regrowth."},
+{t:"mcq",tag:"Twist · Is fire always bad?",q:"Some pines have cones that only open to release seeds after intense heat. What does this suggest?",o:["Fire never harms forests","Some ecosystems are adapted to regular fire and depend on it","These trees start fires on purpose"],c:1,why:"Fire is part of some ecosystems' natural cycle. Strong answers say the impact depends on how often and how intensely an area burns, not just whether it burns."}
+]},
+{title:"Fire Chief",sub:"Three seasons, one region",meter:"Plan score",
+intro:"You are the new fire chief for a fire-prone region. You will be given a region at random. Plan three fire seasons with a limited budget, react to events, make decisions under pressure, and keep the public on your side.",
+tasks:[
+{t:"chief"},
+{t:"justify"},
+{t:"mcq",tag:"Debrief",q:"Controlled burning is classed as mitigation. Why?",o:["It stops fires starting","It reduces the fuel, so when a fire comes it is less intense","It warns people to leave"],c:1,why:"Mitigation reduces the impact of a fire that does happen. Prevention stops it starting at all."},
+{t:"mcq",tag:"Debrief",q:"Why are long-term measures like building codes worth buying early?",o:["They are cheaper than everything else","They keep reducing risk every season, freeing up budget later","They raise public approval"],c:1,why:"Long-term investment builds resilience. Short-term spending has to be repeated every season."},
+{t:"mcq",tag:"Debrief",q:"Which strategy lets a community keep living in a fire-prone area in the long term?",o:["Evacuation drills","Fire-resistant building codes","Campfire bans"],c:1,why:"Changing how buildings are made is adaptation: people adjust their lives to the hazard rather than leaving."}
+]},
+{title:"The LA Story",sub:"Case study · play after the lesson",meter:"Box office",film:true,
+intro:"January 2025. Two fires tear through Los Angeles. Play this level once you have studied the case study. It runs in three acts: the set-up, the inciting incident and the response.",
+tasks:[
+{t:"mcq",tag:"Act I · The set-up · Fuel",q:"Why was there so much fuel on the hills around LA in January 2025?",o:["Two wet winters (2022–24) grew thick grass and scrub, which then dried out","Logging companies had left debris","Eucalyptus plantations had replaced native forest"],c:0,why:"Heavy rain grew abundant vegetation. When the dry period came, it turned into easily ignited fuel."},
+{t:"mcq",tag:"Act I · The set-up · Recent weather",q:"Drought set in from May 2024 and the winter rains never came. What is this sudden switch from wet to dry called?",o:["El Niño","Climate whiplash","A heatwave"],c:1,why:"The autumn was record-breakingly dry. World Weather Attribution found climate change made the conditions about 35% more likely."},
+{t:"mcq",tag:"Act I · The set-up · Fire behaviour",q:"Which wind drove the fires?",o:["Cool, moist onshore sea breezes","Santa Ana winds: hot, dry air descending from the interior deserts","Tropical storm winds"],c:1,why:"The Santa Ana winds gusted to nearly 100 mph. They carried embers far ahead of the fire front, starting spot fires."},
+{t:"mcq",tag:"Act I · The set-up · Location",q:"Why were so many homes at risk?",o:["They were built of stone","They lay in the wildland–urban interface, on steep, wooded slopes with narrow roads","They were all near rivers"],c:1,why:"Low-density suburbs had spread into the hills. Homes sat among the fuel, and the narrow roads slowed evacuation."},
+{t:"sort",bins:["Natural","Accidental human","Deliberate human"],cards:[
+["Palisades fire: officials say a fire was deliberately started on New Year's Day. It smouldered and rekindled on 7 January.",2,"The Palisades fire was treated as arson. A man was arrested in October 2025, accused of starting the earlier fire."],
+["Eaton fire: officials blame electrical arcing on an out-of-service Southern California Edison power tower.",1,"Faulty power infrastructure is an accidental human cause. It raises questions about utility companies' responsibility."]
+]},
+{t:"mcq",tag:"Act II · The inciting incident · Myth or fact?",q:"\"Over 90% of California's wildfires are natural in origin.\"",o:["Fact","Myth"],c:1,why:"It is the wrong way round. Humans started over 4,000 wildfires in southern California in 2023 alone, and both major LA fires had human causes."},
+{t:"mcq",tag:"Act III · The response · Before",q:"Forecasters warn of an extreme Santa Ana wind event. What is the best preparedness step?",o:["Wait until a fire is reported before acting","Issue red flag warnings, pre-position fire crews and alert residents","Close the beaches"],c:1,why:"Prediction lets authorities prepare before a fire starts. This is preparedness."},
+{t:"mcq",tag:"Act III · The response · 7 January",q:"Fire hydrants in the Palisades run dry and a nearby reservoir is found to be empty for repairs. What kind of failure is this?",o:["A natural factor","A failure of preparedness and management","A secondary environmental impact"],c:1,why:"It is a human factor. The urban water system was not designed to fight a wildfire, and the reservoir had been left empty."},
+{t:"mcq",tag:"Act III · The response · 7 January",q:"Evacuation traffic jams the narrow roads, and people abandon their cars and flee on foot. What did firefighters do?",o:["Waited for the traffic to clear","Bulldozed the abandoned cars aside to open the road for fire engines","Closed the road to residents"],c:1,why:"An emergency, short-term response. Narrow roads in the wildland–urban interface made evacuation hard."},
+{t:"mcq",tag:"Act III · The response · 7–8 January",q:"The Eaton fire spreads into Altadena. When did most of west Altadena receive its evacuation order?",o:["Within minutes of the first 911 call","At 3:25 a.m. on 8 January, more than four hours after the first 911 call there","The following afternoon"],c:1,why:"Eighteen of the 19 Eaton fire deaths were in west Altadena. The late order is central to why this hazard became a disaster."},
+{t:"mcq",tag:"Act III · The response · The verdict",q:"Which best explains why the LA fires became a disaster?",o:["Physical factors alone: the wind was too strong to fight","Physical factors created extreme fire conditions, but human factors (homes in the wildland–urban interface, human ignitions, empty reservoirs, late warnings) turned them into a disaster","Human factors alone: the weather was normal"],c:1,why:"This is the heart of the 20-mark question. Strong answers weigh the physical against the human factors and reach a judgement."}
+]}
+];
+const $=s=>document.getElementById(s);
+let teacher=location.hash=="#teacher";
+let st={lv:0,ti:0,ci:0,lives:5,score:0,got:0,tot:0,miss:[]},done=[],busy=false;
+try{done=JSON.parse(localStorage.getItem("wfDone6")||"[]")}catch(e){done=[]}
+const save=()=>{try{localStorage.setItem("wfDone6",JSON.stringify(done))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const count=l=>l.tasks.reduce((n,t)=>n+(t.t=="sort"?t.cards.length:1),0);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function drawMap(){
+ $("map").innerHTML=L.map((l,i)=>{const open=teacher||i==0||done.includes(i-1);return `<button class="lv ${l.film?"film":""} ${i==st.lv?"on":""} ${done.includes(i)?"done":""}" data-l="${i}" ${open?"":"disabled"}><b>${i+1}. ${l.title}</b><span>${l.sub}</span></button>`}).join("");
+}
+function hud(){
+ $("hud").hidden=false;
+ $("crews").innerHTML=[0,1,2,3,4].map(i=>`<i class="${i>=st.lives?"lost":""}" title="Fire crew"></i>`).join("");
+ $("lbl").textContent=L[st.lv].meter;
+ $("fill").style.width=(st.tot?Math.round(st.got/st.tot*100):0)+"%";
+ $("score").textContent=st.score+" pts";
+ $("stage").classList.toggle("film",!!L[st.lv].film);
+}
+function intro(i){
+ st={lv:i,ti:0,ci:0,lives:5,score:0,got:0,tot:count(L[i]),miss:[]};drawMap();hud();
+ $("stage").innerHTML=`<div class="tag">Level ${i+1}</div><h2>${L[i].title}</h2><p class="q">${L[i].intro}</p><button class="go" id="start">Start level</button>`;
+ $("start").onclick=task;teachBar();
+}
+function task(){
+ busy=false;hud();
+ const l=L[st.lv];let t=l.tasks[st.ti];
+ if(!t)return finish();
+ if(t.t=="chief")return chief();
+ if(t.t=="justify"){const R=REG[st.region||0];t={t:"mcq",tag:"Defend your plan · "+R.n,q:"Which justification best fits your region?",o:REG.map(x=>x.j),c:st.region||0,why:"The best strategy depends on the region's conditions. Matching responses to the hazard profile is what examiners reward."}}
+ if(t.t=="order")return order(t);
+ teachBar();
+
+ if(t.t=="sort"){
+  const c=t.cards[st.ci];
+  const placed=t.cards.slice(0,st.ci);
+  $("stage").innerHTML=`<div class="tag">${L[st.lv].film?"Act II · The inciting incident · Case file":(t.q2||"Card")} · ${st.ci+1} of ${t.cards.length}</div><p class="q">${esc(c[0])}</p>
+  <div class="opts ${t.strip?"strip":""}" id="opts">${t.bins.map((b,i)=>`<button class="opt" data-i="${i}">${b}</button>`).join("")}</div>
+  <div class="fb" id="fb"></div><button class="go" id="next" hidden>Next</button>
+  <div class="bins ${t.strip?"strip":""}">${t.bins.map((b,i)=>`<div class="bin"><b>${b}</b>${placed.filter(p=>p[1]==i).map(p=>`<span class="chip">${esc(p[0].split(/[:.]/)[0])}</span>`).join("")}</div>`).join("")}</div>`;
+  bind(c[1],c[2],t.bins[c[1]],c[0]);
+ }else{
+  const order=t.t=="pair"?[0,1]:shuffle(t.o.map((_,i)=>i));
+  $("stage").innerHTML=`<div class="tag">${esc(t.tag)}</div><p class="q">${esc(t.q)}</p>
+  <div class="opts ${t.t=="pair"?"two":""}" id="opts">${order.map(i=>`<button class="opt" data-i="${i}">${esc(t.o[i])}</button>`).join("")}</div>
+  <div class="fb" id="fb"></div><button class="go" id="next" hidden>Next</button>`;
+  bind(t.c,t.why,t.o[t.c],t.q);
+ }
+}
+
+const CAT=["Preparedness","Mitigation","Prevention","Adaptation"];
+const MEAS=[["ign","Fires starting"],["spread","Fire spread"],["homes","Homes lost"],["lives","Lives at risk"]];
+function order(t){
+ const pool=shuffle(t.items.map((_,i)=>i)),seq=[];
+ const draw=()=>{
+  $("stage").innerHTML=`<div class="tag">${esc(t.tag)}</div><p class="q">${esc(t.q)}</p>
+  <ol class="seq">${t.items.map((_,k)=>seq[k]!=null?`<li><button class="opt picked" data-s="${k}">${esc(t.items[seq[k]])}</button></li>`:`<li class="empty">Step ${k+1}</li>`).join("")}</ol>
+  <div class="opts" id="opts">${pool.filter(i=>!seq.includes(i)).map(i=>`<button class="opt" data-i="${i}">${esc(t.items[i])}</button>`).join("")}</div>
+  <button class="go" id="chk" ${seq.length<t.items.length?"disabled":""}>Check the chain</button>`;
+  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{seq.push(+b.dataset.i);draw()});
+  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{seq.splice(+b.dataset.s,1);draw()});
+  $("chk").onclick=check;
+ };
+ const check=()=>{
+  const ok=seq.every((v,i)=>v==i);
+  if(ok){st.score+=100;st.got++}else{st.lives--;st.miss.push([t.tag,t.items.join(" → ")])}
+  $("stage").innerHTML=`<div class="tag">${esc(t.tag)}</div><p class="q">${ok?"Chain complete.":"Not quite. The correct chain is:"}</p>
+  <ol class="seq">${t.items.map((x,k)=>`<li><span class="opt ${seq[k]==k?"right":"wrong"}">${esc(x)}</span></li>`).join("")}</ol>
+  <div class="fb show ${ok?"":"bad"}"><strong>${ok?"Correct.":"Steps in red were out of place."}</strong>${esc(t.why)}</div>
+  <button class="go" id="next">${st.lives<=0?"The fire got away. Retry level":"Next"}</button>`;
+  hud();$("next").onclick=st.lives<=0?()=>intro(st.lv):advance;$("next").focus();
+ };
+ teachBar();draw();
+}
+const REG=[
+{n:"Eucalyptus Ridge",d:"Steep slopes covered in eucalyptus plantations, with a few scattered farms. Few people live here, but fires spread fast and burn hot.",b:{ign:55,spread:100,homes:50,lives:45},j:"Steep slopes and oil-rich eucalyptus make fires spread fast, so reducing fuel and building firebreaks mattered most."},
+{n:"Pine Lake Country Park",d:"Recreational woodland with campsites, picnic areas and thousands of summer visitors. Lots of people means lots of chances for ignition.",b:{ign:100,spread:65,homes:45,lives:80},j:"Thousands of visitors mean many human ignitions, so enforced bans, education and evacuation planning mattered most."},
+{n:"Oakwood Edge",d:"A growing town spreading into dense forest where the undergrowth has not been cleared. Homes sit right among the fuel.",b:{ign:55,spread:70,homes:100,lives:80},j:"Homes sit among uncleared forest, so clearing vegetation, defensible space and fire-resistant buildings mattered most."}];
+// name, cost, category, effects, lasts, approval, blurb
+const ST=[
+["Satellite and drone surveillance",15,0,{spread:20,lives:5},0,0,"Spots hot spots early, while fires are small."],
+["Weather and fuel monitoring, red flag warnings",10,0,{lives:15,spread:10},0,0,"Predicts fire danger so warnings go out early."],
+["Community evacuation drills",10,0,{lives:25},0,2,"People know their routes and leave quickly."],
+["Controlled burning",15,1,{spread:25,homes:5},0,-5,"Cuts the fuel load, but the smoke annoys residents, and burns can escape."],
+["Clear dead vegetation and undergrowth",20,1,{spread:15,homes:15},1,0,"A big one-off job. Lasts for all three seasons."],
+["Firebreaks, linked to rivers",20,1,{spread:20,homes:10},1,0,"Gaps in the fuel. Lasts for all three seasons."],
+["Grants to clear vegetation around homes",15,1,{homes:25},0,3,"Defensible space stops flames reaching buildings."],
+["Ban campfires and barbecues",5,2,{ign:10},0,-5,"Cheap, but tourism suffers, and it barely works unless enforced."],
+["Enforcement patrols and fines",10,2,{ign:5},0,-3,"Makes a ban work. On its own it does little."],
+["Fire safety education campaign",10,2,{ign:15,lives:5},0,5,"Fewer careless ignitions. Popular with the public."],
+["Bury power lines",40,2,{ign:30},1,0,"Removes a major ignition source. Expensive, but lasts."],
+["Fire-resistant building codes",30,3,{homes:30,lives:10},1,-10,"Homes survive embers. Lasts, but homeowners dislike the cost."]];
+const EV=[
+{n:"Drought summer",t:"Weeks without rain leave the vegetation tinder dry.",f:s=>({spread:15,ign:10})},
+{n:"Dry lightning storm",t:"Lightning strikes the hills. Prevention cannot stop a natural ignition.",f:s=>({ign:15})},
+{n:"Festival weekend in the woods",f:s=>s.has(7)&&s.has(8)?{ign:5}:{ign:25},t2:s=>s.has(7)&&s.has(8)?"Thousands of visitors arrive, but your enforced ban keeps ignitions down.":"Thousands of visitors light barbecues and campfires. Without an enforced ban, fires start everywhere."},
+{n:"Heatwave",t:"Record temperatures and very low humidity.",f:s=>({spread:10,lives:10})},
+{n:"Strong winds",f:s=>s.has(4)||s.has(5)?{spread:5}:{spread:20},t2:s=>s.has(4)||s.has(5)?"Gusts carry flames and embers, but your cleared fuel and firebreaks slow the fire.":"Gusts carry flames and embers across continuous fuel. The fire races ahead."}];
+const DEC=[
+{q:"A fire breaks out on the hills above the town, and the wind is rising. What do you order?",o:["Evacuate the threatened zones now","Wait to see if crews can contain it","Tell everyone to leave at once by the main road"],c:0,k:"lives",why:"Early, targeted evacuation saves lives. Waiting wastes time, and sending everyone at once jams the roads."},
+{q:"Mid-fire, the wind changes direction. What do you do with the evacuation zones?",o:["Keep the original zones: changing them causes confusion","Redraw the zones and move people out of the new danger area","Tell everyone to shelter at home"],c:1,k:"lives",why:"Danger zones can change quickly when the wind changes, so evacuations must adapt in real time."},
+{q:"The fire front is approaching a river. Crews ask what to do.",o:["Light a large backburn in the strong wind","Pull every crew back to protect the town hall","Clear vegetation along the river to strengthen the natural firebreak"],c:2,k:"spread",why:"Rivers act as natural firebreaks. Clearing fuel alongside them helps stop the fire front."}];
+function chief(){
+ const R=REG[Math.floor(Math.random()*3)];st.region=REG.indexOf(R);
+ const owned=new Set(),hist=[];let appr=70,season=0;
+ const bars=(o)=>`<div class="out">${MEAS.map(([k,n])=>`<div><span>${n}</span><span class="bar"><div style="width:${o[k]}%"></div></span><b>${o[k]}%</b></div>`).join("")}</div>`;
+ const top=()=>`<div class="tag">${esc(R.n)} · Season ${season+1} of 3 · Public approval ${appr}%</div>`;
+ const btn=(id,txt)=>`<button class="go" id="${id}">${txt}</button>`;
+ const brief=()=>{
+  $("stage").innerHTML=`<div class="tag">Your region</div><h2>${esc(R.n)}</h2><p class="q">${esc(R.d)}</p><p class="evidence">Starting risk before any strategies:</p>${bars(R.b)}
+  <div class="fb show"><strong>How it works</strong>You have three fire seasons and $60m each season. Strategies marked <b>Lasts</b> stay in place once bought; everything else must be paid for again each season. Two random events will test your plan every season, and you will make one decision under pressure. Keep public approval above 30%, or the council will replace you.</div>${btn("go1","Plan season 1")}`;
+  $("go1").onclick=plan;
+ };
+ const plan=()=>{
+  const pick=new Set();
+  const draw=()=>{
+   const spent=[...pick].reduce((n,i)=>n+ST[i][1],0),left=60-spent;
+   $("stage").innerHTML=`${top()}<p class="q">Choose this season's strategies. Read your region's profile and the risks carefully.</p>
+   <div class="money"><span class="${left<0?"over":""}">$${left}m left</span><div class="bar"><div style="width:${Math.max(0,Math.min(100,spent/60*100))}%"></div></div></div>
+   <div class="strats">${ST.map((x,i)=>owned.has(i)?`<div class="st own"><span class="k"><span class="c${x[2]}">${CAT[x[2]]}</span><span>In place</span></span><b>${esc(x[0])}</b><small>Bought in an earlier season. Still working.</small></div>`:`<button class="st" data-i="${i}" aria-pressed="${pick.has(i)}"><span class="k"><span class="c${x[2]}">${CAT[x[2]]}${x[4]?" · Lasts":""}</span><span>$${x[1]}m</span></span><b>${esc(x[0])}</b><small>${esc(x[6])}</small></button>`).join("")}</div>
+   <button class="go" id="run" ${left<0?"disabled":""}>${left<0?"Over budget: remove a strategy":"Start the season"}</button>`;
+   document.querySelectorAll("button.st").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;pick.has(i)?pick.delete(i):pick.add(i);draw()});
+   $("run").onclick=()=>decide(pick);
+  };draw();
+ };
+ const decide=(pick)=>{
+  const d=DEC[season],order=shuffle(d.o.map((_,i)=>i));
+  $("stage").innerHTML=`${top()}<h2>Decision under pressure</h2><p class="q">${esc(d.q)}</p><div class="opts" id="opts">${order.map(i=>`<button class="opt" data-i="${i}">${esc(d.o[i])}</button>`).join("")}</div><div class="fb" id="fb"></div><button class="go" id="next" hidden>See how the season went</button>`;
+  $("opts").onclick=e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;
+   const ok=+b.dataset.i==d.c;document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i==d.c)x.classList.add("right")});
+   if(ok){st.score+=50}else{b.classList.add("wrong");st.lives--;st.miss.push([d.q,d.o[d.c]])}
+   $("fb").className="fb show"+(ok?"":" bad");$("fb").innerHTML=`<strong>${ok?"Good call.":"Risky call."}</strong>${esc(d.why)}`;hud();
+   const n=$("next");n.hidden=false;
+   if(st.lives<=0){n.textContent="The fire got away. Retry level";n.onclick=()=>intro(st.lv)}else n.onclick=()=>result(pick,ok,d.k);n.focus();
+  };
+ };
+ const result=(pick,ok,dk)=>{
+  const all=new Set([...owned,...pick]);const eff={ign:0,spread:0,homes:0,lives:0};
+  all.forEach(i=>{for(const k in ST[i][3])eff[k]+=ST[i][3][k]});if(all.has(7)&&all.has(8))eff.ign+=15;
+  const evs=shuffle(EV.map((_,i)=>i)).slice(0,2).map(i=>EV[i]);const notes=[];
+  const risk={};MEAS.forEach(([k])=>risk[k]=Math.max(10,R.b[k]-eff[k]));
+  evs.forEach(e=>{const x=e.f(all);for(const k in x)risk[k]+=x[k]});
+  let escaped=all.has(3)&&Math.random()<.25;if(escaped){risk.homes+=15}
+  risk[dk]+=ok?-10:20;MEAS.forEach(([k])=>risk[k]=Math.max(0,Math.min(100,risk[k])));
+  let da=0;pick.forEach(i=>{da+=ST[i][5]});if(escaped){da-=10;notes.push("A controlled burn escaped and damaged homes. Residents are angry.")}
+  if(risk.homes>60){da-=10;notes.push("Many homes were lost. Approval falls.")}
+  if(risk.lives>60){da-=10;notes.push("Lives were put at risk. Approval falls.")}
+  const avg=Math.round(MEAS.reduce((n,[k])=>n+risk[k],0)/4);if(avg<=35){da+=5;notes.push("A well-handled season. Approval rises.")}
+  appr=Math.max(0,Math.min(100,appr+da));pick.forEach(i=>{if(ST[i][4])owned.add(i)});hist.push(avg);
+  const worst=MEAS.reduce((a,b)=>risk[b[0]]>risk[a[0]]?b:a);
+  const tips={ign:"Too many fires started. Prevention stops ignitions, and bans need enforcing.",spread:"Fires spread too far. Fuel clearance, firebreaks and surveillance limit spread.",homes:"Too many homes burned. Defensible space and building codes protect property.",lives:"Too many people were at risk. Warnings and evacuation drills save lives."};
+  const fired=appr<30,last=season==2;
+  $("stage").innerHTML=`${top()}<h2>Season ${season+1} report: ${avg}% average risk</h2>
+  <div class="evs">${evs.map(e=>`<div class="ev"><b>${esc(e.n)}</b>${esc(e.t||e.t2(all))}</div>`).join("")}${escaped?`<div class="ev bad"><b>Controlled burn escapes</b>Part of a planned burn gets out of control.</div>`:""}</div>
+  ${bars(risk)}
+  <div class="fb show ${avg<=45?"":"bad"}"><strong>Weakest area: ${worst[1].toLowerCase()}.</strong>${esc(tips[worst[0]])} Approval ${da>=0?"rose":"fell"} by ${Math.abs(da)} to ${appr}%. ${esc(notes.join(" "))}</div>
+  ${btn("nx",fired?"See what happens":last?"See your record":"Plan season "+(season+2))}`;
+  $("nx").onclick=()=>{if(fired||last)final(fired);else{season++;plan()}};hud();
+ };
+ const final=(fired)=>{
+  const overall=Math.round(hist.reduce((a,b)=>a+b,0)/hist.length);const ok=!fired&&overall<=45&&appr>=40;
+  if(ok){st.score+=100;st.got++}else{st.lives--;st.miss.push(["Fire Chief: "+R.n,"Keep the average risk at 45% or below over three seasons and approval at 40% or above"])}
+  $("stage").innerHTML=`<div class="tag">${esc(R.n)} · Final record</div><h2>${fired?"The council has replaced you":ok?"Three seasons survived":"A tough three seasons"}</h2>
+  <p class="q">Average risk by season: ${hist.map((h,i)=>`season ${i+1}: ${h}%`).join(", ")}. Final approval: ${appr}%.</p>
+  <div class="fb show ${ok?"":"bad"}"><strong>${ok?"Well managed.":"Not enough this time."}</strong>${fired?"Public approval fell below 30%. Fire chiefs need public support as well as good plans.":"Long-term measures bought early keep paying off, which frees up money for each season's short-term needs. "}The best plan depends on the region: ${esc(R.j)}</div>
+  <button class="go" id="next">${st.lives<=0?"The fire got away. Retry level":"Next"}</button>`;hud();
+  $("next").onclick=st.lives<=0?()=>intro(st.lv):advance;$("next").focus();
+ };
+ teachBar();brief();
+}
+
+function budget(t){
+ teachBar();
+ const pick=new Set();
+ const draw=()=>{
+  const spent=[...pick].reduce((n,i)=>n+t.s[i][1],0),left=t.cap-spent;
+  $("stage").innerHTML=`<div class="tag">${esc(t.tag)}</div><p class="q">${esc(t.q)}</p>
+  <div class="money"><span class="${left<0?"over":""}">$${left}m left</span><div class="bar"><div style="width:${Math.max(0,Math.min(100,spent/t.cap*100))}%"></div></div></div>
+  <div class="strats">${t.s.map((x,i)=>`<button class="st" data-i="${i}" aria-pressed="${pick.has(i)}"><span class="k"><span class="c${x[2]}">${CAT[x[2]]}</span><span>$${x[1]}m</span></span><b>${esc(x[0])}</b><small>${esc(x[4])}</small></button>`).join("")}</div>
+  <button class="go" id="run" ${left<0||!pick.size?"disabled":""}>${left<0?"Over budget: remove a strategy":"Run the fire season"}</button>`;
+  document.querySelectorAll(".st").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;pick.has(i)?pick.delete(i):pick.add(i);draw()});
+  $("run").onclick=()=>run([...pick]);
+ };
+ const run=ch=>{
+  const risk={};MEAS.forEach(([k])=>risk[k]=Math.max(15,100-ch.reduce((n,i)=>n+(t.s[i][3][k]||0),0)));
+  const avg=Math.round(MEAS.reduce((n,[k])=>n+risk[k],0)/4);
+  const cats=new Set(ch.map(i=>t.s[i][2]));
+  const ok=avg<=50&&cats.size>=3;
+  if(ok){st.score+=100;st.got++}else{st.lives--;st.miss.push(["Fire Chief plan","Cover at least three strategy types and bring the average risk to 50% or below"])}
+  const worst=MEAS.reduce((a,b)=>risk[b[0]]>risk[a[0]]?b:a);
+  const tips={ign:"Too many fires started. Prevention (bans, education, power lines) stops ignitions.",spread:"Fires spread too far. Surveillance, controlled burns and firebreaks limit spread.",homes:"Too many homes burned. Defensible space and building codes protect property.",lives:"Too many people were at risk. Warnings and evacuation drills save lives."};
+  const missing=CAT.filter((_,i)=>!cats.has(i));
+  $("stage").innerHTML=`<div class="tag">The fire season: a hot, dry August with strong winds</div>
+  <h2>${ok?"Your plan held":"The season got away from you"}</h2>
+  <p class="q">Remaining risk after your plan (lower is better). Average: ${avg}%.</p>
+  <div class="out">${MEAS.map(([k,n])=>`<div><span>${n}</span><span class="bar"><div style="width:${risk[k]}%"></div></span><b>${risk[k]}%</b></div>`).join("")}</div>
+  <div class="fb show ${ok?"":"bad"}"><strong>${ok?"A balanced plan.":"Weakest area: "+worst[1].toLowerCase()+"."}</strong>${esc(tips[worst[0]])}${missing.length?" You used no "+missing.join(" or ").toLowerCase()+" strategies.":" You used all four types of strategy."} No single strategy covers everything, which is why real fire services combine them.</div>
+  <button class="go" id="next">${st.lives<=0?"The fire got away. Retry level":"Next"}</button>`;
+  hud();
+  $("next").onclick=st.lives<=0?()=>intro(st.lv):advance;$("next").focus();
+ };
+ draw();
+}
+function bind(c,why,ans,q){
+ $("opts").onclick=e=>{
+  const b=e.target.closest(".opt");if(!b||busy)return;busy=true;
+  const ok=+b.dataset.i==c;
+  document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i==c)x.classList.add("right")});
+  if(ok){st.score+=100;st.got++}else{b.classList.add("wrong");st.lives--;st.miss.push([q,ans])}
+  const fb=$("fb");fb.className="fb show"+(ok?"":" bad");
+  fb.innerHTML=`<strong>${ok?"Correct.":"Not quite. The answer is: "+esc(ans)}</strong>${esc(why)}`;
+  hud();
+  const n=$("next");n.hidden=false;
+  if(st.lives<=0){n.textContent="The fire got away. Retry level";n.onclick=()=>intro(st.lv)}
+  else n.onclick=advance;
+  n.focus();
+ };
+}
+function advance(){
+ const t=L[st.lv].tasks[st.ti];
+ if(t.t=="sort"&&st.ci<t.cards.length-1)st.ci++;else{st.ti++;st.ci=0}
+ task();
+}
+function finish(){
+ if(!done.includes(st.lv)){done.push(st.lv);save()}
+ drawMap();hud();
+ const nx=st.lv+1<L.length;
+ $("stage").innerHTML=`<div class="tag">Level ${st.lv+1} cleared</div><h2>${st.got} of ${st.tot} correct · ${st.score} pts</h2>
+ <p class="q">You finished with ${st.lives} of 5 fire crews.</p>
+ ${st.miss.length?`<h3 style="font-size:24px;margin:8px 0">Review these</h3>${st.miss.map(m=>`<p class="evidence"><b style="color:var(--ink)">${esc(m[0])}</b><br>Answer: ${esc(m[1])}</p>`).join("")}`:`<p class="evidence">A clean run with nothing to review.</p>`}
+ <button class="go" id="again" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);margin-right:8px">Replay</button>${nx?`<button class="go" id="nx">Next level: ${L[st.lv+1].title}</button>`:`<p class="q" style="margin-top:16px">All five levels cleared. That is a wrap.</p>`}`;
+ $("again").onclick=()=>intro(st.lv);
+ if(nx)$("nx").onclick=()=>intro(st.lv+1);
+}
+function teachBar(){
+ $("teach").hidden=!teacher;$("tmode").textContent="Teacher mode: "+(teacher?"on":"off");$("tmode").setAttribute("aria-pressed",teacher);
+ if(!teacher)return;
+ const n=L[st.lv].tasks.length;
+ $("where").textContent=`Level ${st.lv+1} · section ${Math.min(st.ti+1,n)} of ${n}`;
+ $("tprev").disabled=st.ti==0&&st.ci==0;
+}
+$("tprev").onclick=()=>{if(st.ci>0)st.ci=0;else st.ti=Math.max(0,st.ti-1);task()};
+$("tnext").onclick=()=>{st.ti++;st.ci=0;task()};
+$("tmode").onclick=()=>{teacher=!teacher;try{history.replaceState(null,"",teacher?"#teacher":location.pathname+location.search)}catch(e){}drawMap();teachBar()};
+$("map").onclick=e=>{const b=e.target.closest(".lv");if(b&&!b.disabled)intro(+b.dataset.l)};
+drawMap();intro(0);
+}
+</script>
+<a href="../#hazards" id="mv16-back" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#355282;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">&larr; MV16 Geography</a>
+</body>
+</html>

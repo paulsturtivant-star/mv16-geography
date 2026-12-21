@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sustainable urban development | AQA A-level Geography</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏙️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Public+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ECF1EA; --surface:#FBFDFA; --surface-2:#DFE8DC; --ink:#14261D; --muted:#4D5F55; --line:#C3D0C5;
+  --brand:#1F5C3A; --brand-ink:#FFFFFF;
+  --natural:#4A8734; --physical:#A86E14; --social:#7A4993; --economic:#2A6294;
+  --natural-bg:#E0EDD8; --physical-bg:#F4E7D0; --social-bg:#ECE0F2; --economic-bg:#DCE8F3;
+  --ok:#2D7A4C; --ok-bg:#DCEFE2; --bad:#B03C2B; --bad-bg:#F6DEDA;
+  --river:#A9CADB; --block:#D3DDD0; --street:#ECF1EA; --focus:#D99A00;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#101A15; --surface:#18241E; --surface-2:#22312A; --ink:#E3ECE5; --muted:#A2B4A9; --line:#33453B;
+    --brand:#7BC795; --brand-ink:#0E1A13;
+    --natural:#8CC774; --physical:#E0A84E; --social:#C39BD9; --economic:#7EB3E3;
+    --natural-bg:#22351C; --physical-bg:#3A2C14; --social-bg:#33243D; --economic-bg:#1C2F42;
+    --ok:#7BD39C; --ok-bg:#1D3A28; --bad:#F08C7C; --bad-bg:#45231E;
+    --river:#2C4B5C; --block:#2A3A31; --street:#101A15; --focus:#F2C14E;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#101A15; --surface:#18241E; --surface-2:#22312A; --ink:#E3ECE5; --muted:#A2B4A9; --line:#33453B;
+  --brand:#7BC795; --brand-ink:#0E1A13;
+  --natural:#8CC774; --physical:#E0A84E; --social:#C39BD9; --economic:#7EB3E3;
+  --natural-bg:#22351C; --physical-bg:#3A2C14; --social-bg:#33243D; --economic-bg:#1C2F42;
+  --ok:#7BD39C; --ok-bg:#1D3A28; --bad:#F08C7C; --bad-bg:#45231E;
+  --river:#2C4B5C; --block:#2A3A31; --street:#101A15; --focus:#F2C14E;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{font-size:106.25%;scroll-padding-top:calc(5.5rem + env(safe-area-inset-top,0px))}
+html.board{font-size:131.25%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
+h1,h2,h3,h4{font-family:"Archivo","Arial Narrow",Arial,sans-serif;line-height:1.12;letter-spacing:-0.01em;margin:0}
+h1{font-size:clamp(2.3rem,5.4vw,3.8rem);font-weight:850;font-stretch:125%;letter-spacing:-0.025em}
+h2{font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:820;font-stretch:125%;letter-spacing:-0.02em}
+h3{font-size:1.4rem;font-weight:760;font-stretch:115%;margin-bottom:.6rem}
+h4{font-size:1.02rem;font-weight:720;font-stretch:100%;margin-bottom:.5rem}
+p{margin:0 0 .9rem}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+img,svg{max-width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:2px solid var(--brand)}
+.top-in{max-width:74rem;margin:0 auto;padding:.55rem 1.25rem;display:flex;align-items:center;gap:.75rem 1rem;flex-wrap:wrap}
+.mark{font-family:"Archivo",Arial,sans-serif;font-stretch:125%;font-weight:820;color:var(--brand);text-decoration:none;margin-right:auto;font-size:1.02rem;line-height:1.2}
+.mark small{display:block;font-family:"Public Sans",sans-serif;font-weight:500;color:var(--muted);font-size:.78rem;font-stretch:100%}
+.top nav{display:flex;gap:.2rem;flex-wrap:wrap}
+.top nav a{padding:.38rem .75rem;border-radius:.35rem;color:var(--ink);text-decoration:none;font-weight:620}
+.top nav a:hover{background:var(--surface-2)}
+.top nav a[aria-current="page"]{background:var(--brand);color:var(--brand-ink)}
+.toggle{font:inherit;font-size:.88rem;font-weight:620;padding:.35rem .7rem;border-radius:.35rem;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.toggle[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+
+main{max-width:74rem;margin:0 auto;padding:1.75rem 1.25rem 4rem}
+.view[hidden]{display:none}
+.vhead{max-width:44rem;margin-bottom:1rem}
+.vhead p{color:var(--muted);font-size:1.05rem;margin-top:.6rem}
+.prose{max-width:42rem}
+
+/* Buttons */
+.btn{font:inherit;font-weight:650;font-size:.95rem;padding:.5rem 1rem;border-radius:.35rem;border:2px solid var(--brand);background:var(--brand);color:var(--brand-ink);cursor:pointer;line-height:1.3}
+.btn.ghost{background:transparent;color:var(--brand)}
+.btn.small{padding:.25rem .65rem;font-size:.85rem}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+
+/* Home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:2.5rem;align-items:center;padding:1rem 0 2.5rem}
+.hero .spec-code{color:var(--muted);font-weight:600;margin-bottom:.6rem}
+.hero .lead{font-size:1.15rem;max-width:32rem;margin-top:1rem}
+.plan{margin:0}
+.plan svg{display:block;width:100%;height:auto;border-radius:.5rem;border:1.5px solid var(--line)}
+.plan figcaption{color:var(--muted);font-size:.88rem;margin-top:.5rem}
+.plan .blk{fill:var(--block)}
+.plan .park{fill:var(--natural-bg)}
+.plan .tree{fill:var(--natural);opacity:.55}
+.plan .river{fill:none;stroke:var(--river);stroke-width:26;stroke-linecap:round}
+.plan .dist rect{stroke-width:2.5;transition:filter .15s}
+.plan .dist:hover rect,.plan .dist:focus-visible rect{filter:brightness(.94) saturate(1.2)}
+.plan .dist:focus{outline:none}
+.plan .dist:focus-visible rect{stroke-width:5;stroke:var(--focus)}
+.plan .d-learn rect{fill:var(--natural-bg);stroke:var(--natural)}
+.plan .d-match rect{fill:var(--physical-bg);stroke:var(--physical)}
+.plan .d-quiz rect{fill:var(--social-bg);stroke:var(--social)}
+.plan .d-exam rect{fill:var(--economic-bg);stroke:var(--economic)}
+.plan .dn{font-family:"Archivo",Arial,sans-serif;font-stretch:125%;font-weight:820;font-size:25px;fill:var(--ink)}
+.plan .dd{font-family:"Public Sans",sans-serif;font-size:13px;fill:var(--muted)}
+.plan .dist{cursor:pointer}
+@media (prefers-reduced-motion:no-preference){
+  .plan .dist{animation:rise .5s ease-out both}
+  .plan .d-match{animation-delay:.12s}.plan .d-quiz{animation-delay:.24s}.plan .d-exam{animation-delay:.36s}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+.spec{border-top:2px solid var(--line);padding-top:2rem}
+.spec ul{list-style:none;padding:0;margin:1rem 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:.1rem 2rem}
+.spec li{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.spec li a{white-space:nowrap;font-weight:620}
+
+/* Learn */
+.block{padding:2.25rem 0 1rem;border-top:2px solid var(--line);scroll-margin-top:calc(5rem + env(safe-area-inset-top,0px))}
+.block:first-of-type{border-top:0}
+.hint{color:var(--muted);font-size:.95rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.75rem}
+ul.reveal{list-style:none;padding:0;margin:0;display:grid;gap:.45rem}
+ul.reveal li{background:var(--surface);border:1px solid var(--line);border-radius:.35rem;padding:.55rem .85rem;position:relative;min-height:2.6rem}
+ul.reveal li.veiled{color:transparent;cursor:pointer;user-select:none;background:repeating-linear-gradient(135deg,var(--surface-2) 0 7px,var(--surface) 7px 14px)}
+ul.reveal li.veiled *{color:transparent}
+ul.reveal li.veiled::after{content:"Tap to reveal";position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;background:var(--surface);padding:0 .35rem;border-radius:.2rem}
+.reveal-ctrl{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.6rem 0 0}
+.reveal-ctrl .count{color:var(--muted);font-size:.85rem;margin-left:.25rem}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.75rem;margin-top:.75rem}
+.term,.dim{text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:.4rem;border-radius:.4rem}
+.term{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--brand);padding:.9rem 1rem}
+.term .t-name{font-family:"Archivo",Arial,sans-serif;font-stretch:115%;font-weight:760;font-size:1.12rem}
+.t-def{display:none}
+.t-hint{color:var(--muted);font-size:.85rem}
+[aria-expanded="true"] .t-def{display:block}
+[aria-expanded="true"] .t-hint{display:none}
+.def{font-size:1.1rem;border-left:5px solid var(--brand);padding:.4rem 0 .4rem 1rem;max-width:42rem;margin:.5rem 0 1rem}
+.think{background:var(--surface);border:1px solid var(--line);border-radius:.4rem;padding:1rem 1.1rem;margin-top:1rem;max-width:46rem}
+.think > p:first-child{font-weight:650}
+.dims{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-top:.75rem}
+.dim{border:0;border-top:8px solid var(--c);background:var(--cbg);padding:1rem}
+.dim .t-name{font-family:"Archivo",Arial,sans-serif;font-stretch:125%;font-weight:820;font-size:1.3rem;color:var(--c)}
+.dim.natural{--c:var(--natural);--cbg:var(--natural-bg)}
+.dim.physical{--c:var(--physical);--cbg:var(--physical-bg)}
+.dim.social{--c:var(--social);--cbg:var(--social-bg)}
+.dim.economic{--c:var(--economic);--cbg:var(--economic-bg)}
+.sorter{background:var(--surface);border:1px solid var(--line);border-radius:.5rem;padding:1.25rem;max-width:46rem;margin-top:.75rem}
+.sorter-prog{color:var(--muted);font-size:.88rem;display:flex;justify-content:space-between}
+.sorter-card{font-family:"Archivo",Arial,sans-serif;font-stretch:110%;font-weight:700;font-size:1.3rem;line-height:1.3;min-height:3.4em;margin:.4rem 0 1rem}
+.sorter-fb{min-height:1.6em;margin:.75rem 0 0}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+details.full{margin-top:1rem;max-width:46rem}
+details.full summary{cursor:pointer;font-weight:650;color:var(--brand)}
+table.oc{width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.95rem}
+table.oc th,table.oc td{text-align:left;vertical-align:top;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+table.oc th{font-family:"Archivo",Arial,sans-serif;font-stretch:110%}
+.tablewrap{overflow-x:auto}
+
+/* Match */
+.mlayout{display:grid;grid-template-columns:19rem minmax(0,1fr);gap:1.5rem;align-items:start;margin-top:1rem}
+.tray-wrap{position:sticky;top:calc(5.5rem + env(safe-area-inset-top,0px));max-height:calc(100vh - 7rem);overflow:auto;background:var(--surface-2);border-radius:.5rem;padding:.9rem}
+.tray-wrap h3{font-size:1.05rem;margin-bottom:.5rem}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-bottom:.6rem}
+.legend span::before{content:"";display:inline-block;width:.8rem;height:.8rem;border-radius:.15rem;margin-right:.35rem;vertical-align:-.1rem;background:var(--kc)}
+.legend .k-strategy{--kc:var(--physical)}.legend .k-example{--kc:var(--economic)}
+#mTray{display:flex;flex-direction:column;gap:.45rem;min-height:4rem}
+.tray-empty{color:var(--muted);font-size:.9rem}
+.chip{display:block;padding:.45rem .7rem .45rem .75rem;border-radius:.3rem;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--kc);cursor:grab;font-size:.9rem;line-height:1.35;user-select:none;-webkit-user-select:none}
+.chip.k-strategy{--kc:var(--physical)}.chip.k-example{--kc:var(--economic)}
+.chip.sel{outline:3px solid var(--focus);outline-offset:1px}
+.mhead,.mrow{display:grid;grid-template-columns:minmax(9rem,.9fr) 1.25fr 1.05fr;gap:.5rem}
+.mhead{font-family:"Archivo",Arial,sans-serif;font-stretch:110%;font-weight:760;padding-bottom:.4rem;border-bottom:2px solid var(--ink)}
+.mrow{padding:.5rem 0;border-bottom:1px solid var(--line);align-items:stretch}
+.issue{font-weight:680;align-self:center;line-height:1.35}
+.slot{min-height:3.1rem;border:2px dashed var(--line);border-radius:.4rem;padding:.2rem;display:flex}
+.slot > .chip{flex:1}
+.slot-ph{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;text-align:left;padding:.35rem .55rem;border-radius:.3rem}
+.slot.right{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.slot.wrong{border-style:solid;border-color:var(--bad);background:var(--bad-bg)}
+.slot.missing{border-color:var(--bad)}
+.slot.over{border-color:var(--focus);border-style:solid}
+.mstatus{min-height:1.6em;font-weight:620;margin:.75rem 0}
+.note{color:var(--muted);font-size:.92rem;max-width:46rem;margin-top:1rem}
+
+/* Quiz */
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:.5rem;padding:1.5rem;max-width:48rem;margin-top:1rem}
+.qprog{display:flex;justify-content:space-between;color:var(--muted);font-size:.88rem}
+.qtext{font-size:1.45rem;font-stretch:108%;margin:.5rem 0 1.1rem;line-height:1.25}
+.opts{display:grid;gap:.5rem}
+.opt{font:inherit;text-align:left;padding:.75rem 1rem;border-radius:.4rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--brand)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);font-weight:650}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default}
+.qfb{margin-top:1rem}
+.missed{padding-left:1.2rem}
+.missed li{margin-bottom:.6rem}
+.big{font-family:"Archivo",Arial,sans-serif;font-stretch:125%;font-weight:850;font-size:3rem;line-height:1;color:var(--brand)}
+
+/* Exam */
+.qtabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+.qtab{font:inherit;font-weight:650;padding:.45rem .9rem;border-radius:.35rem;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.qtab[aria-selected="true"]{background:var(--economic);border-color:var(--economic);color:var(--surface)}
+.epanel{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--economic);border-radius:.5rem;padding:1.5rem;max-width:54rem}
+.equestion{font-family:"Archivo",Arial,sans-serif;font-stretch:108%;font-weight:720;font-size:1.4rem;line-height:1.3;margin:.25rem 0 .6rem}
+.emeta{color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
+.timer{display:flex;align-items:center;gap:.5rem;margin:1rem 0}
+.clock{font-family:"Archivo",Arial,sans-serif;font-stretch:100%;font-weight:760;font-size:1.5rem;min-width:4.2ch;font-variant-numeric:tabular-nums}
+.clock.done{color:var(--bad)}
+textarea{width:100%;min-height:13rem;font:inherit;line-height:1.6;padding:.8rem;border-radius:.4rem;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical}
+.wc{color:var(--muted);font-size:.85rem;margin-top:.25rem}
+.epanel details{border-top:1px solid var(--line);padding:.7rem 0}
+.epanel summary{cursor:pointer;font-weight:680;color:var(--brand)}
+.epanel details ul,.epanel details ol{margin:.6rem 0 0;padding-left:1.25rem}
+.epanel details li{margin-bottom:.35rem}
+.levels{display:grid;gap:.5rem;margin-top:.6rem}
+.levels div{display:grid;grid-template-columns:8.5rem 1fr;gap:.75rem}
+.levels b{font-family:"Archivo",Arial,sans-serif;font-stretch:105%}
+.checks{list-style:none;padding:0}
+.checks label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer}
+.checks input{margin-top:.35rem;width:1.05rem;height:1.05rem;accent-color:var(--brand)}
+footer{max-width:74rem;margin:0 auto;padding:1.5rem 1.25rem 3rem;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+
+@media (max-width:60rem){
+  .hero{grid-template-columns:1fr;gap:1.5rem}
+  .mlayout{grid-template-columns:1fr}
+  .tray-wrap{position:static;max-height:none}
+  #mTray{flex-direction:row;flex-wrap:wrap}
+  #mTray .chip{flex:1 1 14rem}
+  .dims{grid-template-columns:1fr 1fr}
+}
+@media (max-width:44rem){
+  .two{grid-template-columns:1fr}
+  .dims{grid-template-columns:1fr}
+  .mhead{display:none}
+  .mrow{grid-template-columns:1fr;padding:.9rem 0}
+  .issue{font-size:1.05rem}
+  .levels div{grid-template-columns:1fr;gap:.1rem}
+  .top nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .top nav a{white-space:nowrap;padding:.3rem .6rem}
+  .toggle{display:none}
+  .mark{font-size:.95rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="#home">Sustainable urban development<small>AQA A-level Geography, 3.2.2.9</small></a>
+    <nav aria-label="Sections">
+      <a href="#learn">Learn</a>
+      <a href="#match">Match</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#exam">Exam practice</a>
+    </nav>
+    <button type="button" class="toggle" id="boardBtn" aria-pressed="false">Board mode</button>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="home" class="view">
+  <div class="hero">
+    <div>
+      <p class="spec-code">Contemporary urban environments, 3.2.2.9</p>
+      <h1>Sustainable urban development</h1>
+      <p class="lead">How cities affect the environment, what makes a city sustainable and liveable, and the strategies cities use to get there.</p>
+      <div class="row"><a class="btn" href="#learn" style="text-decoration:none">Start with Learn</a><a class="btn ghost" href="#exam" style="text-decoration:none">Go to exam practice</a></div>
+    </div>
+    <figure class="plan">
+      <svg viewBox="0 0 600 380" role="group" aria-labelledby="planTitle">
+        <title id="planTitle">A city plan. Each coloured district opens a section: Learn, Match, Quiz and Exam practice.</title>
+        <rect width="600" height="380" fill="var(--street)"/>
+        <path class="river" d="M-10 352 C 110 318, 220 378, 330 350 S 520 328, 610 358"/>
+        <rect class="blk" x="410" y="20" width="80" height="90" rx="3"/>
+        <rect class="blk" x="500" y="20" width="80" height="90" rx="3"/>
+        <rect class="blk" x="20" y="240" width="110" height="80" rx="3"/>
+        <rect class="blk" x="410" y="240" width="80" height="80" rx="3"/>
+        <rect class="blk" x="500" y="240" width="80" height="80" rx="3"/>
+        <rect class="park" x="20" y="130" width="240" height="90" rx="3"/>
+        <circle class="tree" cx="52" cy="160" r="12"/><circle class="tree" cx="88" cy="188" r="15"/>
+        <circle class="tree" cx="132" cy="156" r="11"/><circle class="tree" cx="172" cy="192" r="14"/>
+        <circle class="tree" cx="214" cy="158" r="13"/><circle class="tree" cx="240" cy="198" r="9"/>
+        <circle class="tree" cx="60" cy="204" r="8"/><circle class="tree" cx="125" cy="200" r="7"/>
+        <a href="#learn" class="dist d-learn" aria-label="Learn: impacts, footprints, liveability">
+          <rect x="20" y="20" width="240" height="90" rx="3"/>
+          <text x="36" y="60" class="dn">Learn</text>
+          <text x="36" y="88" class="dd">Impacts, footprints, liveability</text>
+        </a>
+        <a href="#match" class="dist d-match" aria-label="Match: issues to strategies and case studies">
+          <rect x="280" y="20" width="110" height="200" rx="3"/>
+          <text x="294" y="60" class="dn">Match</text>
+          <text x="294" y="88" class="dd">Issues,</text>
+          <text x="294" y="106" class="dd">strategies,</text>
+          <text x="294" y="124" class="dd">case studies</text>
+        </a>
+        <a href="#quiz" class="dist d-quiz" aria-label="Quiz: key terms and examples">
+          <rect x="410" y="130" width="170" height="90" rx="3"/>
+          <text x="426" y="170" class="dn">Quiz</text>
+          <text x="426" y="198" class="dd">Key terms and examples</text>
+        </a>
+        <a href="#exam" class="dist d-exam" aria-label="Exam practice: 4, 9 and 20 markers">
+          <rect x="150" y="240" width="240" height="80" rx="3"/>
+          <text x="166" y="276" class="dn">Exam practice</text>
+          <text x="166" y="302" class="dd">4, 9 and 20 markers</text>
+        </a>
+      </svg>
+      <figcaption>Choose a district to start.</figcaption>
+    </figure>
+  </div>
+
+  <div class="spec">
+    <h2>What the specification asks you to know</h2>
+    <ul>
+      <li><span>Impact of urban areas on local and global environments</span><a href="#impacts">Learn</a></li>
+      <li><span>The ecological footprint of urban areas</span><a href="#footprint">Learn</a></li>
+      <li><span>Dimensions of sustainability: natural, physical, social and economic</span><a href="#dimensions">Learn</a></li>
+      <li><span>Nature and features of sustainable cities</span><a href="#features">Learn</a></li>
+      <li><span>The concept of liveability</span><a href="#liveability">Learn</a></li>
+      <li><span>Opportunities and challenges in developing more sustainable cities</span><a href="#opps">Learn</a></li>
+      <li><span>Strategies to develop more sustainable cities</span><a href="#match">Match</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- LEARN -->
+<section id="learn" class="view" hidden>
+  <div class="vhead">
+    <h2>Learn</h2>
+    <p>Everything starts hidden. Say or write your answer first, then reveal it.</p>
+  </div>
+
+  <div class="block" id="terms">
+    <h3>Key terms</h3>
+    <p class="hint">Define each term out loud, then tap to check.</p>
+    <div class="terms">
+      <button type="button" class="term" data-toggle aria-expanded="false">
+        <span class="t-name">Sustainable city</span>
+        <span class="t-hint">Tap to check your definition</span>
+        <span class="t-def">A city that meets the needs of the people living there now without compromising the needs of future generations, balancing the natural, physical, social and economic dimensions of sustainability.</span>
+      </button>
+      <button type="button" class="term" data-toggle aria-expanded="false">
+        <span class="t-name">Ecological footprint</span>
+        <span class="t-hint">Tap to check your definition</span>
+        <span class="t-def">The environmental resources needed to produce the goods and services an urban area uses and to manage its waste.</span>
+      </button>
+      <button type="button" class="term" data-toggle aria-expanded="false">
+        <span class="t-name">Liveability</span>
+        <span class="t-hint">Tap to check your definition</span>
+        <span class="t-def">The combination of factors that improve the quality of life of the people who live in a city.</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="block" id="impacts">
+    <h3>The impact of urban areas on the environment</h3>
+    <p class="prose">Cities affect the environment at two scales. Before revealing, list as many impacts as you can for each.</p>
+    <div class="two">
+      <div>
+        <h4>Local</h4>
+        <ul class="reveal" data-reveal>
+          <li>Competition for land and urban sprawl</li>
+          <li>Consumption of water, food and energy</li>
+          <li>Air quality</li>
+          <li>Vehicle use and traffic congestion</li>
+          <li>Consumption of goods</li>
+          <li>Disposal of waste</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Global</h4>
+        <ul class="reveal" data-reveal>
+          <li>Urban areas are a major contributor to climate change, producing around <strong>75% of global greenhouse gases</strong> (UNEP)</li>
+          <li>Major cities are hubs for global trade, migration and tourism, which increases the impact of transport and transport networks around the world</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="block" id="footprint">
+    <h3>Ecological footprint</h3>
+    <p class="def">The ecological footprint of an urban area is the environmental resources needed to produce its goods and services and to manage its waste.</p>
+    <p class="prose">Ecological footprints are higher in cities in HDEs than in cities in LDEs.</p>
+    <div class="think">
+      <p>Why might a city in an HDE have a larger ecological footprint than a city in an LDE?</p>
+      <ul class="reveal" data-reveal>
+        <li>Residents consume more goods, food and energy per person</li>
+        <li>Higher car ownership and more travel, including flights</li>
+        <li>More waste is produced, so more resources are needed to manage it</li>
+        <li>Goods and food are imported through global trade, so the city draws on resources far beyond its boundary</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="block" id="dimensions">
+    <h3>Sustainability in the urban environment</h3>
+    <p class="prose">Urban sustainability has four dimensions. Name what each one covers, then tap to check.</p>
+    <div class="dims">
+      <button type="button" class="dim natural" data-toggle aria-expanded="false">
+        <span class="t-name">Natural</span>
+        <span class="t-hint">Tap to check</span>
+        <span class="t-def">Management of the environment, resources and waste.</span>
+      </button>
+      <button type="button" class="dim physical" data-toggle aria-expanded="false">
+        <span class="t-name">Physical</span>
+        <span class="t-hint">Tap to check</span>
+        <span class="t-def">Provision of resources to support urban residents, including adequate, affordable and safe housing, food, water and energy.</span>
+      </button>
+      <button type="button" class="dim social" data-toggle aria-expanded="false">
+        <span class="t-name">Social</span>
+        <span class="t-hint">Tap to check</span>
+        <span class="t-def">Quality of life of urban residents, including access to health and education services, and inclusive, respectful communities that are safe, secure and politically stable.</span>
+      </button>
+      <button type="button" class="dim economic" data-toggle aria-expanded="false">
+        <span class="t-name">Economic</span>
+        <span class="t-hint">Tap to check</span>
+        <span class="t-def">Capacity for economic growth without long-term negative effects. Available employment, low inequality and opportunities for social mobility.</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="block" id="features">
+    <h3>Nature and features of sustainable cities</h3>
+    <p class="prose">Imagine you are planning a new sustainable city. What would you build in? Aim for at least six features before revealing.</p>
+    <ul class="reveal" data-reveal style="max-width:46rem">
+      <li>An urban boundary to prevent urban sprawl and encourage brownfield development</li>
+      <li>Integrated transport, increasing networks and capacity to meet demand and reduce car use</li>
+      <li>Increased cycling and walking</li>
+      <li>Mixed land use of commercial and residential</li>
+      <li>Pedestrian friendly, with small street blocks and public green space</li>
+      <li>Energy efficient buildings</li>
+      <li>Renewable energy use</li>
+      <li>Green waste disposal</li>
+      <li>Increased efficiency of water collection and use</li>
+    </ul>
+  </div>
+
+  <div class="block" id="liveability">
+    <h3>Liveability</h3>
+    <p class="def">A sustainable city should improve the quality of life of those who live there. The combination of factors that does this is called liveability.</p>
+    <p class="prose">There are seven factors. How many can you name?</p>
+    <ul class="reveal" data-reveal style="max-width:46rem">
+      <li>Quality of the built and natural environment</li>
+      <li>Economic prosperity</li>
+      <li>Social stability and equality</li>
+      <li>Educational opportunities</li>
+      <li>Quality of health</li>
+      <li>Access to local services</li>
+      <li>Cultural, entertainment and leisure opportunities</li>
+    </ul>
+    <div class="think">
+      <p>Link it: which liveability factors overlap with the four dimensions of sustainability?</p>
+      <ul class="reveal" data-reveal>
+        <li>Quality of the built and natural environment links to the <strong>natural</strong> and <strong>physical</strong> dimensions</li>
+        <li>Economic prosperity links to the <strong>economic</strong> dimension</li>
+        <li>Social stability and equality, education and health link to the <strong>social</strong> dimension</li>
+        <li>So a more liveable city is usually a more sustainable one: the two ideas overlap rather than compete</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="block" id="opps">
+    <h3>Opportunities and challenges</h3>
+    <p class="prose">Developing more sustainable cities brings opportunities and challenges. Sort each statement.</p>
+    <div class="sorter" id="sorter">
+      <p class="sorter-prog"><span id="sProg"></span><span id="sScore"></span></p>
+      <p class="sorter-card" id="sCard" aria-live="polite"></p>
+      <div class="row" id="sBtns">
+        <button type="button" class="btn" data-c="o">Opportunity</button>
+        <button type="button" class="btn" data-c="c">Challenge</button>
+      </div>
+      <p class="sorter-fb" id="sFb" aria-live="polite"></p>
+    </div>
+    <details class="full">
+      <summary>Show the full list</summary>
+      <div class="tablewrap">
+        <table class="oc">
+          <thead><tr><th scope="col">Opportunities</th><th scope="col">Challenges</th></tr></thead>
+          <tbody id="ocBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- MATCH -->
+<section id="match" class="view" hidden>
+  <div class="vhead">
+    <h2>Match</h2>
+    <p>Each issue needs one strategy and one case study. Pick a card, then pick the box it belongs in. On a computer you can also drag. Tap a placed card to send it back.</p>
+  </div>
+  <div class="row">
+    <button type="button" class="btn" id="mCheck">Check answers</button>
+    <button type="button" class="btn ghost" id="mShow">Show answers</button>
+    <button type="button" class="btn ghost" id="mReset">Reset</button>
+  </div>
+  <p class="mstatus" id="mStatus" aria-live="polite"></p>
+  <div class="mlayout">
+    <div class="tray-wrap" id="mTrayWrap">
+      <h3>Cards</h3>
+      <div class="legend"><span class="k-strategy">Strategy</span><span class="k-example">Case study</span></div>
+      <div id="mTray"></div>
+    </div>
+    <div>
+      <div class="mhead"><span>Issue</span><span>Strategy</span><span>Case study</span></div>
+      <div id="mBoard"></div>
+      <p class="note">Some strategies tackle more than one issue. Hamburg’s green roofs reduce the impact of natural hazards, but they also help to cool the city. In an exam, explain the link you are making rather than assuming the examiner will see it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="view" hidden>
+  <div class="vhead">
+    <h2>Quiz</h2>
+    <p>Retrieval practice on key terms, dimensions, strategies and case studies. Questions and options shuffle every time.</p>
+  </div>
+  <div class="quiz" id="qArea"></div>
+</section>
+
+<!-- EXAM -->
+<section id="exam" class="view" hidden>
+  <div class="vhead">
+    <h2>Exam practice</h2>
+    <p>Paper 2, Section C style questions. Plan, write against the clock, then mark your answer using the guidance. Your answers save on this device.</p>
+  </div>
+  <div class="qtabs" role="tablist" id="eTabs"></div>
+  <div class="epanel" role="tabpanel" id="ePanel"></div>
+</section>
+</main>
+
+<footer>Built from the AQA A-level Geography 9.9 Sustainable urban development knowledge page. Quiz scores and exam answers are saved in this browser only.</footer>
+
+<script>
+(function(){
+"use strict";
+var store={
+  get:function(k,d){try{var v=localStorage.getItem("sud-"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set:function(k,v){try{localStorage.setItem("sud-"+k,JSON.stringify(v))}catch(e){}}
+};
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+
+/* ---------- Router ---------- */
+var views=$$(".view");
+function route(){
+  var h=(location.hash||"#home").slice(1)||"home";
+  var target=document.getElementById(h);
+  var view=null;
+  if(target){view=target.classList.contains("view")?target:target.closest(".view")}
+  if(!view){view=$("#home");target=null}
+  views.forEach(function(v){v.hidden=(v!==view)});
+  $$(".top nav a").forEach(function(a){
+    if(a.getAttribute("href")==="#"+view.id){a.setAttribute("aria-current","page")}else{a.removeAttribute("aria-current")}
+  });
+  if(target&&target!==view){target.scrollIntoView({block:"start"})}else{window.scrollTo(0,0);setTimeout(function(){window.scrollTo(0,0)},0)}
+  if(view.id==="exam"){stopTimer()}
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- Board mode ---------- */
+var boardBtn=$("#boardBtn");
+function setBoard(on){document.documentElement.classList.toggle("board",on);boardBtn.setAttribute("aria-pressed",on?"true":"false");store.set("board",on)}
+setBoard(!!store.get("board",false));
+boardBtn.addEventListener("click",function(){setBoard(!document.documentElement.classList.contains("board"))});
+
+/* ---------- Toggles ---------- */
+$$("[data-toggle]").forEach(function(b){
+  b.addEventListener("click",function(){b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")==="true"?"false":"true")});
+});
+
+/* ---------- Reveal lists ---------- */
+$$("[data-reveal]").forEach(function(list){
+  var items=$$(":scope > li",list);
+  var ctr=document.createElement("div");
+  ctr.className="reveal-ctrl";
+  ctr.innerHTML='<button type="button" class="btn small" data-a="next">Reveal next</button><button type="button" class="btn small ghost" data-a="all">Reveal all</button><button type="button" class="btn small ghost" data-a="hide">Hide all</button><span class="count" aria-live="polite"></span>';
+  list.parentNode.insertBefore(ctr,list.nextSibling);
+  function upd(){
+    var n=items.filter(function(i){return !i.classList.contains("veiled")}).length;
+    ctr.querySelector(".count").textContent=n+" of "+items.length+" shown";
+    ctr.querySelector('[data-a="next"]').disabled=(n===items.length);
+  }
+  function show(i){i.classList.remove("veiled");i.removeAttribute("tabindex");i.removeAttribute("role");i.removeAttribute("aria-label")}
+  function hide(i){i.classList.add("veiled");i.setAttribute("tabindex","0");i.setAttribute("role","button");i.setAttribute("aria-label","Hidden item. Press to reveal.")}
+  ctr.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;var a=b.dataset.a;
+    if(a==="next"){var i=items.filter(function(x){return x.classList.contains("veiled")})[0];if(i)show(i)}
+    if(a==="all")items.forEach(show);
+    if(a==="hide")items.forEach(hide);
+    upd();
+  });
+  items.forEach(function(i){
+    i.addEventListener("click",function(){if(i.classList.contains("veiled")){show(i);upd()}});
+    i.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&i.classList.contains("veiled")){e.preventDefault();show(i);upd()}});
+  });
+  items.forEach(hide);upd();
+});
+
+/* ---------- Opportunities / challenges sorter ---------- */
+var OPPS=[
+  "More efficient and cost-effective services and utility provision in more densely populated areas",
+  "Increased awareness of the value of a sustainable approach",
+  "Technological innovation and implementation"
+];
+var CHALL=[
+  "Rapid urban population growth in EMEs and LDEs",
+  "Decline of urban centres in HDEs",
+  "Complex planning regulations",
+  "Updating infrastructure in older or rapidly growing cities",
+  "Long-term political strategies are needed",
+  "Involving a range of stakeholders: different scales of government, businesses, communities and NGOs",
+  "Rise in economic and social inequality",
+  "Increased impact of globalisation: migration and the influence of TNCs",
+  "Climate change",
+  "Natural disaster risks"
+];
+(function(){
+  var rows="";
+  for(var i=0;i<CHALL.length;i++){rows+="<tr><td>"+(OPPS[i]?esc(OPPS[i]):"")+"</td><td>"+esc(CHALL[i])+"</td></tr>"}
+  $("#ocBody").innerHTML=rows;
+})();
+var sDeck,sI,sScore,sWaiting;
+var sCard=$("#sCard"),sFb=$("#sFb"),sBtns=$("#sBtns");
+function sStart(){
+  sDeck=shuffle(OPPS.map(function(t){return {t:t,c:"o"}}).concat(CHALL.map(function(t){return {t:t,c:"c"}})));
+  sI=0;sScore=0;sWaiting=false;sShow();
+}
+function sShow(){
+  $("#sProg").textContent="Statement "+(sI+1)+" of "+sDeck.length;
+  $("#sScore").textContent="Correct: "+sScore;
+  sCard.textContent=sDeck[sI].t;
+  sFb.innerHTML="";
+  sBtns.innerHTML='<button type="button" class="btn" data-c="o">Opportunity</button><button type="button" class="btn" data-c="c">Challenge</button>';
+}
+sBtns.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.next!==undefined){
+    sI++;
+    if(sI>=sDeck.length){
+      $("#sProg").textContent="Finished";
+      $("#sScore").textContent="";
+      sCard.textContent="You sorted "+sScore+" of "+sDeck.length+" correctly.";
+      sFb.textContent="Notice how many more challenges there are than opportunities. That imbalance is useful in an evaluative answer.";
+      sBtns.innerHTML='<button type="button" class="btn" data-restart>Sort again</button>';
+      return;
+    }
+    sShow();return;
+  }
+  if(b.dataset.restart!==undefined){sStart();return}
+  var card=sDeck[sI];var ok=b.dataset.c===card.c;
+  if(ok)sScore++;
+  $("#sScore").textContent="Correct: "+sScore;
+  sFb.innerHTML=ok?'<span class="good">Correct.</span> This is '+(card.c==="o"?"an opportunity.":"a challenge."):'<span class="bad">Not quite.</span> This is '+(card.c==="o"?"an opportunity.":"a challenge.");
+  sBtns.innerHTML='<button type="button" class="btn" data-next>'+(sI===sDeck.length-1?"See score":"Next statement")+"</button>";
+  sBtns.querySelector("button").focus({preventScroll:true});
+});
+sStart();
+
+/* ---------- Match ---------- */
+var ISSUES=[
+  {issue:"Reducing vehicle traffic",strategy:"Vehicle users pay to enter urban areas",example:"London congestion charge"},
+  {issue:"Increasing energy efficiency in buildings",strategy:"Improving insulation and reducing heating and air-conditioning needs",example:"BedZED development, Hackbridge, London"},
+  {issue:"Increasing renewable energy",strategy:"Increasing use of solar, wind and biomass",example:"London Community Energy Fund"},
+  {issue:"Increasing water use efficiency",strategy:"Reducing water usage and increasing greywater capacity",example:"Oceanhamnen, Helsingborg: new circular sewer system"},
+  {issue:"Improving recycling and waste disposal",strategy:"Increasing the amount of products reused and recycled; reducing waste incineration and landfill",example:"Singapore waste minimisation and recycling programmes"},
+  {issue:"Increasing green space",strategy:"Access to open, biodiverse spaces",example:"Queen Elizabeth Olympic Park, London"},
+  {issue:"Liveable communities",strategy:"All community facilities and services within walking or cycling distance",example:"10-minute town concept"},
+  {issue:"Risk of damage from natural hazards and climate change",strategy:"Reducing the impact of natural hazards",example:"Hamburg green roofs"},
+  {issue:"Urban heat island effect",strategy:"Reducing urban temperatures",example:"Melbourne Urban Forest Fund"},
+  {issue:"Improving food security and reducing food miles",strategy:"Increasing food production within urban spaces",example:"New York roof and urban farms"}
+];
+var cards=[];
+ISSUES.forEach(function(r,i){cards.push({id:"s"+i,kind:"strategy",text:r.strategy,ans:i});cards.push({id:"e"+i,kind:"example",text:r.example,ans:i})});
+var byId={};cards.forEach(function(c){byId[c.id]=c});
+var mOrder,mPlace,mSel,mChecked;
+var mBoard=$("#mBoard"),mTray=$("#mTray"),mStatus=$("#mStatus");
+function kindName(k){return k==="strategy"?"Strategy":"Case study"}
+function say(t){mStatus.textContent=t}
+function mResetState(){mOrder=shuffle(cards.map(function(c){return c.id}));mPlace={};mSel=null;mChecked=false}
+function chipHTML(c){
+  return '<div class="chip k-'+c.kind+(mSel===c.id?" sel":"")+'" draggable="true" tabindex="0" role="button" data-card="'+c.id+'" aria-pressed="'+(mSel===c.id)+'"><span class="sr">'+kindName(c.kind)+": </span>"+esc(c.text)+"</div>";
+}
+function placed(){var s={};for(var k in mPlace){s[mPlace[k]]=true}return s}
+function renderMatch(){
+  var used=placed();
+  var left=mOrder.filter(function(id){return !used[id]});
+  mTray.innerHTML=left.length?left.map(function(id){return chipHTML(byId[id])}).join(""):'<p class="tray-empty">All cards placed. Check your answers.</p>';
+  mBoard.innerHTML=ISSUES.map(function(r,i){
+    function cell(kind){
+      var key=kind+"-"+i,cid=mPlace[key],cls="slot k-"+kind;
+      if(mChecked){cls+=cid?(byId[cid].ans===i?" right":" wrong"):" missing"}
+      var inner=cid?chipHTML(byId[cid]):'<button type="button" class="slot-ph" aria-label="Empty '+kindName(kind).toLowerCase()+" box for "+esc(r.issue)+'">'+kindName(kind)+"</button>";
+      return '<div class="'+cls+'" data-slot="'+key+'">'+inner+"</div>";
+    }
+    return '<div class="mrow"><div class="issue">'+esc(r.issue)+"</div>"+cell("strategy")+cell("example")+"</div>";
+  }).join("");
+}
+function placeInto(key,id){
+  var kind=key.split("-")[0],c=byId[id];
+  if(c.kind!==kind){say(c.kind==="strategy"?"That’s a strategy card. Put it in a Strategy box.":"That’s a case study card. Put it in a Case study box.");return}
+  for(var k in mPlace){if(mPlace[k]===id)delete mPlace[k]}
+  mPlace[key]=id;mSel=null;mChecked=false;say("");
+}
+function unplace(id){for(var k in mPlace){if(mPlace[k]===id)delete mPlace[k]}mChecked=false}
+var matchEl=$("#match");
+function handleActivate(target){
+  var chip=target.closest(".chip"),slot=target.closest(".slot");
+  if(chip){
+    var id=chip.dataset.card;
+    if(slot){
+      if(mSel&&mSel!==id){placeInto(slot.dataset.slot,mSel)}
+      else{unplace(id);mSel=null;say("Card sent back to the deck.")}
+    }else{
+      mSel=(mSel===id)?null:id;
+      say(mSel?"Card selected. Now choose a "+kindName(byId[id].kind)+" box.":"");
+    }
+    renderMatch();return true;
+  }
+  if(slot){
+    if(mSel){placeInto(slot.dataset.slot,mSel)}else{say("Pick a card first.")}
+    renderMatch();return true;
+  }
+  return false;
+}
+matchEl.addEventListener("click",function(e){if(e.target.closest("#mBoard, #mTray"))handleActivate(e.target)});
+matchEl.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("chip")){e.preventDefault();var id=e.target.dataset.card;handleActivate(e.target);var again=matchEl.querySelector('[data-card="'+id+'"]');if(again)again.focus()}
+});
+matchEl.addEventListener("dragstart",function(e){
+  var c=e.target.closest&&e.target.closest(".chip");if(!c)return;
+  e.dataTransfer.setData("text/plain",c.dataset.card);e.dataTransfer.effectAllowed="move";
+});
+matchEl.addEventListener("dragover",function(e){
+  var s=e.target.closest&&e.target.closest(".slot, #mTrayWrap");
+  if(s){e.preventDefault();e.dataTransfer.dropEffect="move";$$(".slot.over").forEach(function(x){if(x!==s)x.classList.remove("over")});if(s.classList.contains("slot"))s.classList.add("over")}
+});
+matchEl.addEventListener("dragleave",function(e){var s=e.target.closest&&e.target.closest(".slot");if(s&&!s.contains(e.relatedTarget))s.classList.remove("over")});
+matchEl.addEventListener("drop",function(e){
+  var id=e.dataTransfer.getData("text/plain");if(!byId[id])return;
+  e.preventDefault();
+  var s=e.target.closest(".slot");
+  if(s){placeInto(s.dataset.slot,id)}else if(e.target.closest("#mTrayWrap")){unplace(id)}
+  mSel=null;renderMatch();
+});
+$("#mCheck").addEventListener("click",function(){
+  mChecked=true;var n=0;
+  for(var k in mPlace){if(byId[mPlace[k]].ans===+k.split("-")[1])n++}
+  var filled=Object.keys(mPlace).length;
+  say(n===20?"20 of 20 correct. Every card is in the right place.":n+" of 20 correct."+(filled<20?" "+(20-filled)+" boxes are still empty.":" Move the cards in red boxes and check again."));
+  renderMatch();
+});
+$("#mShow").addEventListener("click",function(){
+  mPlace={};ISSUES.forEach(function(r,i){mPlace["strategy-"+i]="s"+i;mPlace["example-"+i]="e"+i});
+  mSel=null;mChecked=true;say("Answers shown. Reset to try again.");renderMatch();
+});
+$("#mReset").addEventListener("click",function(){mResetState();say("Cards shuffled. Start again.");renderMatch()});
+mResetState();renderMatch();
+
+/* ---------- Quiz ---------- */
+var QUIZ=[
+  {q:"Urban areas produce around what share of global greenhouse gas emissions, according to UNEP?",a:["Around 75%","Around 25%","Around 50%","Around 90%"],why:"Urban areas are a major contributor to climate change, producing around 75% of global greenhouse gases."},
+  {q:"What does the ecological footprint of an urban area measure?",a:["The environmental resources needed to produce its goods and services and manage its waste","The land area covered by its buildings and roads","The carbon dioxide emitted by its transport network","The amount of green space available per resident"],why:"It covers both what the city consumes and the resources needed to deal with its waste."},
+  {q:"Ecological footprints are generally higher in cities in…",a:["HDEs","LDEs","EMEs","There is no clear difference"],why:"Higher consumption of goods, energy and travel in HDE cities increases their footprint."},
+  {q:"Which dimension of sustainability covers management of the environment, resources and waste?",a:["Natural","Physical","Social","Economic"],why:"The natural dimension is about managing the environment, resources and waste."},
+  {q:"Adequate, affordable and safe housing, food, water and energy belong to which dimension of sustainability?",a:["Physical","Natural","Social","Economic"],why:"The physical dimension is the provision of resources to support urban residents."},
+  {q:"Access to health and education, inclusive communities and political stability belong to which dimension?",a:["Social","Physical","Natural","Economic"],why:"The social dimension is about the quality of life of urban residents."},
+  {q:"Growth without long-term negative effects, low inequality and social mobility belong to which dimension?",a:["Economic","Social","Physical","Natural"],why:"The economic dimension is the capacity for growth without long-term negative effects."},
+  {q:"What is the term for the combination of factors that improve the quality of life of people living in a city?",a:["Liveability","Sustainability","Ecological footprint","Urban resilience"],why:"Liveability is the combination of factors that improve residents’ quality of life."},
+  {q:"The London congestion charge is a strategy to…",a:["Reduce vehicle traffic","Increase renewable energy","Improve recycling and waste disposal","Reduce the urban heat island effect"],why:"Vehicle users pay to enter the zone, which discourages car use."},
+  {q:"BedZED in Hackbridge, London, is an example of…",a:["Increasing energy efficiency in buildings","Increasing water use efficiency","Increasing food production in urban spaces","Reducing vehicle traffic"],why:"Better insulation reduces heating and air-conditioning needs."},
+  {q:"Oceanhamnen in Helsingborg uses a new circular sewer system to…",a:["Increase water use efficiency","Reduce air pollution","Increase green space","Reduce the risk from natural hazards"],why:"It reduces water usage and increases greywater capacity."},
+  {q:"Which issue does Melbourne’s Urban Forest Fund address?",a:["The urban heat island effect","Traffic congestion","Food miles","Waste going to landfill"],why:"More trees reduce urban temperatures."},
+  {q:"What is the aim of the 10-minute town concept?",a:["All community facilities and services are within walking or cycling distance","Every resident lives within 10 minutes of a motorway","No car commute takes more than 10 minutes","Buses run at least every 10 minutes"],why:"It creates liveable communities and reduces the need to drive."},
+  {q:"Which of these is an opportunity, rather than a challenge, in developing more sustainable cities?",a:["More efficient, cost-effective services in densely populated areas","Complex planning regulations","Rapid urban population growth","Rise in economic and social inequality"],why:"Density makes services and utilities cheaper and more efficient to provide."},
+  {q:"Why does a sustainable city set an urban boundary?",a:["To prevent urban sprawl and encourage brownfield development","To limit the number of people who can move in","To stop businesses locating in the city centre","To protect farmland inside the city"],why:"A boundary stops outward growth and pushes development onto brownfield land."},
+  {q:"Hamburg’s green roofs are a strategy to…",a:["Reduce the risk of damage from natural hazards and climate change","Increase recycling","Reduce vehicle traffic","Improve access to education"],why:"Green roofs reduce the impact of natural hazards. They also help to cool the city."},
+  {q:"Which challenge in developing sustainable cities is linked most to HDEs?",a:["Decline of urban centres","Rapid urban population growth","Building new cities from scratch","A complete lack of planning rules"],why:"Rapid growth is the main pressure in EMEs and LDEs. HDE cities more often face declining urban centres."},
+  {q:"Singapore’s waste minimisation and recycling programmes aim to…",a:["Increase reuse and recycling and reduce incineration and landfill","Increase the energy produced by burning waste","Export waste to other countries","Reduce household water use"],why:"The strategy is to increase what can be reused and recycled and reduce incineration and landfill."},
+  {q:"Which London site is an example of increasing access to open, biodiverse green space?",a:["Queen Elizabeth Olympic Park","BedZED, Hackbridge","The congestion charge zone","The London Community Energy Fund"],why:"Queen Elizabeth Olympic Park gives access to open, biodiverse space."},
+  {q:"New York’s roof and urban farms help to…",a:["Improve food security and reduce food miles","Reduce traffic congestion","Increase greywater capacity","Reduce inequality"],why:"Growing food within the city cuts the distance it travels and improves food security."}
+];
+var qArea=$("#qArea"),qz={set:[],i:0,score:0,missed:[],answered:false};
+function qStartScreen(){
+  var best=store.get("best",null);
+  qArea.innerHTML='<h3 class="qtext" style="margin-top:0">Choose a quiz length</h3><p class="hint">'+(best?"Your best so far: "+best.s+" of "+best.n+".":"No score saved yet on this device.")+'</p><div class="row"><button type="button" class="btn" data-start="10">Quick 10</button><button type="button" class="btn ghost" data-start="'+QUIZ.length+'">All '+QUIZ.length+" questions</button></div>";
+}
+function qStart(n){
+  qz.set=shuffle(QUIZ).slice(0,n).map(function(q){return {q:q.q,why:q.why,a:q.a[0],opts:shuffle(q.a.map(function(t,k){return {t:t,ok:k===0}}))}});
+  qz.i=0;qz.score=0;qz.missed=[];qShow();
+}
+function qShow(){
+  var q=qz.set[qz.i];qz.answered=false;
+  qArea.innerHTML='<p class="qprog"><span>Question '+(qz.i+1)+" of "+qz.set.length+"</span><span>Score "+qz.score+'</span></p><h3 class="qtext">'+esc(q.q)+'</h3><div class="opts">'+q.opts.map(function(o,k){return '<button type="button" class="opt" data-k="'+k+'">'+esc(o.t)+"</button>"}).join("")+'</div><div class="qfb" aria-live="polite"></div>';
+}
+function qResults(){
+  var n=qz.set.length,s=qz.score,best=store.get("best",null);
+  if(!best||s/n>best.s/best.n||(s/n===best.s/best.n&&n>best.n)){store.set("best",{s:s,n:n})}
+  var html='<p class="big">'+s+"/"+n+'</p><p>'+(s===n?"Full marks.":s>=n*0.7?"Strong retrieval. Review the ones you missed.":"Worth another go. Revisit Learn and Match, then try again.")+"</p>";
+  if(qz.missed.length){html+='<h4>Review these</h4><ol class="missed">'+qz.missed.map(function(q){return "<li>"+esc(q.q)+"<br><strong>"+esc(q.a)+"</strong></li>"}).join("")+"</ol>"}
+  html+='<div class="row"><button type="button" class="btn" data-start="10">Quick 10</button><button type="button" class="btn ghost" data-start="'+QUIZ.length+'">All '+QUIZ.length+" questions</button></div>";
+  qArea.innerHTML=html;
+}
+qArea.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.start){qStart(+b.dataset.start);return}
+  if(b.dataset.next!==undefined){qz.i++;if(qz.i>=qz.set.length){qResults()}else{qShow()}return}
+  if(b.classList.contains("opt")&&!qz.answered){
+    qz.answered=true;var q=qz.set[qz.i],o=q.opts[+b.dataset.k];
+    if(o.ok){qz.score++}else{qz.missed.push(q)}
+    $$(".opt",qArea).forEach(function(x){x.disabled=true;var oo=q.opts[+x.dataset.k];if(oo.ok)x.classList.add("right");else if(x===b)x.classList.add("wrong")});
+    var last=qz.i===qz.set.length-1;
+    $(".qprog span:last-child",qArea).textContent="Score "+qz.score;
+    $(".qfb",qArea).innerHTML="<p>"+(o.ok?'<span class="good">Correct.</span> ':'<span class="bad">Not quite.</span> ')+esc(q.why)+'</p><button type="button" class="btn" data-next>'+(last?"See results":"Next question")+"</button>";
+    $(".qfb button",qArea).focus({preventScroll:true});
+  }
+});
+qStartScreen();
+
+/* ---------- Exam ---------- */
+var L9=[["Level 3 (7–9)","Detailed, accurate knowledge of the challenges. A clear, well-supported assessment of how significant they are, leading to a justified conclusion."],["Level 2 (4–6)","Clear knowledge of some challenges. Some assessment, though not always supported. A conclusion may be implied rather than stated."],["Level 1 (1–3)","Basic knowledge, mostly listing challenges. Little or no assessment."]];
+var L20=[["Level 4 (16–20)","Detailed, accurate knowledge across the topic. Thorough evaluation supported by well-chosen evidence and examples. A coherent argument with a substantiated conclusion."],["Level 3 (11–15)","Clear knowledge. Clear evaluation with some supporting evidence. A reasoned conclusion."],["Level 2 (6–10)","Some relevant knowledge. Partial evaluation that is not always supported. Conclusion limited or loosely linked to the argument."],["Level 1 (1–5)","Basic knowledge with little evaluation. Little or no conclusion."]];
+var CHECK_EXT=["Defined the key terms early","Used named examples from the strategies table","Made judgements throughout, not only in the conclusion","Considered how context changes the answer (HDE, EME, LDE)","Reached a clear, supported conclusion"];
+var EXAM=[
+  {id:"q1",tab:"4 marks: footprint",marks:4,q:"Outline the concept of an ecological footprint.",ao:"AO1: 4 marks",
+   guide:"Point marked. 1 mark for each valid point, with further credit for developing a point, for example by explaining why it applies or adding an example.",
+   ao1:["The environmental resources needed to produce the goods and services an urban area uses","Includes the resources needed to manage the city’s waste","Reflects demand for land, water, food and energy","Footprints are higher in cities in HDEs than in LDEs, linked to higher consumption","A city’s footprint reaches far beyond its boundary because resources are imported through global trade"],
+   checks:["Gave a clear definition","Made at least four separate points","Developed a point with an explanation or example"]},
+  {id:"q2",tab:"4 marks: dimensions",marks:4,q:"Outline the four dimensions of urban sustainability.",ao:"AO1: 4 marks",
+   guide:"Point marked. 1 mark for each dimension accurately outlined. Naming a dimension without saying what it involves is unlikely to earn credit.",
+   ao1:["Natural: management of the environment, resources and waste","Physical: provision of adequate, affordable and safe housing, food, water and energy","Social: quality of life, including access to health and education, and inclusive, safe and politically stable communities","Economic: capacity for growth without long-term negative effects, with employment, low inequality and social mobility"],
+   checks:["Named all four dimensions","Outlined what each one involves","Kept each point short and precise"]},
+  {id:"q3",tab:"9 marks: challenges",marks:9,q:"Assess the challenges of developing more sustainable cities.",ao:"AO1: 4 marks, AO2: 5 marks",
+   levels:L9,
+   ao1:["Rapid urban population growth in EMEs and LDEs","Decline of urban centres in HDEs","Complex planning regulations","Updating infrastructure in older or rapidly growing cities","The need for long-term political strategies","Involving many stakeholders: different scales of government, businesses, communities and NGOs","Rising economic and social inequality","Globalisation: migration and the influence of TNCs","Climate change and natural disaster risks"],
+   ao2:["The challenges differ with level of development: growth pressures in EME and LDE cities, decline in HDE cities","Short political cycles clash with the long-term strategies sustainability needs","Some challenges, such as climate change, are global and partly beyond a city’s control, though cities can adapt (Hamburg green roofs, Melbourne Urban Forest Fund)","Opportunities offset some challenges: density makes services more efficient, awareness is rising and technology is improving","A judgement on which challenge is most significant and why"],
+   plan:["Introduction: define a sustainable city and its four dimensions. Set out your line of argument, for example that governance is the biggest challenge.","Demographic pressure: rapid growth in EME and LDE cities against declining urban centres in HDEs. Assess how the challenge changes with development.","Governance: complex planning regulations, many stakeholders and the need for long-term political strategies. Assess the clash with short political cycles.","Global forces: climate change, natural disaster risk and globalisation. Assess what cities can and cannot control, using Hamburg and Melbourne.","Counterpoint: the opportunities. Density, awareness and technology make some challenges more manageable.","Conclusion: a clear judgement on which challenge matters most, linked back to your line of argument."],
+   checks:CHECK_EXT},
+  {id:"q4",tab:"20 marks: liveability",marks:20,q:"“Improving liveability is more important than environmental sustainability when developing cities.” To what extent do you agree with this view?",ao:"AO1: 10 marks, AO2: 10 marks",
+   levels:L20,
+   ao1:["Liveability: the combination of factors that improve quality of life, such as health, education, economic prosperity, social stability and access to services","The four dimensions of sustainability: natural, physical, social and economic","Urban areas produce around 75% of global greenhouse gases and have large ecological footprints, especially in HDEs","Strategies such as the 10-minute town, Queen Elizabeth Olympic Park, BedZED, the London congestion charge, Melbourne Urban Forest Fund and Hamburg green roofs"],
+   ao2:["Agree: people judge a city by their daily quality of life, and liveable cities attract residents and investment","Disagree: climate change, heat and hazard risk threaten liveability in the long term, so environmental sustainability protects it","Many strategies deliver both: green space and urban forests improve wellbeing and lower temperatures; the 10-minute town improves access and reduces car use","Context matters: in fast-growing EME and LDE cities, physical needs such as housing and water may come first","The view sets up a false choice: liveability overlaps with the social and economic dimensions, so the two are interdependent","A substantiated conclusion on the extent of agreement"],
+   plan:["Introduction: define liveability and environmental sustainability. State your line, for example that they are interdependent but environmental sustainability is the precondition for long-term liveability.","The case for liveability: quality of life factors, the 10-minute town, attracting residents and investment.","The case for environmental sustainability: 75% of greenhouse gases, ecological footprints, climate change and hazard risk.","Strategies that deliver both: Queen Elizabeth Olympic Park, Melbourne Urban Forest Fund, Hamburg green roofs, the congestion charge.","Context: how priorities differ between HDE cities and fast-growing EME and LDE cities.","Conclusion: a clear judgement on the extent of agreement, linked back to your line of argument."],
+   checks:CHECK_EXT}
+];
+var eTabs=$("#eTabs"),ePanel=$("#ePanel"),eCur=null,tInt=null,tLeft=0,tRunning=false;
+eTabs.innerHTML=EXAM.map(function(x,i){return '<button type="button" class="qtab" role="tab" id="tab-'+x.id+'" aria-controls="ePanel" aria-selected="false" data-i="'+i+'">'+esc(x.tab)+"</button>"}).join("");
+function fmt(s){var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
+function stopTimer(){if(tInt){clearInterval(tInt);tInt=null}tRunning=false;var b=$("#tStart");if(b)b.textContent="Start timer"}
+function eShow(i){
+  stopTimer();
+  var x=EXAM[i];eCur=x;
+  $$(".qtab",eTabs).forEach(function(t){t.setAttribute("aria-selected",t.dataset.i==String(i)?"true":"false")});
+  ePanel.setAttribute("aria-labelledby","tab-"+x.id);
+  var mins=Math.round(x.marks*1.25);tLeft=mins*60;
+  var saved=store.get("ans-"+x.id,"");
+  var ticks=store.get("chk-"+x.id,[]);
+  var h='<div class="emeta"><span>'+x.marks+" marks</span><span>"+esc(x.ao)+"</span><span>Suggested time: "+mins+' minutes</span></div>';
+  h+='<p class="equestion">'+esc(x.q)+" ["+x.marks+" marks]</p>";
+  h+='<div class="timer"><span class="clock" id="tClock">'+fmt(tLeft)+'</span><button type="button" class="btn small" id="tStart">Start timer</button><button type="button" class="btn small ghost" id="tReset">Reset</button></div>';
+  h+='<label for="eAns" class="sr">Your answer</label><textarea id="eAns" placeholder="Write your answer here. It saves as you type.">'+esc(saved)+'</textarea><p class="wc" id="eWc"></p>';
+  if(x.plan){h+="<details><summary>Show an essay plan</summary><ol>"+x.plan.map(function(p){return "<li>"+esc(p)+"</li>"}).join("")+"</ol></details>"}
+  h+="<details><summary>Show mark scheme guidance</summary>";
+  if(x.levels){h+='<div class="levels">'+x.levels.map(function(l){return "<div><b>"+esc(l[0])+"</b><span>"+esc(l[1])+"</span></div>"}).join("")+"</div>"}
+  else{h+="<p style=\"margin-top:.6rem\">"+esc(x.guide)+"</p>"}
+  h+="</details>";
+  h+="<details><summary>Show indicative content</summary>";
+  h+=(x.ao2?"<h4 style=\"margin-top:.75rem\">AO1: knowledge and understanding</h4>":"")+"<ul>"+x.ao1.map(function(p){return "<li>"+esc(p)+"</li>"}).join("")+"</ul>";
+  if(x.ao2){h+="<h4 style=\"margin-top:.75rem\">AO2: application, analysis and evaluation</h4><ul>"+x.ao2.map(function(p){return "<li>"+esc(p)+"</li>"}).join("")+"</ul>"}
+  h+="</details>";
+  h+='<details><summary>Check your answer</summary><ul class="checks">'+x.checks.map(function(c,k){return '<li><label><input type="checkbox" data-k="'+k+'"'+(ticks.indexOf(k)>-1?" checked":"")+"> <span>"+esc(c)+"</span></label></li>"}).join("")+"</ul></details>";
+  ePanel.innerHTML=h;
+  wc();
+}
+function wc(){var t=$("#eAns");if(!t)return;var n=(t.value.trim().match(/\S+/g)||[]).length;$("#eWc").textContent=n+" words"}
+eTabs.addEventListener("click",function(e){var b=e.target.closest(".qtab");if(b){eShow(+b.dataset.i);store.set("etab",+b.dataset.i)}});
+eTabs.addEventListener("keydown",function(e){
+  if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+  var tabs=$$(".qtab",eTabs),i=tabs.indexOf(document.activeElement);if(i<0)return;
+  var n=(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length;tabs[n].focus();eShow(n);store.set("etab",n);
+});
+ePanel.addEventListener("input",function(e){
+  if(e.target.id==="eAns"){store.set("ans-"+eCur.id,e.target.value);wc()}
+});
+ePanel.addEventListener("change",function(e){
+  if(e.target.type==="checkbox"){var ticks=$$(".checks input",ePanel).filter(function(c){return c.checked}).map(function(c){return +c.dataset.k});store.set("chk-"+eCur.id,ticks)}
+});
+ePanel.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var clock=$("#tClock");
+  if(b.id==="tStart"){
+    if(tRunning){stopTimer();return}
+    if(tLeft<=0)return;
+    tRunning=true;b.textContent="Pause";
+    tInt=setInterval(function(){tLeft--;clock.textContent=fmt(Math.max(tLeft,0));if(tLeft<=0){stopTimer();clock.classList.add("done");clock.textContent="Time"}},1000);
+  }
+  if(b.id==="tReset"){stopTimer();tLeft=Math.round(eCur.marks*1.25)*60;clock.classList.remove("done");clock.textContent=fmt(tLeft)}
+});
+eShow(Math.min(+store.get("etab",0)||0,EXAM.length-1));
+
+route();
+})();
+</script>
+<a href="../#urban" id="mv16-back" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#355282;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">&larr; MV16 Geography</a>
+</body>
+</html>

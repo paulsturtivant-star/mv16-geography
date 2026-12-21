@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickering Beck river catchment story map</title>
+<style>/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+</style>
+<style>
+:root{
+  --green:#1f6b4a; --green-2:#2f8a62; --green-soft:#e8f3ec; --ink:#1c2321; --ink-2:#4a5552;
+  --line:#d9e2dd; --paper:#ffffff; --bg:#f6f8f7; --amber:#b5651d; --amber-soft:#fbf0e4;
+  --blue:#1f5a8a; --blue-soft:#e7f0f8; --fs:17px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:var(--fs);line-height:1.6;color:var(--ink);background:var(--bg)}
+body.board{--fs:22px}
+a{color:var(--green)}
+/* header */
+.top{position:sticky;top:0;z-index:1000;background:var(--green);color:#fff;display:flex;align-items:center;gap:14px;padding:8px 16px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.top .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.dots{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.dots button{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:transparent;padding:0;cursor:pointer}
+.dots button.on{background:#fff}
+.top .btn{background:#fff;color:var(--green);border:0;border-radius:6px;padding:6px 10px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+/* layout */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.story{padding:0 28px 40vh 28px;max-width:760px;margin-left:auto;width:100%}
+.mapcol{position:sticky;top:46px;height:calc(100vh - 46px)}
+#map{position:absolute;inset:0;background:#cfe3ef}
+.maplabel{position:absolute;left:12px;bottom:22px;z-index:500;background:rgba(255,255,255,.95);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;max-width:70%;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+@media (max-width:900px){
+  .wrap{display:flex;flex-direction:column}
+  .mapcol{order:-1;top:46px;height:38vh;z-index:600;border-bottom:3px solid var(--green)}
+  .dots{display:none}
+  .top{justify-content:space-between}
+  .story{padding:0 16px 30vh}
+}
+/* hero */
+.hero{padding:36px 0 10px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:700;color:var(--green)}
+.hero h1{font-size:2.1em;line-height:1.15;margin:.2em 0 .3em}
+.hero p.lede{font-size:1.1em;color:var(--ink-2)}
+.specbox{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--green);border-radius:10px;padding:14px 18px;margin:18px 0}
+.specbox h3{margin:0 0 6px;font-size:1em}
+.specbox blockquote{margin:0 0 10px;font-style:italic;color:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+/* chapters */
+.chapter{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:26px 0;opacity:.55;transition:opacity .3s,box-shadow .3s;scroll-margin-top:60px}
+.chapter.active{opacity:1;box-shadow:0 4px 18px rgba(31,107,74,.12)}
+.chapter .num{font-size:13px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+.chapter h2{margin:.15em 0 .4em;font-size:1.45em;line-height:1.2}
+.chapter h3{font-size:1.08em;margin:1.1em 0 .3em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--green-soft);color:var(--green);border:1px solid #bcd9c8;white-space:nowrap}
+.tag.t2{background:var(--blue-soft);color:var(--blue);border-color:#bcd2e6}
+.tag.t3{background:var(--amber-soft);color:var(--amber);border-color:#ecd0b3}
+dfn{font-style:normal;border-bottom:2px dotted var(--green);cursor:help;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--green-soft);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:1.5em;line-height:1.1;color:var(--green)}
+.stat span{font-size:.82em;color:var(--ink-2)}
+.think{background:var(--amber-soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:1px solid #ecd0b3}
+.think summary{cursor:pointer;font-weight:700}
+.think summary::before{content:"Stop and think: ";color:var(--amber)}
+.think div{margin-top:8px}
+.note{background:var(--blue-soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:1px solid #bcd2e6}
+.note b.h{color:var(--blue)}
+figure.wiki{margin:14px 0}
+figure.wiki img{width:100%;max-height:320px;object-fit:cover;border-radius:10px;display:block;background:#eef}
+figure.wiki figcaption{font-size:.8em;color:var(--ink-2);margin-top:4px}
+figure.wiki.empty{display:none}
+.video{margin:14px 0}
+.video .frame{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .card{border:2px dashed var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center;background:#fafcfb}
+.video .card .play{width:42px;height:42px;border-radius:50%;background:#c4302b;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
+.video .cap{font-size:.85em;color:var(--ink-2);margin-top:4px}
+table.d{border-collapse:collapse;width:100%;font-size:.9em;margin:10px 0}
+table.d th,table.d td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.d th{background:var(--green-soft)}
+table.d td.n,table.d th.n{white-space:nowrap}
+table.d td.n{text-align:right;font-variant-numeric:tabular-nums}
+.chart{margin:12px 0;position:relative}
+.chart .ct{font-weight:700;font-size:.92em;margin-bottom:2px}
+.chart .cs{font-size:.8em;color:var(--ink-2);margin-bottom:6px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:#1c2321;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;opacity:0;transition:opacity .1s;white-space:nowrap}
+.chart details{font-size:.8em;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.box h4{margin:0 0 4px}
+.rate{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:.92em}
+.checklist li{margin:4px 0}
+.checklist input{transform:scale(1.2);margin-right:8px}
+.gloss{columns:2;column-gap:24px;font-size:.9em}
+.gloss p{break-inside:avoid;margin:0 0 8px}
+@media (max-width:600px){.gloss{columns:1}}
+/* popover */
+#pop{position:fixed;z-index:2000;max-width:320px;background:#1c2321;color:#fff;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.45;display:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#pop b{color:#9fe0bd}
+/* board nav */
+.boardnav{position:fixed;right:18px;bottom:18px;z-index:1500;display:none;gap:8px}
+body.board .boardnav{display:flex}
+.boardnav button{font-size:18px;font-weight:700;padding:10px 16px;border-radius:10px;border:0;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.pin{background:var(--green);color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pin.dim{background:#7d8a85;opacity:.7}
+.leaflet-tooltip.lab{font-weight:700;font-size:12px;padding:2px 6px}
+footer{font-size:.8em;color:var(--ink-2);padding:10px 0 30px}
+@media print{.mapcol,.top,.boardnav{display:none}.wrap{display:block}.chapter{opacity:1;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="t">Pickering Beck · river catchment case study</div>
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="boardBtn" title="Bigger text, arrow keys move between chapters">Board mode</button>
+</div>
+<div class="wrap">
+  <main class="story" id="story">
+<header class="hero">
+  <div class="kicker">AQA A-level Geography · 3.1.1 Water and carbon cycles · River catchment case study</div>
+  <h1>Pickering Beck, North Yorkshire</h1>
+  <div class="specbox">
+    <h3>The specification</h3>
+    <blockquote>Case study of a river catchment(s) at a local scale to illustrate and analyse the key themes above, engage with field data and consider the impact of precipitation upon drainage basin stores and transfers and implications for sustainable water supply and/or flooding.</blockquote>
+    <div class="legend">
+      <span class="tag">1 The catchment</span>
+      <span class="tag t3">2 Flood risk</span>
+      <span class="tag t2">3 Slowing the Flow</span>
+      <span class="tag t2">4 Evaluation</span>
+    </div>
+    <p style="margin:10px 0 0;font-size:.9em">Scroll and the map follows. Tap a <dfn data-t="dotted">dotted word</dfn> for its meaning. <b>Board mode</b> (top right) gives big text and arrow keys. The line of the beck and the pins are approximate.</p>
+  </div>
+</header>
+
+<section class="chapter" data-pins="source,pickering,forest,farmland" data-view="54.3,-0.74,10" data-label="The Pickering Beck catchment">
+  <div class="num">Part 1</div>
+  <h2>The catchment</h2>
+  <div class="tags"><span class="tag">The catchment</span></div>
+  <p>Pickering Beck drains the southern edge of the North York Moors and flows south through the town of Pickering.</p>
+  <div class="stats">
+    <div class="stat"><b>69 km²</b><span>catchment area</span></div>
+    <div class="stat"><b>c.29 km</b><span>river length</span></div>
+    <div class="stat"><b>c.740 mm</b><span>average precipitation a year</span></div>
+  </div>
+  <h3>Physical characteristics</h3>
+  <ul>
+    <li>A deep, steep-sided river valley.</li>
+    <li>Sedimentary geology: sandstone and limestone.</li>
+  </ul>
+  <h3>Land use</h3>
+  <ul>
+    <li>Forest plantations and heather moorland in the uplands.</li>
+    <li>Pasture for livestock, and arable crops.</li>
+    <li>The town of Pickering downstream on the valley floor.</li>
+  </ul>
+</section>
+
+<section class="chapter" data-pins="source,pickering" data-view="54.3,-0.74,10" data-label="1. Water balance">
+  <div class="num">Part 1</div>
+  <h2>Where the rain goes</h2>
+  <div class="tags"><span class="tag">The catchment</span><span class="tag">Water balance</span></div>
+  <p>On average about <b>50%</b> of precipitation leaves the catchment as <dfn data-t="runoff">runoff</dfn>. In storms this rises to about <b>70%</b>.</p>
+  <div class="chart" data-chart="balance"></div>
+  <details class="think"><summary>If 50% of 740 mm leaves as runoff, how much is that, and where does the rest go?</summary><div>0.5 × 740 = <b>370 mm</b> of runoff. The other c.370 mm is lost to <dfn data-t="evapotranspiration">evapotranspiration</dfn> or held in storage.</div></details>
+</section>
+
+<section class="chapter" data-pins="pickering" data-view="54.246,-0.776,13" data-label="2. Pickering’s floods">
+  <div class="num">Part 2</div>
+  <h2>A history of flash floods</h2>
+  <div class="tags"><span class="tag t3">Flood risk</span></div>
+  <p>Pickering flooded four times in eight years: <b>1999, 2000, 2002 and 2007</b>. The 2007 flood caused about <b>£7 million</b> of damage.</p>
+  <p>The June 2007 storm hydrograph was <dfn data-t="flashy">flashy</dfn>: a short <dfn data-t="lag time">lag time</dfn> and a high, sharp peak discharge.</p>
+  <figure style="margin:14px 0">
+    <svg viewBox="0 0 520 220" role="img" aria-label="Two storm hydrographs: a flashy one with a short lag and high peak, and a slowed one with a longer lag and lower, wider peak">
+      <line x1="50" y1="190" x2="500" y2="190" stroke="#4a5552"/><line x1="50" y1="20" x2="50" y2="190" stroke="#4a5552"/>
+      <rect x="70" y="30" width="12" height="40" fill="#7fb0d8"/><rect x="84" y="30" width="12" height="60" fill="#7fb0d8"/><rect x="98" y="30" width="12" height="30" fill="#7fb0d8"/>
+      <path d="M50 175 C120 175 140 40 170 40 C200 40 230 160 300 170 S460 175 500 175" fill="none" stroke="#b5651d" stroke-width="3"/>
+      <path d="M50 175 C140 175 190 105 240 105 C300 105 360 160 420 168 S480 174 500 174" fill="none" stroke="#1f6b4a" stroke-width="3" stroke-dasharray="7 4"/>
+      <text x="176" y="34" font-size="13" fill="#b5651d" font-weight="700">Flashy (2007)</text>
+      <text x="248" y="98" font-size="13" fill="#1f6b4a" font-weight="700">Slowed the flow</text>
+      <text x="275" y="210" font-size="12" fill="#4a5552" text-anchor="middle">Time</text>
+      <text x="16" y="110" font-size="12" fill="#4a5552" transform="rotate(-90 16 110)" text-anchor="middle">Discharge</text>
+    </svg>
+    <figcaption style="font-size:.8em;color:#4a5552">A sketch of the two hydrograph shapes, not measured data.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" data-pins="source,drains,forest,farmland" data-view="54.32,-0.72,11" data-label="2. Why so flashy?">
+  <div class="num">Part 2</div>
+  <h2>Why Pickering Beck is so flashy</h2>
+  <div class="tags"><span class="tag t3">Flood risk</span><span class="tag">Stores and transfers</span></div>
+  <ul>
+    <li><b>Steep valley:</b> the deep, steep-sided valley speeds runoff downslope.</li>
+    <li><b>Small catchment:</b> at 69 km², water reaches the channel quickly.</li>
+    <li><b>Moorland drainage:</b> farmers drained peat moorland for pasture. The drains act as artificial channels, less water is stored in the peat, lag time shortens and the peak rises.</li>
+    <li><b>Forestry:</b> foresters dug drains to help trees grow. The drains speed water to the channel, cancelling out the trees' interception benefit, and ground preparation reduces infiltration.</li>
+    <li><b>Grazing and cultivation:</b> less vegetation means less interception; trampling compacts the soil; overcultivation damages soil structure. The result is more overland flow and soil erosion.</li>
+    <li><b>Heather burning:</b> heather is burnt to grow green shoots for livestock. This removes vegetation, dries and exposes the peat and lowers infiltration, so more rain becomes overland flow.</li>
+  </ul>
+</section>
+
+<section class="chapter" data-pins="drains,source" data-view="54.36,-0.68,11" data-base="sat" data-label="2. The carbon link">
+  <div class="num">Part 2</div>
+  <h2>The carbon link</h2>
+  <div class="tags"><span class="tag t2">Carbon cycle</span><span class="tag">3.1.1.4</span></div>
+  <p><dfn data-t="peat">Peat</dfn> moorland is both a major <b>water store</b> and a major <b>carbon store</b>. So the same land management affects both cycles:</p>
+  <ul>
+    <li><b>Drainage</b> dries the peat, so it oxidises and releases CO₂.</li>
+    <li><b>Burning</b> releases stored carbon straight to the atmosphere.</li>
+    <li><b>Soil erosion</b> moves carbon off the slopes and into the channel.</li>
+  </ul>
+  <p>The reverse is true too: planting woodland raises interception and evapotranspiration <i>and</i> sequesters carbon.</p>
+</section>
+
+<section class="chapter" data-pins="pickering,woody,heather,bund,drains" data-view="54.3,-0.74,11" data-label="3. Slowing the Flow (2009)">
+  <div class="num">Part 3</div>
+  <h2>Slowing the Flow</h2>
+  <div class="tags"><span class="tag t2">Slowing the Flow</span><span class="tag t2">Natural flood management</span></div>
+  <p>The 2007 flood prompted government investment in <b>Slowing the Flow</b> (2009). The aim: slow runoff and lengthen lag time across the whole catchment, cutting Pickering's annual flood risk from <b>25% to 4%</b>.</p>
+  <h3>In-channel and storage measures</h3>
+  <div class="stats">
+    <div class="stat"><b>128</b><span>leaky woody debris dams on the main channels</span></div>
+    <div class="stat"><b>187</b><span>heather-bale dams on smaller streams</span></div>
+    <div class="stat"><b>120,000 m³</b><span>of floodwater held behind a 2.5 m clay bund</span></div>
+  </div>
+  <ul>
+    <li>A <dfn data-t="leaky dam">leaky dam</dfn> holds back high flows but lets low flows through.</li>
+    <li>The <dfn data-t="bund">bund</dfn> creates temporary storage on a new floodplain north of Pickering, releasing water slowly.</li>
+    <li>Moorland drains were identified and blocked.</li>
+  </ul>
+</section>
+
+<section class="chapter" data-pins="woodland,forest,farmland,drains,beaver" data-view="54.3,-0.76,11" data-label="3. Changing land use">
+  <div class="num">Part 3</div>
+  <h2>Changing land use</h2>
+  <div class="tags"><span class="tag t2">Slowing the Flow</span></div>
+  <ul>
+    <li><b>30 hectares</b> of woodland planted alongside the river.</li>
+    <li><b>15 hectares</b> of farm woodland.</li>
+    <li><b>Buffer zones</b> on the moorland where heather burning is banned.</li>
+    <li><b>Farmers trained</b> in techniques to improve infiltration.</li>
+    <li><b>Beavers:</b> two were introduced to the catchment in 2019. Their dams are expected to store water and slow the flow.</li>
+  </ul>
+  <h3>What tree planting does</h3>
+  <p>More interception storage, so less rain reaches the ground directly. More evapotranspiration. Roots improve soil structure and infiltration. The result: less overland flow, a longer lag time and a lower peak.</p>
+  <details class="think"><summary>Together, how do these measures change the shape of the storm hydrograph?</summary><div>Longer lag time, lower peak discharge, a gentler rising limb, and a longer falling limb as stored water is released slowly.</div></details>
+</section>
+
+<section class="chapter" data-pins="pickering,york" data-view="54.1,-0.95,9" data-label="4. Has it worked?">
+  <div class="num">Part 4</div>
+  <h2>Has it worked?</h2>
+  <div class="tags"><span class="tag t2">Evaluation</span></div>
+  <p>In <b>2015</b> the catchment had <b>50 mm of rain in 36 hours</b>. Pickering did not flood, unlike nearby York.</p>
+  <p>Analysis showed flood risk was reduced by about <b>20%</b>, and the measures continue to lengthen lag time and lower peaks.</p>
+  <h3>Why natural flood management?</h3>
+  <div class="chart" data-chart="cost"></div>
+  <ul>
+    <li>Far cheaper: about £4 million plus about £20,000 a year, against about £20 million for concrete walls quoted in 2007.</li>
+    <li>Tackles the causes across the whole catchment, not just one point in town, so it doesn't pass the problem downstream.</li>
+    <li>Wider benefits: habitat, water quality and carbon storage.</li>
+  </ul>
+</section>
+
+<section class="chapter" data-pins="pickering,bund,woody" data-view="54.28,-0.76,11" data-label="4. Limitations">
+  <div class="num">Part 4</div>
+  <h2>Limitations</h2>
+  <div class="tags"><span class="tag t2">Evaluation</span></div>
+  <ul>
+    <li>A reduction of about 20% falls short of the 25% → 4% target.</li>
+    <li>Natural measures may be overwhelmed in extreme or prolonged events.</li>
+    <li>Leaky dams and bunds need ongoing maintenance and monitoring.</li>
+    <li>It depends on continued cooperation from farmers and landowners.</li>
+  </ul>
+  <details class="think"><summary>Is natural flood management a sustainable solution for Pickering?</summary><div><b>Yes:</b> far cheaper to build and maintain, restores natural stores and transfers rather than passing the problem downstream, and adds carbon storage, habitat and water quality benefits.<br><b>But:</b> protection is limited (about 20%) and may fail in extreme events.</div></details>
+</section>
+
+<section class="chapter" data-pins="pickering,woody,farmland" data-view="54.28,-0.76,11" data-label="Field data">
+  <div class="num">Fieldwork</div>
+  <h2>Field data you could collect</h2>
+  <div class="tags"><span class="tag">Field data</span></div>
+  <ul>
+    <li>Channel width, depth and velocity to calculate discharge.</li>
+    <li>Infiltration rates under different land uses.</li>
+    <li>Rainfall totals and soil moisture readings.</li>
+    <li>Gauging station hydrographs above and below the measures.</li>
+  </ul>
+</section>
+
+<section class="chapter" data-pins="pickering" data-view="54.3,-0.74,10" data-label="Review">
+  <div class="num">Review</div>
+  <h2>Can you…?</h2>
+  <ul class="checklist" style="list-style:none;padding:0">
+    <li><label><input type="checkbox">Describe the catchment’s physical characteristics and land use, with figures</label></li>
+    <li><label><input type="checkbox">Explain four reasons for Pickering Beck’s flashy hydrograph</label></li>
+    <li><label><input type="checkbox">Explain how land management affects both the water and carbon cycles</label></li>
+    <li><label><input type="checkbox">Outline the Slowing the Flow measures and how they change the hydrograph</label></li>
+    <li><label><input type="checkbox">Evaluate the scheme: evidence, costs, benefits and limitations</label></li>
+  </ul>
+  <h3>Key terms</h3>
+  <div class="gloss" id="glossary"></div>
+</section>
+
+<footer>Sources: your teacher’s Water and Carbon Carousel quiz (Pickering Beck questions). Coastline: ONS boundaries. Line of the beck and pin positions are approximate.</footer>
+
+  </main>
+  <div class="mapcol"><div id="map"></div><div class="maplabel" id="maplabel"></div></div>
+</div>
+<div class="boardnav"><button id="prev">&#8592; Back</button><button id="next">Next &#8594;</button></div>
+<div id="pop"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const START={c:[54.3,-0.74],z:10,base:'osm'};
+const PINS=[
+ {id:'pickering',name:'Pickering',lat:54.246,lng:-0.776,note:'Market town on the valley floor. Flooded in 1999, 2000, 2002 and 2007.'},
+ {id:'source',name:'Upland moors (source area)',lat:54.385,lng:-0.66,note:'Heather moorland on the North York Moors, where the beck rises.'},
+ {id:'drains',name:'Moorland drains and heather-bale dams',lat:54.345,lng:-0.69,note:'Drains blocked; 187 heather-bale dams on smaller streams.'},
+ {id:'woody',name:'Leaky woody debris dams',lat:54.305,lng:-0.735,note:'128 leaky dams on the main channels hold back high flows.'},
+ {id:'heather',name:'Heather burning buffer zones',lat:54.33,lng:-0.64,note:'Moorland buffer zones where heather burning is banned.'},
+ {id:'bund',name:'Flood storage bund',lat:54.266,lng:-0.774,note:'2.5 m clay bund holding 120,000 m³ of floodwater, released slowly.'},
+ {id:'forest',name:'Forest plantations',lat:54.3,lng:-0.82,note:'Conifer plantations; drains dug for tree growth speed water to the beck.'},
+ {id:'woodland',name:'New riverside woodland',lat:54.285,lng:-0.755,note:'30 ha of woodland planted beside the river, plus 15 ha of farm woodland.'},
+ {id:'farmland',name:'Pasture and arable land',lat:54.215,lng:-0.79,note:'Grazing and cultivation can compact soils and raise overland flow.'},
+ {id:'beaver',name:'Beaver release (2019)',lat:54.31,lng:-0.80,note:'Two beavers introduced; their dams should store water and slow the flow.'},
+ {id:'york',name:'York',lat:53.96,lng:-1.08,note:'Flooded in the 2015 storm when Pickering did not.'}
+];
+const CHARTS={
+ balance:{title:'Share of precipitation leaving as runoff',sub:'Pickering Beck catchment, approximate.',cat:'Conditions',val:'Runoff (%)',unit:'%',max:100,ticks:[0,50,100],padL:150,highlight:['Storm events'],
+   data:[['Average',50,'About 370 mm of the 740 mm a year'],['Storm events',70,'More rain becomes runoff when soils are saturated']]},
+ cost:{title:'Cost of the two options',sub:'Approximate. Concrete walls were quoted in 2007.',cat:'Option',val:'Cost (£ million)',unit:'',max:22,ticks:[0,10,20],padL:190,highlight:['Slowing the Flow'],
+   data:[['Concrete flood walls',20,'£20 million (2007 quote)'],['Slowing the Flow',4,'£4 million, plus about £20,000 a year']]}
+};
+const GLOSSARY={
+ 'dotted':['Dotted word','Like this one! Tap or hover for a definition.'],
+ 'runoff':['Runoff','Water that flows over or through the ground into rivers and leaves the catchment.'],
+ 'evapotranspiration':['Evapotranspiration','Evaporation plus transpiration from plants: water returned to the air from the land.'],
+ 'flashy':['Flashy hydrograph','A hydrograph with a short lag time and a high, sharp peak: the river rises and falls quickly.'],
+ 'lag time':['Lag time','The time between peak rainfall and peak discharge.'],
+ 'peat':['Peat','Waterlogged, partly decomposed plant material. It stores a lot of water and carbon.'],
+ 'leaky dam':['Leaky dam','A barrier of large woody debris across a channel that holds back high flows but lets low flows through.'],
+ 'bund':['Bund','An earth embankment that holds floodwater back temporarily and releases it slowly.']
+};
+const VIDEOS={};
+</script>
+<script>
+(function(){
+  /* ---------- glossary popovers ---------- */
+  const pop=document.getElementById('pop');
+  function showPop(el){
+    const k=el.dataset.t||el.textContent.toLowerCase();
+    const g=GLOSSARY[k]; if(!g) return;
+    pop.innerHTML='<b>'+g[0]+'</b><br>'+g[1];
+    pop.style.display='block';
+    const r=el.getBoundingClientRect();
+    let x=r.left, y=r.bottom+8;
+    pop.style.left=Math.max(8,Math.min(x,window.innerWidth-330))+'px';
+    pop.style.top=y+'px';
+    const pr=pop.getBoundingClientRect();
+    if(pr.bottom>window.innerHeight-8) pop.style.top=(r.top-pr.height-8)+'px';
+  }
+  document.querySelectorAll('dfn').forEach(d=>{
+    d.tabIndex=0;
+    d.addEventListener('mouseenter',()=>showPop(d));
+    d.addEventListener('focus',()=>showPop(d));
+    d.addEventListener('click',e=>{e.stopPropagation();showPop(d)});
+    d.addEventListener('mouseleave',()=>pop.style.display='none');
+    d.addEventListener('blur',()=>pop.style.display='none');
+  });
+  document.addEventListener('click',()=>pop.style.display='none');
+  window.addEventListener('scroll',()=>pop.style.display='none',{passive:true});
+
+  /* ---------- glossary list ---------- */
+  const gl=document.getElementById('glossary');
+  if(gl){
+    [...new Set([...document.querySelectorAll('dfn')].map(d=>d.dataset.t))].filter(k=>k!=='dotted'&&GLOSSARY[k]).map(k=>GLOSSARY[k]).sort((a,b)=>a[0].localeCompare(b[0])).forEach(g=>{
+      const p=document.createElement('p'); p.innerHTML='<b>'+g[0]+'</b>: '+g[1]; gl.appendChild(p);
+    });
+  }
+
+  /* ---------- Wikipedia photos ---------- */
+  document.querySelectorAll('figure.wiki').forEach(f=>{
+    const t=f.dataset.wiki;
+    fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t))
+      .then(r=>r.ok?r.json():Promise.reject())
+      .then(d=>{
+        const src=(d.originalimage&&d.originalimage.source)||(d.thumbnail&&d.thumbnail.source);
+        if(!src){f.classList.add('empty');return;}
+        const img=new Image(); img.alt=f.dataset.cap||d.title; img.loading='lazy'; img.src=src;
+        img.onerror=()=>f.classList.add('empty');
+        const fc=document.createElement('figcaption');
+        fc.innerHTML=(f.dataset.cap?f.dataset.cap+' ':'')+'<span>Photo: via <a href="'+(d.content_urls?d.content_urls.desktop.page:'#')+'" target="_blank" rel="noopener">Wikipedia, '+d.title+'</a> (Wikimedia Commons licence).</span>';
+        f.appendChild(img); f.appendChild(fc);
+      }).catch(()=>f.classList.add('empty'));
+  });
+
+  /* ---------- videos ---------- */
+  document.querySelectorAll('.video').forEach(v=>{
+    const id=(typeof VIDEOS!=='undefined'&&VIDEOS[v.dataset.key])||v.dataset.yt||'';
+    const title=v.dataset.title||'Video';
+    if(id){
+      v.innerHTML='<div class="card"><div class="play">&#9654;</div><div><b>'+title+'</b><br><a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">Watch on YouTube</a></div></div>';
+    } else {
+      const q=encodeURIComponent(v.dataset.search||title);
+      v.innerHTML='<div class="card"><div class="play">&#9654;</div><div><b>'+title+'</b><br><a href="https://www.youtube.com/results?search_query='+q+'" target="_blank" rel="noopener">Find a clip on YouTube</a> <span style="color:#4a5552;font-size:.85em">(teachers: add a video ID for <code>'+v.dataset.key+'</code> in the VIDEOS list at the bottom of this file to embed one here)</span></div></div>';
+    }
+  });
+
+  /* ---------- bar charts ---------- */
+  document.querySelectorAll('.chart[data-chart]').forEach(c=>{
+    const cfg=CHARTS[c.dataset.chart]; if(!cfg) return;
+    const W=560, rowH=34, padL=cfg.padL||150, padR=70, top=6;
+    const H=top+cfg.data.length*rowH+22;
+    const max=cfg.max||Math.max(...cfg.data.map(d=>d[1]));
+    const sx=v=>padL+(W-padL-padR)*v/max;
+    let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cfg.title+'">';
+    // grid
+    const ticks=cfg.ticks||[0,max/2,max];
+    ticks.forEach(t=>{const x=sx(t);s+='<line x1="'+x+'" x2="'+x+'" y1="'+top+'" y2="'+(H-20)+'" stroke="#e3e9e6" stroke-width="1"/><text x="'+x+'" y="'+(H-4)+'" font-size="11" fill="#4a5552" text-anchor="middle">'+fmt(t)+(cfg.unit||'')+'</text>';});
+    cfg.data.forEach((d,i)=>{
+      const y=top+i*rowH+6, h=rowH-12, w=Math.max(2,sx(d[1])-padL);
+      const hl=cfg.highlight&&cfg.highlight.includes(d[0]);
+      s+='<text x="'+(padL-8)+'" y="'+(y+h/2+4)+'" font-size="13" fill="#1c2321" text-anchor="end">'+d[0]+'</text>';
+      s+='<path class="bar" data-i="'+i+'" d="M'+padL+' '+y+' h'+(w-4)+' a4 4 0 0 1 4 4 v'+(h-8)+' a4 4 0 0 1 -4 4 h-'+(w-4)+' z" fill="'+(hl?'#1f6b4a':'#7fb89a')+'"/>';
+      s+='<rect class="hit" data-i="'+i+'" x="'+padL+'" y="'+(y-5)+'" width="'+(W-padL)+'" height="'+(h+10)+'" fill="transparent"/>';
+      s+='<text x="'+(padL+w+6)+'" y="'+(y+h/2+4)+'" font-size="12" fill="#1c2321" font-weight="600">'+fmt(d[1])+(cfg.unit||'')+'</text>';
+    });
+    s+='<line x1="'+padL+'" x2="'+padL+'" y1="'+top+'" y2="'+(H-20)+'" stroke="#9aa6a1"/></svg>';
+    let tbl='<details><summary>Show as a table</summary><table class="d"><tr><th>'+(cfg.cat||'Category')+'</th><th>'+(cfg.val||'Value')+'</th></tr>'+cfg.data.map(d=>'<tr><td>'+d[0]+'</td><td class="n">'+fmt(d[1])+(cfg.unit||'')+'</td></tr>').join('')+'</table></details>';
+    c.innerHTML='<div class="ct">'+cfg.title+'</div>'+(cfg.sub?'<div class="cs">'+cfg.sub+'</div>':'')+s+'<div class="tip"></div>'+tbl;
+    const tip=c.querySelector('.tip');
+    c.querySelectorAll('.hit').forEach(h=>{
+      h.addEventListener('mousemove',e=>{
+        const d=cfg.data[h.dataset.i]; const r=c.getBoundingClientRect();
+        tip.innerHTML='<b>'+d[0]+'</b>: '+fmt(d[1])+(cfg.unit||'')+(d[2]?'<br>'+d[2]:'');
+        tip.style.left=(e.clientX-r.left+12)+'px'; tip.style.top=(e.clientY-r.top-10)+'px'; tip.style.opacity=1;
+        c.querySelectorAll('.bar').forEach(b=>b.style.opacity=(b.dataset.i===h.dataset.i?1:.45));
+      });
+      h.addEventListener('mouseleave',()=>{tip.style.opacity=0;c.querySelectorAll('.bar').forEach(b=>b.style.opacity=1);});
+    });
+  });
+  function fmt(v){return (Math.round(v*10)/10).toLocaleString('en-GB');}
+
+  /* ---------- map ---------- */
+  const map=L.map('map',{zoomControl:true,scrollWheelZoom:false});
+  const GEO={"type":"FeatureCollection","features":[{"type":"Feature","properties":{"k":"land"},"geometry":{"type":"MultiPolygon","coordinates":[[[[-0.7651,54.5487],[-0.7672,54.5485],[-0.7675,54.5481],[-0.7656,54.5482],[-0.7677,54.5473],[-0.7672,54.5464],[-0.7622,54.544],[-0.7551,54.5435],[-0.7509,54.5419],[-0.7495,54.5401],[-0.749,54.5377],[-0.7471,54.5357],[-0.7478,54.5342],[-0.7496,54.5333],[-0.7495,54.5327],[-0.7475,54.5303],[-0.7446,54.5285],[-0.7361,54.5274],[-0.7313,54.5279],[-0.7273,54.5305],[-0.721,54.5301],[-0.719,54.5305],[-0.7163,54.5322],[-0.7164,54.5343],[-0.7158,54.5344],[-0.708,54.5316],[-0.7054,54.5301],[-0.7048,54.5274],[-0.7024,54.5261],[-0.7001,54.5257],[-0.6971,54.5227],[-0.6947,54.5217],[-0.6937,54.5204],[-0.6887,54.5208],[-0.6818,54.5194],[-0.6813,54.518],[-0.6783,54.516],[-0.6786,54.515],[-0.6777,54.5138],[-0.6727,54.5125],[-0.6728,54.5109],[-0.674,54.5102],[-0.6743,54.5072],[-0.6751,54.506],[-0.6725,54.5045],[-0.6723,54.5039],[-0.6734,54.5036],[-0.6718,54.5037],[-0.6694,54.5023],[-0.6691,54.5018],[-0.6703,54.5007],[-0.6688,54.5015],[-0.6691,54.5022],[-0.6644,54.5003],[-0.6542,54.4976],[-0.6399,54.4956],[-0.6214,54.4914],[-0.6142,54.491],[-0.6131,54.4927],[-0.6136,54.4935],[-0.613,54.4943],[-0.6131,54.493],[-0.6125,54.4927],[-0.6146,54.4888],[-0.6134,54.4869],[-0.6133,54.4856],[-0.614,54.4852],[-0.6126,54.4855],[-0.6126,54.4842],[-0.6133,54.4832],[-0.6135,54.4803],[-0.6146,54.4785],[-0.6142,54.4763],[-0.6153,54.4745],[-0.6211,54.4751],[-0.6231,54.4746],[-0.6239,54.4738],[-0.6231,54.4715],[-0.6248,54.4701],[-0.6322,54.469],[-0.6336,54.4682],[-0.6319,54.4689],[-0.6255,54.4695],[-0.6224,54.4713],[-0.6205,54.4707],[-0.6223,54.4716],[-0.6223,54.4726],[-0.6232,54.4738],[-0.6227,54.4744],[-0.6206,54.4748],[-0.6176,54.4737],[-0.6154,54.4738],[-0.6131,54.4758],[-0.6136,54.4779],[-0.6133,54.4795],[-0.6124,54.4804],[-0.6112,54.481],[-0.6073,54.4802],[-0.6113,54.4811],[-0.6098,54.4835],[-0.6114,54.4864],[-0.6124,54.4868],[-0.6129,54.4882],[-0.6135,54.4882],[-0.6126,54.4884],[-0.6123,54.4892],[-0.6131,54.4897],[-0.6106,54.4899],[-0.6096,54.4906],[-0.6122,54.492],[-0.612,54.4931],[-0.6115,54.493],[-0.6124,54.4942],[-0.6111,54.4931],[-0.6117,54.4928],[-0.6114,54.4923],[-0.6093,54.4905],[-0.605,54.4904],[-0.6003,54.4891],[-0.5984,54.4894],[-0.5928,54.4876],[-0.5885,54.4893],[-0.5896,54.4883],[-0.5883,54.4859],[-0.5852,54.4839],[-0.5837,54.4833],[-0.5788,54.4833],[-0.5722,54.481],[-0.5709,54.4799],[-0.5689,54.4797],[-0.5686,54.4788],[-0.564,54.4759],[-0.5614,54.4711],[-0.5596,54.47],[-0.5593,54.468],[-0.5573,54.4667],[-0.5569,54.4651],[-0.5547,54.4647],[-0.5502,54.4621],[-0.5497,54.4612],[-0.5472,54.4613],[-0.5448,54.4599],[-0.5426,54.4595],[-0.5402,54.458],[-0.5372,54.4547],[-0.534,54.4537],[-0.5346,54.4529],[-0.5331,54.4512],[-0.5307,54.4502],[-0.5263,54.4495],[-0.5256,54.4484],[-0.5215,54.447],[-0.5208,54.4462],[-0.5216,54.4455],[-0.5211,54.444],[-0.5225,54.4409],[-0.5265,54.4383],[-0.5317,54.4363],[-0.5314,54.4347],[-0.5327,54.4332],[-0.5318,54.432],[-0.5324,54.4293],[-0.5304,54.4243],[-0.5228,54.4163],[-0.5129,54.4113],[-0.5079,54.4099],[-0.5053,54.4081],[-0.5001,54.4068],[-0.4949,54.4067],[-0.4909,54.4076],[-0.4901,54.4064],[-0.4869,54.4051],[-0.4848,54.403],[-0.4785,54.399],[-0.4751,54.3988],[-0.4717,54.397],[-0.4686,54.3931],[-0.4637,54.3892],[-0.4609,54.3848],[-0.4575,54.3814],[-0.4546,54.3759],[-0.4498,54.3725],[-0.4471,54.3675],[-0.4473,54.3653],[-0.4458,54.3632],[-0.446,54.3612],[-0.447,54.3593],[-0.4448,54.3576],[-0.4392,54.3566],[-0.436,54.3527],[-0.4331,54.3503],[-0.431,54.3449],[-0.4326,54.3401],[-0.4285,54.3402],[-0.4233,54.339],[-0.4214,54.3356],[-0.4208,54.3328],[-0.417,54.3314],[-0.4182,54.3305],[-0.4198,54.3273],[-0.4216,54.326],[-0.4209,54.3247],[-0.4211,54.3237],[-0.4206,54.3226],[-0.4172,54.3205],[-0.4189,54.3199],[-0.4192,54.3175],[-0.418,54.3148],[-0.4186,54.3142],[-0.4177,54.3128],[-0.4181,54.312],[-0.4176,54.3105],[-0.4158,54.3096],[-0.416,54.3091],[-0.4149,54.3087],[-0.4154,54.3084],[-0.414,54.307],[-0.4076,54.3052],[-0.4076,54.3045],[-0.4095,54.3025],[-0.409,54.301],[-0.4102,54.3004],[-0.4096,54.2973],[-0.4078,54.2943],[-0.4059,54.2921],[-0.4003,54.289],[-0.3969,54.288],[-0.395,54.288],[-0.3887,54.2906],[-0.3865,54.2901],[-0.3847,54.2878],[-0.3846,54.2858],[-0.3869,54.2825],[-0.3895,54.2813],[-0.39,54.2822],[-0.3884,54.282],[-0.3864,54.2836],[-0.3869,54.2838],[-0.3898,54.2823],[-0.3873,54.2838],[-0.3922,54.2838],[-0.3902,54.2824],[-0.3928,54.2832],[-0.3957,54.2816],[-0.3972,54.2794],[-0.3976,54.277],[-0.3966,54.2744],[-0.3926,54.2714],[-0.3914,54.269],[-0.3862,54.2654],[-0.3815,54.2632],[-0.3762,54.2627],[-0.3755,54.2615],[-0.3746,54.2616],[-0.3754,54.2606],[-0.3749,54.2591],[-0.3706,54.2568],[-0.368,54.2537],[-0.366,54.2539],[-0.3664,54.2527],[-0.3693,54.2514],[-0.3695,54.2493],[-0.3639,54.2451],[-0.3504,54.2409],[-0.3457,54.242],[-0.3387,54.2426],[-0.3362,54.2418],[-0.3374,54.2414],[-0.3374,54.2406],[-0.3349,54.2384],[-0.3185,54.234],[-0.3177,54.233],[-0.314,54.232],[-0.3126,54.2308],[-0.3132,54.2291],[-0.3127,54.2286],[-0.3,54.2266],[-0.3,53.9],[-0.3892,53.9],[-0.3825,53.9015],[-0.3814,53.9039],[-0.3842,53.9061],[-0.3842,53.9091],[-0.3838,53.9098],[-0.3761,53.9134],[-0.3711,53.9121],[-0.3669,53.9133],[-0.3665,53.9139],[-0.3681,53.9178],[-0.3659,53.9212],[-0.3638,53.922],[-0.3615,53.9235],[-0.3582,53.9243],[-0.3563,53.9255],[-0.356,53.9269],[-0.3584,53.9302],[-0.3573,53.9316],[-0.3565,53.9338],[-0.3571,53.9337],[-0.3574,53.932],[-0.3588,53.9302],[-0.357,53.9281],[-0.3565,53.9256],[-0.3626,53.9233],[-0.3663,53.9212],[-0.3687,53.9177],[-0.367,53.9135],[-0.3707,53.9123],[-0.3761,53.9137],[-0.3824,53.9109],[-0.3876,53.9122],[-0.3887,53.9141],[-0.3934,53.919],[-0.4118,53.9248],[-0.4215,53.9273],[-0.3935,53.9188],[-0.3897,53.915],[-0.3877,53.9121],[-0.3826,53.9108],[-0.3848,53.9093],[-0.3845,53.906],[-0.3817,53.9038],[-0.3826,53.9018],[-0.3898,53.9],[-0.4136,53.9],[-0.4176,53.9022],[-0.4348,53.9067],[-0.4365,53.9059],[-0.4348,53.9066],[-0.4176,53.9021],[-0.4138,53.9],[-1.3,53.9],[-1.3,54.55],[-0.7671,54.55],[-0.7651,54.5487]]],[[[-0.3389,54.2429],[-0.3409,54.2434],[-0.3372,54.2428],[-0.3389,54.2429]]]]}},{"type":"Feature","properties":{"k":"river"},"geometry":{"type":"LineString","coordinates":[[-0.655,54.395],[-0.672,54.372],[-0.69,54.352],[-0.705,54.335],[-0.718,54.318],[-0.728,54.303],[-0.742,54.29],[-0.758,54.278],[-0.77,54.266],[-0.775,54.255],[-0.777,54.246],[-0.781,54.232],[-0.786,54.215],[-0.792,54.2]]}}]};
+  const styleFor=f=>f.properties.k==='land'?{stroke:true,color:'#8aa79a',weight:1,fillColor:'#eef1e6',fillOpacity:1}
+    :f.properties.k==='lake'?{stroke:true,color:'#8fb6cc',weight:1,fillColor:'#cfe3ef',fillOpacity:1}
+    :{color:'#2f7fb8',weight:4,fill:false};
+  const osm=L.geoJSON(GEO,{style:styleFor,interactive:false});
+  const sat=osm;
+  osm.addTo(map);
+  map.attributionControl.setPrefix(false);
+  map.attributionControl.addAttribution('Coastline: ONS boundaries. Beck line approximate');
+  L.control.scale({imperial:false}).addTo(map);
+  map.setView(START.c,START.z);
+  const markers={};
+  PINS.forEach((p,i)=>{
+    const icon=L.divIcon({className:'',html:'<div class="pin dim">'+(i+1)+'</div>',iconSize:[26,26],iconAnchor:[13,13]});
+    const m=L.marker([p.lat,p.lng],{icon}).bindPopup('<b>'+p.name+'</b><br>'+p.note).bindTooltip(p.name,{className:'lab',direction:'right',offset:[12,0]});
+    m.addTo(map); markers[p.id]={m,i,p};
+  });
+  const label=document.getElementById('maplabel');
+  function setPins(ids){
+    Object.values(markers).forEach(o=>{
+      const on=ids.includes(o.p.id);
+      o.m.setIcon(L.divIcon({className:'',html:'<div class="pin '+(on?'':'dim')+'">'+(o.i+1)+'</div>',iconSize:on?[30,30]:[22,22],iconAnchor:on?[15,15]:[11,11]}));
+      o.m.setZIndexOffset(on?1000:0);
+      if(on) o.m.openTooltip(); else o.m.closeTooltip();
+    });
+  }
+
+  /* ---------- chapters ---------- */
+  const chapters=[...document.querySelectorAll('.chapter')];
+  const dots=document.getElementById('dots');
+  chapters.forEach((ch,i)=>{
+    const b=document.createElement('button'); b.title=ch.querySelector('h2').textContent;
+    b.onclick=()=>go(i); dots.appendChild(b);
+  });
+  let current=-1;
+  function activate(i){
+    if(i===current) return; current=i;
+    chapters.forEach((c,j)=>c.classList.toggle('active',j===i));
+    [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));
+    const ch=chapters[i];
+    const ids=(ch.dataset.pins||'').split(',').filter(Boolean);
+    setPins(ids);
+    label.textContent=ch.dataset.label||ch.querySelector('h2').textContent;
+    map.invalidateSize(false);
+    if(ch.dataset.view){
+      const v=ch.dataset.view.split(',').map(Number);
+      map.flyTo([v[0],v[1]],v[2],{duration:1.2});
+    } else if(ids.length>1){
+      map.flyToBounds(ids.map(id=>[markers[id].p.lat,markers[id].p.lng]),{padding:[50,50],maxZoom:13,duration:1.2});
+    } else if(ids.length===1){
+      map.flyTo([markers[ids[0]].p.lat,markers[ids[0]].p.lng],13,{duration:1.2});
+    }
+    if(ch.dataset.base){
+      const want=ch.dataset.base==='sat'?sat:osm, other=want===sat?osm:sat;
+      if(!map.hasLayer(want)){map.removeLayer(other);want.addTo(map);}
+    }
+  }
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting) activate(chapters.indexOf(e.target)); });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  chapters.forEach(c=>io.observe(c));
+  activate(0);
+  function go(i){ i=Math.max(0,Math.min(chapters.length-1,i)); chapters[i].scrollIntoView({behavior:'smooth',block:'start'}); activate(i); }
+
+  /* ---------- board mode ---------- */
+  const bb=document.getElementById('boardBtn');
+  bb.onclick=()=>{document.body.classList.toggle('board');bb.textContent=document.body.classList.contains('board')?'Exit board mode':'Board mode';setTimeout(()=>map.invalidateSize(),200);};
+  document.getElementById('next').onclick=()=>go(current+1);
+  document.getElementById('prev').onclick=()=>go(current-1);
+  document.addEventListener('keydown',e=>{
+    if(!document.body.classList.contains('board')) return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(current+1);}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(current-1);}
+  });
+})();
+</script>
+<a href="../#water" id="mv16-back" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#355282;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">&larr; MV16 Geography</a>
+</body>
+</html>
